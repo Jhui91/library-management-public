@@ -1,0 +1,289 @@
+<%-- /WEB-INF/views/book/detail.jsp — 도서 상세 --%>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<c:set var="pageTitle" value="${book.title}" scope="request"/>
+<c:set var="pageCss"   value="book.css" scope="request"/>
+<%@ include file="/WEB-INF/views/layout/header.jsp" %>
+<c:set var="ctx"  value="${pageContext.request.contextPath}"/>
+<c:set var="user" value="${sessionScope.loginUser}"/>
+
+<%-- 뒤로가기 --%>
+<div style="margin-bottom:1.25rem">
+  <a href="javascript:history.back()" class="btn btn-ghost btn-sm" style="padding-left:0">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    목록으로
+  </a>
+</div>
+
+<%-- ── 도서 상세 메인 영역 ── --%>
+<div class="book-detail-wrap">
+
+  <%-- 표지 + 액션 버튼 컬럼 --%>
+  <div class="book-detail-cover-col">
+    <%-- 표지 — 이미지 없어도 aspect-ratio 3:4 공간 유지 --%>
+    <div class="book-detail-cover">
+      <c:choose>
+        <c:when test="${not empty book.coverImage}">
+          <img src="${fn:escapeXml(book.coverImage)}" alt="${fn:escapeXml(book.title)}">
+        </c:when>
+        <c:otherwise>
+          <div class="img-ph img-ph-cover img-ph-xl" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>표지 없음</span>
+          </div>
+        </c:otherwise>
+      </c:choose>
+    </div>
+
+    <%-- 액션 버튼 --%>
+    <div class="book-action-btns">
+      <c:choose>
+        <c:when test="${empty user}">
+          <a href="${ctx}/login" class="btn btn-primary btn-full">로그인 후 대출 신청</a>
+        </c:when>
+        <c:when test="${book.status eq 'AVAILABLE'}">
+          <button class="btn btn-primary btn-full" id="borrowBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            대출 신청
+          </button>
+        </c:when>
+        <c:when test="${book.status eq 'BORROWED' or book.status eq 'RESERVED'}">
+          <button class="btn btn-secondary btn-full" id="reserveBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            예약 신청
+          </button>
+        </c:when>
+        <c:otherwise>
+          <button class="btn btn-secondary btn-full" disabled>이용 불가</button>
+        </c:otherwise>
+      </c:choose>
+      <button class="btn btn-outline btn-full" id="wishBtn"
+              data-book-id="${book.bookId}"
+              data-in-wish="${not empty isInWishlist && isInWishlist}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span id="wishLabel">${not empty isInWishlist && isInWishlist ? '관심도서 취소' : '관심도서 담기'}</span>
+      </button>
+    </div>
+  </div>
+
+  <%-- 도서 정보 --%>
+  <div class="book-detail-info">
+    <h1 class="book-detail-title">${fn:escapeXml(book.title)}</h1>
+    <p class="book-detail-author">
+      ${fn:escapeXml(book.author)}
+      <c:if test="${not empty book.translator}"> 저 / ${fn:escapeXml(book.translator)} 역</c:if>
+    </p>
+    <div class="book-detail-badges">
+      <c:choose>
+        <c:when test="${book.status eq 'AVAILABLE'}"><span class="badge badge-available">대출 가능</span></c:when>
+        <c:when test="${book.status eq 'BORROWED'}"> <span class="badge badge-borrowed" >대출 중</span></c:when>
+        <c:when test="${book.status eq 'RESERVED'}"> <span class="badge badge-reserved" >예약 중</span></c:when>
+        <c:when test="${book.status eq 'LOST'}">     <span class="badge badge-danger"   >분실</span></c:when>
+        <c:when test="${book.status eq 'DAMAGED'}">  <span class="badge badge-danger"   >파손</span></c:when>
+      </c:choose>
+      <c:if test="${not empty book.category}">
+        <span class="badge badge-blue">${fn:escapeXml(book.category)}</span>
+      </c:if>
+    </div>
+
+    <%-- 서지 정보 요약 --%>
+    <table class="book-meta-table">
+      <c:if test="${not empty book.publisher}">
+        <tr><th>발행처</th><td>${fn:escapeXml(book.publisher)}</td></tr>
+      </c:if>
+      <c:if test="${not empty book.publishedYear}">
+        <tr><th>발행년도</th><td>${book.publishedYear}</td></tr>
+      </c:if>
+      <c:if test="${not empty book.isbn}">
+        <tr><th>ISBN</th><td>${fn:escapeXml(book.isbn)}</td></tr>
+      </c:if>
+      <c:if test="${not empty book.callNumber}">
+        <tr><th>청구기호</th><td>${fn:escapeXml(book.callNumber)}</td></tr>
+      </c:if>
+      <c:if test="${not empty book.pageCount}">
+        <tr><th>쪽수</th><td>${book.pageCount}p</td></tr>
+      </c:if>
+      <c:if test="${not empty book.language}">
+        <tr><th>언어</th><td>${fn:escapeXml(book.language)}</td></tr>
+      </c:if>
+    </table>
+
+    <%-- 탭 (서지·소장·목차·초록) --%>
+    <div class="book-tabs">
+      <div class="tabs-list" role="tablist">
+        <button class="tab-btn active" role="tab" data-tab="bib" aria-selected="true">서지정보</button>
+        <button class="tab-btn"        role="tab" data-tab="hold">소장정보</button>
+        <c:if test="${not empty book.toc}">
+          <button class="tab-btn" role="tab" data-tab="toc">목차</button>
+        </c:if>
+        <c:if test="${not empty book.summary}">
+          <button class="tab-btn" role="tab" data-tab="abs">초록/요약</button>
+        </c:if>
+      </div>
+
+      <%-- 서지정보 --%>
+      <div class="tab-panel active book-tab-content" id="tab-bib" role="tabpanel">
+        <table class="book-meta-table">
+          <c:if test="${not empty book.title}">       <tr><th>제목</th>    <td>${fn:escapeXml(book.title)}</td></tr></c:if>
+          <c:if test="${not empty book.author}">      <tr><th>저자</th>    <td>${fn:escapeXml(book.author)}</td></tr></c:if>
+          <c:if test="${not empty book.publisher}">   <tr><th>발행처</th>  <td>${fn:escapeXml(book.publisher)}</td></tr></c:if>
+          <c:if test="${not empty book.publishedYear}"><tr><th>발행년도</th><td>${book.publishedYear}</td></tr></c:if>
+          <c:if test="${not empty book.isbn}">        <tr><th>ISBN</th>    <td>${fn:escapeXml(book.isbn)}</td></tr></c:if>
+          <c:if test="${not empty book.callNumber}">  <tr><th>청구기호</th><td>${fn:escapeXml(book.callNumber)}</td></tr></c:if>
+          <c:if test="${not empty book.pageCount}">   <tr><th>형태</th>    <td>${book.pageCount}p</td></tr></c:if>
+          <c:if test="${not empty book.series}">      <tr><th>총서사항</th><td>${fn:escapeXml(book.series)}</td></tr></c:if>
+          <c:if test="${not empty book.subject}">     <tr><th>주제어</th>  <td>${fn:escapeXml(book.subject)}</td></tr></c:if>
+        </table>
+      </div>
+
+      <%-- 소장정보 --%>
+      <div class="tab-panel book-tab-content" id="tab-hold" role="tabpanel">
+        <c:choose>
+          <c:when test="${not empty holdingList}">
+            <div class="table-wrap">
+              <table class="data-table holdings-table">
+                <thead>
+                  <tr>
+                    <th>소장처</th><th>청구기호</th><th>등록번호</th><th>이용상태</th><th>반납예정일</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <c:forEach var="h" items="${holdingList}">
+                    <tr>
+                      <td>${fn:escapeXml(h.location)}</td>
+                      <td><code style="font-size:.8125rem">${fn:escapeXml(h.callNumber)}</code></td>
+                      <td>${fn:escapeXml(h.registNum)}</td>
+                      <td>
+                        <c:choose>
+                          <c:when test="${h.status eq 'AVAILABLE'}"><span class="badge badge-available">대출 가능</span></c:when>
+                          <c:when test="${h.status eq 'BORROWED'}"> <span class="badge badge-borrowed" >대출 중</span></c:when>
+                          <c:otherwise><span class="badge badge-secondary">${h.status}</span></c:otherwise>
+                        </c:choose>
+                      </td>
+                      <td>${not empty h.dueDate ? h.dueDate : '—'}</td>
+                    </tr>
+                  </c:forEach>
+                </tbody>
+              </table>
+            </div>
+          </c:when>
+          <c:otherwise>
+            <div class="empty-state" style="padding:2rem 1rem">
+              <p class="empty-desc">소장 정보가 없습니다.</p>
+            </div>
+          </c:otherwise>
+        </c:choose>
+      </div>
+
+      <%-- 목차 --%>
+      <c:if test="${not empty book.toc}">
+        <div class="tab-panel book-tab-content" id="tab-toc" role="tabpanel">
+          <div style="font-size:.9375rem;line-height:1.9;white-space:pre-line">${fn:escapeXml(book.toc)}</div>
+        </div>
+      </c:if>
+
+      <%-- 초록/요약 --%>
+      <c:if test="${not empty book.summary}">
+        <div class="tab-panel book-tab-content" id="tab-abs" role="tabpanel">
+          <div style="font-size:.9375rem;line-height:1.9">${fn:escapeXml(book.summary)}</div>
+        </div>
+      </c:if>
+    </div>
+  </div>
+
+</div>
+
+<%-- 대출/예약/관심 모달 --%>
+<div class="modal-backdrop" id="borrowModal" style="display:none">
+  <div class="modal" style="max-width:24rem">
+    <div class="modal-header">
+      <h3 class="modal-title">대출 신청</h3>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:.75rem"><strong>${fn:escapeXml(book.title)}</strong></p>
+      <p style="font-size:.875rem;color:var(--muted-fg)">대출 기간은 14일이며, 1회 연장이 가능합니다.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal-close>취소</button>
+      <button class="btn btn-primary" id="confirmBorrow">대출 확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="reserveModal" style="display:none">
+  <div class="modal" style="max-width:24rem">
+    <div class="modal-header">
+      <h3 class="modal-title">예약 신청</h3>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:.75rem"><strong>${fn:escapeXml(book.title)}</strong></p>
+      <p style="font-size:.875rem;color:var(--muted-fg)">도서 반납 시 예약 순서대로 대출됩니다.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-modal-close>취소</button>
+      <button class="btn btn-primary" id="confirmReserve">예약 확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+$(function () {
+  /* 탭 전환 */
+  $(document).on('click', '.tab-btn', function () {
+    var tab = $(this).data('tab');
+    $('.tab-btn').removeClass('active').attr('aria-selected','false');
+    $(this).addClass('active').attr('aria-selected','true');
+    $('.tab-panel').removeClass('active');
+    $('#tab-' + tab).addClass('active');
+  });
+
+  /* 대출 신청 */
+  $('#borrowBtn').on('click', function () { Modal.open('borrowModal'); });
+  $('#confirmBorrow').on('click', function () {
+    $.post('${ctx}/book/${book.bookId}/borrow')
+      .done(function (r) {
+        Modal.close('borrowModal');
+        Toast.success(r.message || '대출 신청이 완료되었습니다.');
+        setTimeout(() => location.reload(), 1200);
+      })
+      .fail(function (xhr) {
+        Toast.error(xhr.responseJSON?.message || '대출 신청에 실패했습니다.');
+      });
+  });
+
+  /* 예약 신청 */
+  $('#reserveBtn').on('click', function () { Modal.open('reserveModal'); });
+  $('#confirmReserve').on('click', function () {
+    $.post('${ctx}/book/${book.bookId}/reserve')
+      .done(function (r) {
+        Modal.close('reserveModal');
+        Toast.success(r.message || '예약 신청이 완료되었습니다.');
+        setTimeout(() => location.reload(), 1200);
+      })
+      .fail(function (xhr) {
+        Toast.error(xhr.responseJSON?.message || '예약 신청에 실패했습니다.');
+      });
+  });
+
+  /* 관심도서 토글 */
+  $('#wishBtn').on('click', function () {
+    var $btn  = $(this);
+    var inW   = $btn.data('in-wish') === true || $btn.data('in-wish') === 'true';
+    var method = inW ? 'DELETE' : 'POST';
+    $.ajax({ url: '${ctx}/mypage/wishlist/${book.bookId}', type: method })
+      .done(function () {
+        var next = !inW;
+        $btn.data('in-wish', next);
+        $('#wishLabel').text(next ? '관심도서 취소' : '관심도서 담기');
+        Toast.success(next ? '관심도서에 추가했습니다.' : '관심도서에서 제거했습니다.');
+      })
+      .fail(function () { Toast.error('처리에 실패했습니다.'); });
+  });
+});
+</script>
+
+<%@ include file="/WEB-INF/views/layout/footer.jsp" %>

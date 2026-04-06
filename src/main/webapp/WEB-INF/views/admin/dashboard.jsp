@@ -1,0 +1,167 @@
+<%-- /WEB-INF/views/admin/dashboard.jsp — 관리자 대시보드 --%>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="pageTitle" value="대시보드" scope="request"/>
+<%@ include file="/WEB-INF/views/admin/layout/header.jsp" %>
+
+<div style="margin-bottom:1.5rem">
+  <h1 style="font-size:1.5rem;font-weight:var(--fw-bold);margin-bottom:.25rem">대시보드</h1>
+  <p style="font-size:.875rem;color:var(--muted-fg)">도서관 운영 현황을 한눈에 확인하세요</p>
+</div>
+
+<%-- 통계 카드 4개 --%>
+<div class="admin-stats-grid">
+  <div class="admin-stat-card">
+    <div class="admin-stat-header">
+      <span class="admin-stat-label">전체 장서</span>
+      <div class="admin-stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+    </div>
+    <div class="admin-stat-value">${not empty totalBooks ? totalBooks : 0}</div>
+    <div class="admin-stat-change up">↑ 이번 달 ${not empty newBooksThisMonth ? newBooksThisMonth : 0}권 추가</div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-header">
+      <span class="admin-stat-label">대출 중</span>
+      <div class="admin-stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+    </div>
+    <div class="admin-stat-value">${not empty currentLoans ? currentLoans : 0}</div>
+    <div class="admin-stat-change" style="color:var(--muted-fg)">연체 ${not empty overdueCount ? overdueCount : 0}건</div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-header">
+      <span class="admin-stat-label">전체 회원</span>
+      <div class="admin-stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+    </div>
+    <div class="admin-stat-value">${not empty totalUsers ? totalUsers : 0}</div>
+    <div class="admin-stat-change up">↑ 이번 달 ${not empty newUsersThisMonth ? newUsersThisMonth : 0}명</div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="admin-stat-header">
+      <span class="admin-stat-label">처리 대기</span>
+      <div class="admin-stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+    </div>
+    <div class="admin-stat-value">${not empty pendingCount ? pendingCount : 0}</div>
+    <div class="admin-stat-change" style="color:var(--muted-fg)">신고·희망도서 합산</div>
+  </div>
+</div>
+
+<%-- 차트 영역 --%>
+<div class="admin-chart-grid">
+
+  <%-- 십진분류별 대출 현황 --%>
+  <div class="admin-chart-card">
+    <div class="admin-chart-title">십진분류별 대출 현황</div>
+    <div class="bar-chart" id="deweyChart">
+      <%-- JS로 채움 --%>
+    </div>
+  </div>
+
+  <%-- 요일별 이용자 수 --%>
+  <div class="admin-chart-card">
+    <div class="admin-chart-title">요일별 이용자 수</div>
+    <div class="bar-chart" id="weeklyChart">
+    </div>
+  </div>
+
+</div>
+
+<%-- 하단 2열 --%>
+<div style="display:grid;grid-template-columns:1fr;gap:1.25rem">
+  <style>@media(min-width:1024px){.admin-bottom-grid{grid-template-columns:1fr 1fr!important}}</style>
+  <div style="display:grid;gap:1.25rem" class="admin-bottom-grid">
+
+    <%-- 최근 신규 도서 --%>
+    <div class="admin-table-card">
+      <div class="admin-table-header">
+        <span class="admin-table-title">최근 신규 도서</span>
+        <a href="${ctx}/admin/books" class="btn btn-ghost btn-sm">전체보기</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>표지</th><th>제목</th><th>저자</th><th>등록일</th></tr></thead>
+          <tbody>
+            <c:choose>
+              <c:when test="${not empty recentBooks}">
+                <c:forEach var="b" items="${recentBooks}" begin="0" end="3">
+                  <tr>
+                    <td class="td-cover">
+                      <c:choose>
+                        <c:when test="${not empty b.coverImage}"><img src="${fn:escapeXml(b.coverImage)}" alt=""></c:when>
+                        <c:otherwise><div class="img-ph img-ph-cover" style="width:2.5rem;height:3.25rem;border-radius:var(--radius-sm)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div></c:otherwise>
+                      </c:choose>
+                    </td>
+                    <td><a href="${ctx}/admin/books?id=${b.bookId}" style="color:var(--primary)">${fn:escapeXml(b.title)}</a></td>
+                    <td style="color:var(--muted-fg)">${fn:escapeXml(b.author)}</td>
+                    <td style="color:var(--muted-fg)">${b.createdAt}</td>
+                  </tr>
+                </c:forEach>
+              </c:when>
+              <c:otherwise>
+                <tr><td colspan="4" style="text-align:center;color:var(--muted-fg);padding:2rem">등록된 도서가 없습니다.</td></tr>
+              </c:otherwise>
+            </c:choose>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <%-- 최근 공지사항 --%>
+    <div class="admin-table-card">
+      <div class="admin-table-header">
+        <span class="admin-table-title">최근 공지사항</span>
+        <a href="${ctx}/notices" class="btn btn-ghost btn-sm">전체보기</a>
+      </div>
+      <c:choose>
+        <c:when test="${not empty recentNotices}">
+          <c:forEach var="n" items="${recentNotices}" begin="0" end="3">
+            <a href="${ctx}/notice/${n.noticeId}" class="notice-item" style="padding:.875rem 1.25rem">
+              <div>
+                <p style="font-size:.9375rem;font-weight:var(--fw-medium)">${fn:escapeXml(n.title)}</p>
+                <p style="font-size:.8125rem;color:var(--muted-fg);margin-top:.25rem">${n.createdAt}</p>
+              </div>
+            </a>
+          </c:forEach>
+        </c:when>
+        <c:otherwise>
+          <div style="padding:2rem;text-align:center;color:var(--muted-fg)">공지사항이 없습니다.</div>
+        </c:otherwise>
+      </c:choose>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* 간단 CSS 막대 차트 */
+function renderBarChart(containerId, data, color) {
+  var max = Math.max.apply(null, data.map(function(d){ return d.value; }));
+  var $c = $('#' + containerId).empty();
+  data.forEach(function(d) {
+    var pct = max > 0 ? Math.round(d.value / max * 100) : 0;
+    $c.append(
+      '<div class="bar-wrap">' +
+        '<div class="bar-value">' + d.value + '</div>' +
+        '<div class="bar-fill" style="height:' + pct + '%;background:' + (color||'var(--primary)') + '"></div>' +
+        '<div class="bar-label">' + d.name + '</div>' +
+      '</div>'
+    );
+  });
+}
+
+$(function () {
+  var dewey = [
+    {name:'총류',value:12},{name:'철학',value:8},{name:'종교',value:5},
+    {name:'사회',value:15},{name:'자연',value:18},{name:'기술',value:10},
+    {name:'예술',value:14},{name:'언어',value:7},{name:'문학',value:25},{name:'역사',value:11}
+  ];
+  var weekly = [
+    {name:'월',value:62},{name:'화',value:58},{name:'수',value:71},
+    {name:'목',value:65},{name:'금',value:52},{name:'토',value:48},{name:'일',value:45}
+  ];
+  renderBarChart('deweyChart', dewey);
+  renderBarChart('weeklyChart', weekly, '#8b5cf6');
+});
+</script>
+
+<%@ include file="/WEB-INF/views/admin/layout/footer.jsp" %>
