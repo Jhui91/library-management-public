@@ -25,8 +25,8 @@
     <%-- 표지 — 이미지 없어도 aspect-ratio 3:4 공간 유지 --%>
     <div class="book-detail-cover">
       <c:choose>
-        <c:when test="${not empty book.coverImage}">
-          <img src="${fn:escapeXml(book.coverImage)}" alt="${fn:escapeXml(book.title)}">
+        <c:when test="${not empty book.image}">
+          <img src="${fn:escapeXml(book.image)}" alt="${fn:escapeXml(book.title)}">
         </c:when>
         <c:otherwise>
           <div class="img-ph img-ph-cover img-ph-xl" aria-hidden="true">
@@ -43,13 +43,13 @@
         <c:when test="${empty user}">
           <a href="${ctx}/login" class="btn btn-primary btn-full">로그인 후 대출 신청</a>
         </c:when>
-        <c:when test="${book.status eq 'AVAILABLE'}">
+        <c:when test="${book.status eq 'available'}">
           <button class="btn btn-primary btn-full" id="borrowBtn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             대출 신청
           </button>
         </c:when>
-        <c:when test="${book.status eq 'BORROWED' or book.status eq 'RESERVED'}">
+        <c:when test="${book.status eq 'borrowed' or book.status eq 'reserved'}">
           <button class="btn btn-secondary btn-full" id="reserveBtn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             예약 신청
@@ -77,14 +77,25 @@
     </p>
     <div class="book-detail-badges">
       <c:choose>
-        <c:when test="${book.status eq 'AVAILABLE'}"><span class="badge badge-available">대출 가능</span></c:when>
-        <c:when test="${book.status eq 'BORROWED'}"> <span class="badge badge-borrowed" >대출 중</span></c:when>
-        <c:when test="${book.status eq 'RESERVED'}"> <span class="badge badge-reserved" >예약 중</span></c:when>
-        <c:when test="${book.status eq 'LOST'}">     <span class="badge badge-danger"   >분실</span></c:when>
-        <c:when test="${book.status eq 'DAMAGED'}">  <span class="badge badge-danger"   >파손</span></c:when>
+        <c:when test="${book.status eq 'available'}"><span class="badge badge-available">대출 가능</span></c:when>
+        <c:when test="${book.status eq 'borrowed'}"> <span class="badge badge-borrowed" >대출 중</span></c:when>
+        <c:when test="${book.status eq 'reserved'}"> <span class="badge badge-reserved" >예약 중</span></c:when>
+        <c:when test="${book.status eq 'lost'}">     <span class="badge badge-danger"   >분실</span></c:when>
+        <c:when test="${book.status eq 'damaged'}">  <span class="badge badge-danger"   >파손</span></c:when>
       </c:choose>
       <c:if test="${not empty book.category}">
         <span class="badge badge-blue">${fn:escapeXml(book.category)}</span>
+      </c:if>
+      <c:if test="${not empty book.materialType}">
+        <span class="badge badge-outline">
+          <c:choose>
+            <c:when test="${book.materialType eq 'book'}">단행본</c:when>
+            <c:when test="${book.materialType eq 'ebook'}">전자책</c:when>
+            <c:when test="${book.materialType eq 'magazine'}">잡지</c:when>
+            <c:when test="${book.materialType eq 'av'}">AV자료</c:when>
+            <c:otherwise>기타</c:otherwise>
+          </c:choose>
+        </span>
       </c:if>
     </div>
 
@@ -93,8 +104,8 @@
       <c:if test="${not empty book.publisher}">
         <tr><th>발행처</th><td>${fn:escapeXml(book.publisher)}</td></tr>
       </c:if>
-      <c:if test="${not empty book.publishedYear}">
-        <tr><th>발행년도</th><td>${book.publishedYear}</td></tr>
+      <c:if test="${not empty book.pubdate}">
+        <tr><th>발행년도</th><td>${fn:escapeXml(book.pubdate)}</td></tr>
       </c:if>
       <c:if test="${not empty book.isbn}">
         <tr><th>ISBN</th><td>${fn:escapeXml(book.isbn)}</td></tr>
@@ -102,23 +113,21 @@
       <c:if test="${not empty book.callNumber}">
         <tr><th>청구기호</th><td>${fn:escapeXml(book.callNumber)}</td></tr>
       </c:if>
-      <c:if test="${not empty book.pageCount}">
-        <tr><th>쪽수</th><td>${book.pageCount}p</td></tr>
+      <c:if test="${not empty book.location}">
+        <tr><th>소장처</th><td>${fn:escapeXml(book.location)}</td></tr>
       </c:if>
-      <c:if test="${not empty book.language}">
-        <tr><th>언어</th><td>${fn:escapeXml(book.language)}</td></tr>
+      <tr><th>소장/가능</th><td>${book.totalCopies}권 / ${book.availableCopies}권</td></tr>
+      <c:if test="${not empty book.link}">
+        <tr><th>외부링크</th><td><a href="${fn:escapeXml(book.link)}" target="_blank" rel="noopener" style="color:var(--primary)">바로가기</a></td></tr>
       </c:if>
     </table>
 
-    <%-- 탭 (서지·소장·목차·초록) --%>
+    <%-- 탭 --%>
     <div class="book-tabs">
       <div class="tabs-list" role="tablist">
         <button class="tab-btn active" role="tab" data-tab="bib" aria-selected="true">서지정보</button>
         <button class="tab-btn"        role="tab" data-tab="hold">소장정보</button>
-        <c:if test="${not empty book.toc}">
-          <button class="tab-btn" role="tab" data-tab="toc">목차</button>
-        </c:if>
-        <c:if test="${not empty book.summary}">
+        <c:if test="${not empty book.description}">
           <button class="tab-btn" role="tab" data-tab="abs">초록/요약</button>
         </c:if>
       </div>
@@ -126,15 +135,16 @@
       <%-- 서지정보 --%>
       <div class="tab-panel active book-tab-content" id="tab-bib" role="tabpanel">
         <table class="book-meta-table">
-          <c:if test="${not empty book.title}">       <tr><th>제목</th>    <td>${fn:escapeXml(book.title)}</td></tr></c:if>
-          <c:if test="${not empty book.author}">      <tr><th>저자</th>    <td>${fn:escapeXml(book.author)}</td></tr></c:if>
-          <c:if test="${not empty book.publisher}">   <tr><th>발행처</th>  <td>${fn:escapeXml(book.publisher)}</td></tr></c:if>
-          <c:if test="${not empty book.publishedYear}"><tr><th>발행년도</th><td>${book.publishedYear}</td></tr></c:if>
-          <c:if test="${not empty book.isbn}">        <tr><th>ISBN</th>    <td>${fn:escapeXml(book.isbn)}</td></tr></c:if>
-          <c:if test="${not empty book.callNumber}">  <tr><th>청구기호</th><td>${fn:escapeXml(book.callNumber)}</td></tr></c:if>
-          <c:if test="${not empty book.pageCount}">   <tr><th>형태</th>    <td>${book.pageCount}p</td></tr></c:if>
-          <c:if test="${not empty book.series}">      <tr><th>총서사항</th><td>${fn:escapeXml(book.series)}</td></tr></c:if>
-          <c:if test="${not empty book.subject}">     <tr><th>주제어</th>  <td>${fn:escapeXml(book.subject)}</td></tr></c:if>
+          <c:if test="${not empty book.title}">      <tr><th>제목</th>    <td>${fn:escapeXml(book.title)}</td></tr></c:if>
+          <c:if test="${not empty book.author}">     <tr><th>저자</th>    <td>${fn:escapeXml(book.author)}</td></tr></c:if>
+          <c:if test="${not empty book.publisher}">  <tr><th>발행처</th>  <td>${fn:escapeXml(book.publisher)}</td></tr></c:if>
+          <c:if test="${not empty book.pubdate}">    <tr><th>발행년도</th><td>${fn:escapeXml(book.pubdate)}</td></tr></c:if>
+          <c:if test="${not empty book.isbn}">       <tr><th>ISBN</th>    <td>${fn:escapeXml(book.isbn)}</td></tr></c:if>
+          <c:if test="${not empty book.callNumber}"> <tr><th>청구기호</th><td>${fn:escapeXml(book.callNumber)}</td></tr></c:if>
+          <c:if test="${not empty book.location}">   <tr><th>소장처</th>  <td>${fn:escapeXml(book.location)}</td></tr></c:if>
+          <c:if test="${not empty book.category}">   <tr><th>주제분류</th><td>${fn:escapeXml(book.category)}</td></tr></c:if>
+          <tr><th>권수</th><td>총 ${book.totalCopies}권 (대출가능 ${book.availableCopies}권)</td></tr>
+          <tr><th>대출횟수</th><td>${book.loanCount}회</td></tr>
         </table>
       </div>
 
@@ -143,11 +153,9 @@
         <c:choose>
           <c:when test="${not empty holdingList}">
             <div class="table-wrap">
-              <table class="data-table holdings-table">
+              <table class="data-table">
                 <thead>
-                  <tr>
-                    <th>소장처</th><th>청구기호</th><th>등록번호</th><th>이용상태</th><th>반납예정일</th>
-                  </tr>
+                  <tr><th>소장처</th><th>청구기호</th><th>등록번호</th><th>이용상태</th><th>반납예정일</th></tr>
                 </thead>
                 <tbody>
                   <c:forEach var="h" items="${holdingList}">
@@ -157,8 +165,8 @@
                       <td>${fn:escapeXml(h.registNum)}</td>
                       <td>
                         <c:choose>
-                          <c:when test="${h.status eq 'AVAILABLE'}"><span class="badge badge-available">대출 가능</span></c:when>
-                          <c:when test="${h.status eq 'BORROWED'}"> <span class="badge badge-borrowed" >대출 중</span></c:when>
+                          <c:when test="${h.status eq 'available'}"><span class="badge badge-available">대출 가능</span></c:when>
+                          <c:when test="${h.status eq 'borrowed'}"> <span class="badge badge-borrowed" >대출 중</span></c:when>
                           <c:otherwise><span class="badge badge-secondary">${h.status}</span></c:otherwise>
                         </c:choose>
                       </td>
@@ -177,48 +185,34 @@
         </c:choose>
       </div>
 
-      <%-- 목차 --%>
-      <c:if test="${not empty book.toc}">
-        <div class="tab-panel book-tab-content" id="tab-toc" role="tabpanel">
-          <div style="font-size:.9375rem;line-height:1.9;white-space:pre-line">${fn:escapeXml(book.toc)}</div>
-        </div>
-      </c:if>
-
       <%-- 초록/요약 --%>
-      <c:if test="${not empty book.summary}">
+      <c:if test="${not empty book.description}">
         <div class="tab-panel book-tab-content" id="tab-abs" role="tabpanel">
-          <div style="font-size:.9375rem;line-height:1.9">${fn:escapeXml(book.summary)}</div>
+          <div style="font-size:.9375rem;line-height:1.9">${fn:escapeXml(book.description)}</div>
         </div>
       </c:if>
     </div>
   </div>
-
 </div>
 
-<%-- 대출/예약/관심 모달 --%>
+<%-- 대출/예약 모달 --%>
 <div class="modal-backdrop" id="borrowModal" style="display:none">
   <div class="modal" style="max-width:24rem">
-    <div class="modal-header">
-      <h3 class="modal-title">대출 신청</h3>
-      <button class="modal-close" data-modal-close>✕</button>
-    </div>
+    <div class="modal-header"><h3 class="modal-title">대출 신청</h3><button class="modal-close" data-modal-close>✕</button></div>
     <div class="modal-body">
       <p style="margin-bottom:.75rem"><strong>${fn:escapeXml(book.title)}</strong></p>
-      <p style="font-size:.875rem;color:var(--muted-fg)">대출 기간은 14일이며, 1회 연장이 가능합니다.</p>
+      <p style="font-size:.875rem;color:var(--muted-fg)">대출 기간은 14일이며, 관리자 승인 후 대출이 시작됩니다.</p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" data-modal-close>취소</button>
-      <button class="btn btn-primary" id="confirmBorrow">대출 확인</button>
+      <button class="btn btn-primary" id="confirmBorrow">신청 확인</button>
     </div>
   </div>
 </div>
 
 <div class="modal-backdrop" id="reserveModal" style="display:none">
   <div class="modal" style="max-width:24rem">
-    <div class="modal-header">
-      <h3 class="modal-title">예약 신청</h3>
-      <button class="modal-close" data-modal-close>✕</button>
-    </div>
+    <div class="modal-header"><h3 class="modal-title">예약 신청</h3><button class="modal-close" data-modal-close>✕</button></div>
     <div class="modal-body">
       <p style="margin-bottom:.75rem"><strong>${fn:escapeXml(book.title)}</strong></p>
       <p style="font-size:.875rem;color:var(--muted-fg)">도서 반납 시 예약 순서대로 대출됩니다.</p>

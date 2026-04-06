@@ -43,8 +43,8 @@
         <a href="${ctx}/events/${ev.eventId}" class="event-card">
           <div class="event-card-thumb">
             <c:choose>
-              <c:when test="${not empty ev.imageUrl}">
-                <img src="${fn:escapeXml(ev.imageUrl)}" alt="${fn:escapeXml(ev.title)}" loading="lazy">
+              <c:when test="${not empty ev.posterImage}">
+                <img src="${fn:escapeXml(ev.posterImage)}" alt="${fn:escapeXml(ev.title)}" loading="lazy">
               </c:when>
               <c:otherwise>
                 <%-- 이미지 없어도 16:9 공간 유지 --%>
@@ -68,7 +68,7 @@
             <div class="event-card-meta">
               <div class="event-card-meta-row">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span>${ev.startDate} ~ ${ev.endDate}</span>
+                <span>${ev.startAt} ~ ${ev.endAt}</span>
               </div>
               <c:if test="${not empty ev.location}">
                 <div class="event-card-meta-row">

@@ -9,7 +9,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
 <%-- 빵 부스러기 --%>
-<nav class="breadcrumb" aria-label="위치">
+<nav class="breadcrumb">
   <a href="${ctx}/">홈</a><span class="breadcrumb-sep">/</span>
   <span class="breadcrumb-current">공지공고</span>
 </nav>
@@ -18,12 +18,12 @@
 
 <%-- 전체·공지사항·공고공모 탭 --%>
 <div class="tabs-box" style="max-width:22rem;margin:1.25rem 0" role="tablist">
-  <button class="tab-box-btn ${empty param.tab or param.tab eq 'all'    ? 'active':''}"
-          onclick="setTab('all')">전체</button>
-  <button class="tab-box-btn ${param.tab eq 'notice' ? 'active':''}"
-          onclick="setTab('notice')">공지사항</button>
-  <button class="tab-box-btn ${param.tab eq 'announcement' ? 'active':''}"
-          onclick="setTab('announcement')">공고공모</button>
+  <button class="tab-box-btn ${empty param.category or param.category eq 'all'    ? 'active':''}"
+          onclick="setCategory('all')">전체</button>
+  <button class="tab-box-btn ${param.category eq 'notice' ? 'active':''}"
+          onclick="setCategory('notice')">공지사항</button>
+  <button class="tab-box-btn ${param.category eq 'announcement' ? 'active':''}"
+          onclick="setCategory('announcement')">공고공모</button>
 </div>
 
 <%-- 컨트롤 바 --%>
@@ -46,13 +46,12 @@
 
 <%-- 검색바 --%>
 <form action="${ctx}/notices" method="get" class="notice-search-row">
-  <input type="hidden" name="tab"  value="${not empty param.tab ? param.tab : 'all'}">
-  <input type="hidden" name="sort" value="${not empty param.sort ? param.sort : 'latest'}">
-  <input type="hidden" name="size" value="${not empty param.size ? param.size : '10'}">
+  <input type="hidden" name="category" value="${not empty param.category ? param.category : 'all'}">
+  <input type="hidden" name="sort"     value="${not empty param.sort     ? param.sort     : 'latest'}">
+  <input type="hidden" name="size"     value="${not empty param.size     ? param.size     : '10'}">
   <select name="field" class="form-select notice-search-field">
-    <option value="all"     ${param.field eq 'all'     or empty param.field ? 'selected':''}>전체</option>
-    <option value="title"   ${param.field eq 'title'   ? 'selected':''}>제목</option>
-    <option value="content" ${param.field eq 'content' ? 'selected':''}>내용</option>
+    <option value="all"   ${param.field eq 'all'   or empty param.field ? 'selected':''}>전체</option>
+    <option value="title" ${param.field eq 'title' ? 'selected':''}>제목</option>
   </select>
   <div class="notice-search-input-wrap">
     <input type="text" name="q" class="form-input notice-search-input"
@@ -69,18 +68,23 @@
   <c:choose>
     <c:when test="${not empty noticeList}">
       <c:forEach var="n" items="${noticeList}">
-        <a href="${ctx}/notice/${n.noticeId}" class="notice-row">
+        <a href="${ctx}/notice/${n.eventId}" class="notice-row">
           <div class="notice-row-category">
-            <span class="badge badge-outline">${fn:escapeXml(n.category)}</span>
+            <%-- events.category --%>
+            <c:choose>
+              <c:when test="${n.category eq 'notice'}">      <span class="badge badge-outline">공지사항</span></c:when>
+              <c:when test="${n.category eq 'announcement'}"><span class="badge badge-outline">공고공모</span></c:when>
+              <c:otherwise><span class="badge badge-outline">${fn:escapeXml(n.category)}</span></c:otherwise>
+            </c:choose>
           </div>
           <div class="notice-row-title-wrap">
-            <c:if test="${n.viewCount > 1000 or n.isPinned}">
-              <span class="badge badge-primary" style="flex-shrink:0">공지</span>
-            </c:if>
+            <c:if test="${n.isFeatured}"><span class="badge badge-primary" style="flex-shrink:0">공지</span></c:if>
             <span class="notice-row-title">${fn:escapeXml(n.title)}</span>
           </div>
           <div class="notice-row-meta">
+            <%-- createdAt: events.created_at --%>
             <span><fmt:formatDate value="${n.createdAt}" pattern="yyyy-MM-dd"/></span>
+            <%-- viewCount: events.view_count --%>
             <span>조회 : ${n.viewCount}</span>
           </div>
           <svg class="notice-row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
@@ -95,35 +99,34 @@
 
 <%-- 페이지네이션 --%>
 <c:if test="${totalPages > 1}">
-  <nav class="pagination" aria-label="페이지 이동">
-    <a href="?tab=${param.tab}&q=${fn:escapeXml(param.q)}&page=1"
-       class="page-btn" title="처음">«</a>
+  <nav class="pagination">
+    <a href="?category=${param.category}&q=${fn:escapeXml(param.q)}&page=1" class="page-btn">«</a>
     <c:if test="${currentPage > 1}">
-      <a href="?tab=${param.tab}&q=${fn:escapeXml(param.q)}&page=${currentPage-1}"
-         class="page-btn">‹</a>
+      <a href="?category=${param.category}&q=${fn:escapeXml(param.q)}&page=${currentPage-1}" class="page-btn">‹</a>
     </c:if>
     <c:forEach begin="${startPage}" end="${endPage}" var="p">
-      <a href="?tab=${param.tab}&q=${fn:escapeXml(param.q)}&page=${p}"
+      <a href="?category=${param.category}&q=${fn:escapeXml(param.q)}&page=${p}"
          class="page-btn ${p eq currentPage ? 'active':''}">${p}</a>
     </c:forEach>
     <c:if test="${currentPage < totalPages}">
-      <a href="?tab=${param.tab}&q=${fn:escapeXml(param.q)}&page=${currentPage+1}"
-         class="page-btn">›</a>
+      <a href="?category=${param.category}&q=${fn:escapeXml(param.q)}&page=${currentPage+1}" class="page-btn">›</a>
     </c:if>
-    <a href="?tab=${param.tab}&q=${fn:escapeXml(param.q)}&page=${totalPages}"
-       class="page-btn" title="마지막">»</a>
+    <a href="?category=${param.category}&q=${fn:escapeXml(param.q)}&page=${totalPages}" class="page-btn">»</a>
   </nav>
 </c:if>
 
 <script>
-function setTab(tab) {
-  location.href = '${ctx}/notices?tab=' + tab;
+function setCategory(cat) {
+  var url = new URL(location.href);
+  url.searchParams.set('category', cat);
+  url.searchParams.set('page', '1');
+  location.href = url;
 }
 function changeParam(key, val) {
   var url = new URL(location.href);
   url.searchParams.set(key, val);
   url.searchParams.set('page', '1');
-  location.href = url.toString();
+  location.href = url;
 }
 </script>
 <%@ include file="/WEB-INF/views/layout/footer.jsp" %>

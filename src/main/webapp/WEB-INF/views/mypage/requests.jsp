@@ -72,10 +72,14 @@
                 </div>
               </div>
               <%-- hidden inputs --%>
-              <input type="hidden" name="bookTitle"     id="hBookTitle">
-              <input type="hidden" name="bookAuthor"    id="hBookAuthor">
-              <input type="hidden" name="bookPublisher" id="hBookPublisher">
-              <input type="hidden" name="bookIsbn"      id="hBookIsbn">
+              <input type="hidden" name="title"     id="hTitle">
+              <input type="hidden" name="author"    id="hAuthor">
+              <input type="hidden" name="publisher" id="hPublisher">
+              <input type="hidden" name="isbn"      id="hIsbn">
+              <input type="hidden" name="pubdate"   id="hPubdate">
+              <input type="hidden" name="image"     id="hImage">
+              <input type="hidden" name="link"      id="hLink">
+              <input type="hidden" name="discount"  id="hDiscount">
             </div>
 
             <%-- 신청 사유 --%>
@@ -122,8 +126,8 @@
               <div class="request-history-item">
                 <div class="request-history-cover">
                   <c:choose>
-                    <c:when test="${not empty req.coverImage}">
-                      <img src="${fn:escapeXml(req.coverImage)}" alt="" style="width:100%;height:100%;object-fit:cover">
+                    <c:when test="${not empty req.image}">
+                      <img src="${fn:escapeXml(req.image)}" alt="" style="width:100%;height:100%;object-fit:cover">
                     </c:when>
                     <c:otherwise>
                       <div class="img-ph img-ph-cover" style="border-radius:var(--radius-sm)" aria-hidden="true">
@@ -134,23 +138,30 @@
                 </div>
                 <div style="flex:1;min-width:0">
                   <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.375rem;flex-wrap:wrap">
+                    <%-- status: pending/approved/ordered/completed/rejected --%>
                     <c:choose>
-                      <c:when test="${req.status eq 'PENDING'}">  <span class="badge badge-secondary">검토 중</span></c:when>
-                      <c:when test="${req.status eq 'APPROVED'}"> <span class="badge badge-success">승인</span></c:when>
-                      <c:when test="${req.status eq 'REJECTED'}"> <span class="badge badge-danger">반려</span></c:when>
-                      <c:when test="${req.status eq 'COMPLETED'}"><span class="badge badge-blue">구비 완료</span></c:when>
+                      <c:when test="${req.status eq 'pending'}">  <span class="badge badge-pending">검토 중</span></c:when>
+                      <c:when test="${req.status eq 'approved'}"> <span class="badge badge-success">승인</span></c:when>
+                      <c:when test="${req.status eq 'ordered'}">  <span class="badge badge-blue">발주 중</span></c:when>
+                      <c:when test="${req.status eq 'completed'}"><span class="badge badge-available">구비 완료</span></c:when>
+                      <c:when test="${req.status eq 'rejected'}"> <span class="badge badge-danger">반려</span></c:when>
                     </c:choose>
-                    <span style="font-size:.8125rem;color:var(--muted-fg)">${req.requestDate}</span>
+                    <span style="font-size:.8125rem;color:var(--muted-fg)">${req.createdAt}</span>
                   </div>
-                  <p style="font-weight:var(--fw-semibold);margin-bottom:.25rem">${fn:escapeXml(req.bookTitle)}</p>
-                  <p style="font-size:.875rem;color:var(--muted-fg)">저자: ${fn:escapeXml(req.bookAuthor)}</p>
+                  <%-- title/author/publisher 컬럼 --%>
+                  <p style="font-weight:var(--fw-semibold);margin-bottom:.25rem">${fn:escapeXml(req.title)}</p>
+                  <p style="font-size:.875rem;color:var(--muted-fg)">저자: ${fn:escapeXml(req.author)}</p>
                   <c:if test="${not empty req.reason}">
                     <p style="font-size:.875rem;color:var(--muted-fg);margin-top:.25rem">신청 사유: ${fn:escapeXml(req.reason)}</p>
                   </c:if>
-                  <c:if test="${not empty req.responseMessage}">
+                  <%-- admin_note 컬럼 --%>
+                  <c:if test="${not empty req.adminNote}">
                     <div style="margin-top:.75rem;padding:.75rem;background:var(--secondary);border-left:3px solid var(--primary);border-radius:0 var(--radius) var(--radius) 0">
                       <p style="font-size:.8125rem;font-weight:var(--fw-semibold);margin-bottom:.25rem">처리 결과</p>
-                      <p style="font-size:.8125rem;color:var(--muted-fg)">${fn:escapeXml(req.responseMessage)}</p>
+                      <p style="font-size:.8125rem;color:var(--muted-fg)">${fn:escapeXml(req.adminNote)}</p>
+                      <c:if test="${not empty req.processedAt}">
+                        <p style="font-size:.75rem;color:var(--muted-fg);margin-top:.25rem">처리일: ${req.processedAt}</p>
+                      </c:if>
                     </div>
                   </c:if>
                 </div>
@@ -217,16 +228,19 @@ $(function () {
           $('<p style="font-size:.6875rem;color:var(--muted-fg);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">').text(b.author + ' / ' + b.publisher).appendTo($item);
 
           $item.on('click', function () {
-            selectedBook = b;
-            $('#hBookTitle').val(cleanTitle);
-            $('#hBookAuthor').val(b.author);
-            $('#hBookPublisher').val(b.publisher);
-            $('#hBookIsbn').val(b.isbn);
+            /* DB book_requests 컬럼 */
+            $('#hTitle').val(cleanTitle);
+            $('#hAuthor').val(b.author);
+            $('#hPublisher').val(b.publisher);
+            $('#hIsbn').val(b.isbn);
+            $('#hPubdate').val(b.pubdate);
+            $('#hImage').val(b.image);
+            $('#hLink').val(b.link);
+            $('#hDiscount').val(b.discount);
             $('#selectedBookInfo').text(cleanTitle + ' — ' + b.author);
             $('#selectedBookSection').slideDown(200);
             $('#searchResultSection').slideUp(200);
             Toast.success('도서가 선택되었습니다.');
-            $item.addClass('selected').siblings().removeClass('selected');
           });
           $item.appendTo($grid);
         });
@@ -241,7 +255,7 @@ $(function () {
 
   /* ── 폼 제출 ── */
   $('#requestForm').on('submit', function (e) {
-    if (!$('#hBookTitle').val()) {
+    if (!$('#hTitle').val()) {
       e.preventDefault();
       Toast.error('도서를 먼저 검색하여 선택해 주세요.');
       return;

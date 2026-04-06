@@ -28,14 +28,14 @@
                 <td>
                   <div style="width:4rem;height:2.5rem;border-radius:var(--radius-sm);overflow:hidden;background:var(--secondary)">
                     <c:choose>
-                      <c:when test="${not empty ev.imageUrl}"><img src="${fn:escapeXml(ev.imageUrl)}" alt="" style="width:100%;height:100%;object-fit:cover"></c:when>
+                      <c:when test="${not empty ev.posterImage}"><img src="${fn:escapeXml(ev.posterImage)}" alt="" style="width:100%;height:100%;object-fit:cover"></c:when>
                       <c:otherwise><div class="img-ph img-ph-event" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:1.25rem;height:1.25rem"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div></c:otherwise>
                     </c:choose>
                   </div>
                 </td>
                 <td><a href="${ctx}/events/${ev.eventId}" style="color:var(--primary)" target="_blank">${fn:escapeXml(ev.title)}</a></td>
                 <td><span class="badge badge-blue">${fn:escapeXml(ev.category)}</span></td>
-                <td style="color:var(--muted-fg)">${ev.startDate} ~ ${ev.endDate}</td>
+                <td style="color:var(--muted-fg)">${ev.startAt} ~ ${ev.endAt}</td>
                 <td>${not empty ev.currentApply ? ev.currentApply : 0} / ${not empty ev.capacity ? ev.capacity : '무제한'}</td>
                 <td>
                   <div style="display:flex;gap:.375rem">
@@ -61,16 +61,16 @@
       <div class="modal-body" style="display:flex;flex-direction:column;gap:.875rem">
         <div class="form-group" style="margin:0"><label class="form-label">행사명 <span class="form-required">*</span></label><input type="text" name="title" class="form-input" required></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:.625rem">
-          <div class="form-group" style="margin:0"><label class="form-label">시작일 <span class="form-required">*</span></label><input type="date" name="startDate" class="form-input" required></div>
-          <div class="form-group" style="margin:0"><label class="form-label">종료일 <span class="form-required">*</span></label><input type="date" name="endDate" class="form-input" required></div>
+          <div class="form-group" style="margin:0"><label class="form-label">시작일 <span class="form-required">*</span></label><input type="date" name="startAt" class="form-input" required></div>
+          <div class="form-group" style="margin:0"><label class="form-label">종료일 <span class="form-required">*</span></label><input type="date" name="endAt" class="form-input" required></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:.625rem">
-          <div class="form-group" style="margin:0"><label class="form-label">카테고리</label><input type="text" name="category" class="form-input" placeholder="강좌·교육"></div>
+          <div class="form-group" style="margin:0"><label class="form-label">카테고리</label><select name="category" class="form-select"><option value="exhibition">전시</option><option value="education">교육·강좌</option><option value="culture">문화행사</option><option value="etc">기타</option></select></div>
           <div class="form-group" style="margin:0"><label class="form-label">정원</label><input type="number" name="capacity" class="form-input" min="0"></div>
         </div>
         <div class="form-group" style="margin:0"><label class="form-label">장소</label><input type="text" name="location" class="form-input"></div>
         <div class="form-group" style="margin:0"><label class="form-label">내용</label><textarea name="description" class="form-textarea" rows="3"></textarea></div>
-        <div class="form-group" style="margin:0"><label class="form-label">썸네일 이미지 URL</label><input type="url" name="imageUrl" class="form-input" placeholder="https://..."></div>
+        <div class="form-group" style="margin:0"><label class="form-label">썸네일 이미지 URL</label><input type="url" name="posterImage" class="form-input" placeholder="https://..."></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" data-modal-close>취소</button>
