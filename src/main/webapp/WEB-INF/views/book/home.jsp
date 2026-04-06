@@ -211,8 +211,8 @@
               <a href="${ctx}/events/${ev.eventId}" class="event-card-sm">
                 <div class="event-thumb-wrap">
                   <c:choose>
-                    <c:when test="${not empty ev.imageUrl}">
-                      <img src="${fn:escapeXml(ev.imageUrl)}" alt="${fn:escapeXml(ev.title)}" loading="lazy">
+                    <c:when test="${not empty ev.posterImage}">
+                      <img src="${fn:escapeXml(ev.posterImage)}" alt="${fn:escapeXml(ev.title)}" loading="lazy">
                     </c:when>
                     <c:otherwise>
                       <%-- 이미지 없어도 동일한 크기 공간 유지 --%>
@@ -311,8 +311,8 @@
             <div class="book-cover">
               <div class="book-cover-inner">
                 <c:choose>
-                  <c:when test="${not empty book.coverImage}">
-                    <img src="${fn:escapeXml(book.coverImage)}" alt="${fn:escapeXml(book.title)}" loading="lazy">
+                  <c:when test="${not empty book.image}">
+                    <img src="${fn:escapeXml(book.image)}" alt="${fn:escapeXml(book.title)}" loading="lazy">
                   </c:when>
                   <c:otherwise>
                     <%-- 이미지 없어도 aspect-ratio 공간 유지 --%>
@@ -373,8 +373,8 @@
             <div class="book-cover">
               <div class="book-cover-inner">
                 <c:choose>
-                  <c:when test="${not empty book.coverImage}">
-                    <img src="${fn:escapeXml(book.coverImage)}" alt="${fn:escapeXml(book.title)}" loading="lazy">
+                  <c:when test="${not empty book.image}">
+                    <img src="${fn:escapeXml(book.image)}" alt="${fn:escapeXml(book.title)}" loading="lazy">
                   </c:when>
                   <c:otherwise>
                     <div class="img-ph img-ph-cover img-ph-lg" aria-hidden="true">
