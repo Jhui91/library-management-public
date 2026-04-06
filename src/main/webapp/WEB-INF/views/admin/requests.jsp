@@ -12,10 +12,11 @@
   <div class="admin-toolbar">
     <select class="form-select" style="width:7rem" id="statusFilter" onchange="applyFilter()">
       <option value="">전체 상태</option>
-      <option value="PENDING"   ${param.status eq 'PENDING'   ? 'selected':''}>검토 중</option>
-      <option value="APPROVED"  ${param.status eq 'APPROVED'  ? 'selected':''}>승인</option>
-      <option value="REJECTED"  ${param.status eq 'REJECTED'  ? 'selected':''}>반려</option>
-      <option value="COMPLETED" ${param.status eq 'COMPLETED' ? 'selected':''}>구비 완료</option>
+      <option value="pending"   ${param.status eq 'pending'   ? 'selected':''}>검토 중</option>
+      <option value="approved"  ${param.status eq 'approved'  ? 'selected':''}>승인</option>
+      <option value="ordered"   ${param.status eq 'ordered'   ? 'selected':''}>발주 중</option>
+      <option value="completed" ${param.status eq 'completed' ? 'selected':''}>구비 완료</option>
+      <option value="rejected"  ${param.status eq 'rejected'  ? 'selected':''}>반려</option>
     </select>
     <input type="text" class="form-input admin-search-input" id="searchInput"
            placeholder="도서명·신청자 검색" value="${fn:escapeXml(param.q)}">
@@ -30,28 +31,36 @@
             <c:forEach var="r" items="${requestList}">
               <tr>
                 <td>${fn:escapeXml(r.userName)}</td>
-                <td style="font-weight:var(--fw-medium)">${fn:escapeXml(r.bookTitle)}</td>
-                <td style="color:var(--muted-fg)">${fn:escapeXml(r.bookAuthor)}</td>
-                <td style="color:var(--muted-fg)">${fn:escapeXml(r.bookPublisher)}</td>
+                <%-- DB: title 컬럼 --%>
+                <td style="font-weight:var(--fw-medium)">${fn:escapeXml(r.title)}</td>
+                <%-- DB: author 컬럼 --%>
+                <td style="color:var(--muted-fg)">${fn:escapeXml(r.author)}</td>
+                <%-- DB: publisher 컬럼 --%>
+                <td style="color:var(--muted-fg)">${fn:escapeXml(r.publisher)}</td>
                 <td style="max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted-fg)">${fn:escapeXml(r.reason)}</td>
                 <td>
                   <c:choose>
-                    <c:when test="${r.status eq 'PENDING'}">  <span class="badge badge-pending">검토 중</span></c:when>
-                    <c:when test="${r.status eq 'APPROVED'}"> <span class="badge badge-approved">승인</span></c:when>
-                    <c:when test="${r.status eq 'REJECTED'}"> <span class="badge badge-rejected">반려</span></c:when>
-                    <c:when test="${r.status eq 'COMPLETED'}"><span class="badge badge-completed">구비 완료</span></c:when>
+                    <c:when test="${r.status eq 'pending'}">  <span class="badge badge-pending">검토 중</span></c:when>
+                    <c:when test="${r.status eq 'approved'}"> <span class="badge badge-approved">승인</span></c:when>
+                    <c:when test="${r.status eq 'ordered'}">  <span class="badge badge-blue">발주 중</span></c:when>
+                    <c:when test="${r.status eq 'completed'}"><span class="badge badge-available">구비 완료</span></c:when>
+                    <c:when test="${r.status eq 'rejected'}"> <span class="badge badge-rejected">반려</span></c:when>
                   </c:choose>
                 </td>
-                <td style="color:var(--muted-fg)">${r.requestDate}</td>
+                <%-- DB: created_at 컬럼 --%>
+                <td style="color:var(--muted-fg)">${r.createdAt}</td>
                 <td>
-                  <c:if test="${r.status eq 'PENDING'}">
+                  <c:if test="${r.status eq 'pending'}">
                     <div style="display:flex;gap:.375rem">
-                      <button class="btn btn-primary btn-xs" onclick="updateRequest('${r.requestId}','APPROVED')">승인</button>
-                      <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="updateRequest('${r.requestId}','REJECTED')">반려</button>
+                      <button class="btn btn-primary btn-xs" onclick="updateRequest('${r.requestId}','approved')">승인</button>
+                      <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="updateRequest('${r.requestId}','rejected')">반려</button>
                     </div>
                   </c:if>
-                  <c:if test="${r.status eq 'APPROVED'}">
-                    <button class="btn btn-outline btn-xs" onclick="updateRequest('${r.requestId}','COMPLETED')">구비완료</button>
+                  <c:if test="${r.status eq 'approved'}">
+                    <button class="btn btn-outline btn-xs" onclick="updateRequest('${r.requestId}','ordered')">발주</button>
+                  </c:if>
+                  <c:if test="${r.status eq 'ordered'}">
+                    <button class="btn btn-outline btn-xs" onclick="updateRequest('${r.requestId}','completed')">구비완료</button>
                   </c:if>
                 </td>
               </tr>
@@ -65,7 +74,12 @@
 </div>
 
 <script>
-function applyFilter(){var u=new URL(location.href);u.searchParams.set('q',$('#searchInput').val());u.searchParams.set('status',$('#statusFilter').val());location.href=u;}
+function applyFilter(){
+  var url =new URL(location.href);
+  url.searchParams.set('q',$('#searchInput').val());
+  url.searchParams.set('status',$('#statusFilter').val());
+  location.href=url;
+}
 function updateRequest(id,status){
   $.post('${ctx}/admin/requests/'+id+'/status',{status:status})
     .done(function(){Toast.success('처리되었습니다.');location.reload();})
