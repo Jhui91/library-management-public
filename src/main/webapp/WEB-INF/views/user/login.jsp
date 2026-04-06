@@ -39,7 +39,7 @@
 
       <%-- 폼 --%>
       <div class="login-card-body">
-        <form action="${ctx}/login" method="post" id="loginForm" autocomplete="on">
+        <form action="${ctx}/user/loginok" method="post" id="loginForm" autocomplete="on">
           <input type="hidden" name="redirectUrl" value="${fn:escapeXml(param.redirectUrl)}">
 
           <div class="form-group">
@@ -74,7 +74,7 @@
           <button type="submit" class="btn btn-primary login-submit-btn" id="loginBtn">
             로그인
           </button>
-
+        </form>
           <%-- OR 구분선 --%>
           <div class="divider-or">또는</div>
 
@@ -85,7 +85,7 @@
             </svg>
             카카오 로그인
           </a>
-        </form>
+
 
         <%-- 하단 링크 --%>
         <div class="auth-links">
