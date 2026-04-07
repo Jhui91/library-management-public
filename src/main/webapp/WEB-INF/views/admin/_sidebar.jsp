@@ -48,6 +48,12 @@
     <div class="admin-nav-section">행사·공지</div>
     <a href="${ctx}/admin/events"   class="admin-nav-link ${fn:contains(uri,'/admin/events')     ? 'active':''}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>행사 관리</a>
+
+    <div class="admin-nav-section">챗봇 관리</div>
+    <a href="${ctx}/admin/chatbot/faq" class="admin-nav-link ${fn:contains(uri,'/chatbot/faq') ? 'active':''}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQ 관리</a>
+    <a href="${ctx}/admin/chatbot/unanswered" class="admin-nav-link ${fn:contains(uri,'/chatbot/unanswered') ? 'active':''}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>미응답 질문</a>
   </nav>
 
   <div class="admin-sidebar-footer">
