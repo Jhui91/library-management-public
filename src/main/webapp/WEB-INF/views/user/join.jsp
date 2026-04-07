@@ -38,7 +38,7 @@
       </c:if>
 
       <div class="card-body">
-        <form action="${ctx}/join" method="post" id="joinForm" autocomplete="off">
+        <form action="${ctx}/user/joinok" method="post" id="joinForm" autocomplete="off">
 
           <%-- 이름 --%>
           <div class="form-group">
@@ -46,6 +46,17 @@
             <input type="text" id="name" name="name" class="form-input"
                    placeholder="홍길동" maxlength="30" required
                    value="${fn:escapeXml(param.name)}">
+          </div>
+
+          <%-- 주소 --%>
+          <div class="form-group">
+            <label class="form-label" for="address">주소 <span class="form-required">*</span></label>
+            <input type="text" id="address" name="address" class="form-input"
+                   placeholder="주소를 입력하세요" maxlength="30" required
+                   value="${fn:escapeXml(param.adress)}">
+            <input type="text" id="address2" name="address2" class="form-input" placeholder="상세주소" value="${fn:escapeXml(param.adress2)}">
+            <input type="button" class="btn btn-secondary btn-sm" style="white-space:nowrap;flex-shrink:0"
+            value="주소찾기" onclick="execDaumPostcode()">
           </div>
 
           <%-- 이메일 --%>
@@ -133,8 +144,21 @@
 
   </div>
 </div>
-
+<%-- ajax--%>
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
+<%-- kakao 주소록   --%>
+<script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
+/* 주소찾기 */
+ function execDaumPostcode() {
+			 new kakao.Postcode({
+				 oncomplete: function(data) {
+					 $("#address").val(data.address);
+					 // 상세주소는 직접 입력
+				 }
+			 }).open();
+		 }
+
 $(function () {
   /* 비밀번호 토글 */
   $(document).on('click', '.pw-toggle-btn', function () {
