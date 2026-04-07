@@ -525,6 +525,7 @@
 }
 .chatbot-fab:hover  { background: var(--primary-d); transform: scale(1.08); }
 .chatbot-fab svg    { width: 1.5rem; height: 1.5rem; }
+.chatbot-fab span   { display: none; }
 
 @media (min-width: 768px) {
   .chatbot-fab {
@@ -538,6 +539,7 @@
     font-size: 0.875rem;
     font-weight: var(--fw-medium);
   }
+  .chatbot-fab span   { display: block; }
 }
 
 /* ══════════════════════════════════════════════════
