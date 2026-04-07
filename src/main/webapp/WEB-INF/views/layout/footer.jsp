@@ -139,6 +139,9 @@
   <span class="d-none d-md-inline">AI 사서</span>
 </button>
 
+<%-- 챗봇 팝업 레이어 --%>
+<%@ include file="/WEB-INF/views/chatbot/chatbot.jsp" %>
+
 <%-- 토스트 컨테이너 --%>
 <div id="toast-container" aria-live="polite"></div>
 

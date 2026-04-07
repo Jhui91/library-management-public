@@ -1,0 +1,557 @@
+<%-- /WEB-INF/views/chatbot/chatbot.jsp
+     챗봇 팝업 레이어 — layout/footer.jsp에 include
+     이미지(국회도서관 챗봇) 디자인 기반
+--%>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+
+<%-- ══════════════════════════════════════════════
+     챗봇 팝업 컨테이너
+     ══════════════════════════════════════════════ --%>
+<div id="chatbotPopup" class="cb-popup" role="dialog" aria-modal="true"
+     aria-label="AI 사서 나비" style="display:none">
+
+  <%-- ── 헤더 ─────────────────────────────────── --%>
+  <div class="cb-header">
+    <div class="cb-header-row1">
+      <div class="cb-header-btns">
+        <button class="cb-hbtn" id="cbNewChat">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          새 대화
+        </button>
+        <button class="cb-hbtn" id="cbHelp">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          도움말
+        </button>
+      </div>
+      <button class="cb-close" id="cbClose" aria-label="닫기">✕</button>
+    </div>
+
+    <%-- 환영 말풍선 + 로봇 아이콘 --%>
+    <div class="cb-welcome">
+      <div class="cb-welcome-txt">
+        <p class="cb-greeting">안녕하세요!<br>국립중앙도서관 AI 사서 나비에게 물어보세요.</p>
+        <p class="cb-q-text">무엇을 도와드릴까요?</p>
+      </div>
+      <div class="cb-robot">
+        <%-- 로봇 아이콘 (말풍선 + 로봇 얼굴) --%>
+        <svg width="64" height="64" viewBox="0 0 80 80" fill="none">
+          <%-- 배경 원 --%>
+          <circle cx="40" cy="40" r="36" fill="rgba(255,255,255,0.15)"/>
+          <%-- 말풍선 3개 --%>
+          <rect x="46" y="8"  width="20" height="14" rx="4" fill="rgba(255,255,255,0.9)"/>
+          <polygon points="50,22 46,28 56,22" fill="rgba(255,255,255,0.9)"/>
+          <rect x="52" y="22" width="18" height="12" rx="3" fill="rgba(255,255,255,0.7)"/>
+          <rect x="55" y="32" width="14" height="10" rx="2.5" fill="rgba(255,255,255,0.5)"/>
+          <%-- 로봇 몸통 --%>
+          <rect x="22" y="36" width="36" height="28" rx="7" fill="rgba(255,255,255,0.92)"/>
+          <%-- 눈 --%>
+          <rect x="27" y="43" width="9" height="9" rx="2.5" fill="#3b6fd4"/>
+          <rect x="44" y="43" width="9" height="9" rx="2.5" fill="#3b6fd4"/>
+          <%-- 입 --%>
+          <rect x="32" y="56" width="16" height="3.5" rx="1.75" fill="#93c5fd"/>
+          <%-- 머리 안테나 --%>
+          <rect x="36" y="27" width="8" height="10" rx="2" fill="rgba(255,255,255,0.9)"/>
+          <circle cx="40" cy="26" r="3.5" fill="rgba(255,255,255,0.9)"/>
+          <%-- 팔 --%>
+          <rect x="10" y="40" width="10" height="16" rx="5" fill="rgba(255,255,255,0.7)"/>
+          <rect x="60" y="40" width="10" height="16" rx="5" fill="rgba(255,255,255,0.7)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <%-- ── 본문 (FAQ or 대화) ─────────────────────── --%>
+  <div class="cb-body" id="cbBody">
+
+    <%-- FAQ 초기 화면 --%>
+    <div id="cbFaqSection">
+      <div id="cbFaqList" class="cb-faq-list">
+        <%-- 로딩 스켈레톤 --%>
+        <div class="cb-faq-skel"></div>
+        <div class="cb-faq-skel"></div>
+        <div class="cb-faq-skel"></div>
+        <div class="cb-faq-skel"></div>
+      </div>
+      <p class="cb-privacy">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        개인정보 및 기업 기밀 등 외부 공개가 부적절한 정보 입력은 유의하시기 바랍니다.
+      </p>
+    </div>
+
+    <%-- 대화 메시지 목록 --%>
+    <div id="cbMessages" class="cb-messages" style="display:none"></div>
+
+  </div>
+
+  <%-- ── 퀵메뉴 모달 (슬라이드업) ──────────────── --%>
+  <div id="cbQuickMenu" class="cb-quickmenu" style="display:none">
+    <div class="cb-qm-head">
+      <span>빠른 메뉴</span>
+      <button id="cbQmClose">✕</button>
+    </div>
+    <div id="cbQmGrid" class="cb-qm-grid"></div>
+  </div>
+
+  <%-- ── 하단 입력창 ──────────────────────────── --%>
+  <div class="cb-footer">
+    <div class="cb-input-wrap">
+      <textarea id="cbInput" class="cb-input"
+                placeholder="메시지 입력..." rows="1"
+                maxlength="500"></textarea>
+      <button class="cb-send" id="cbSend" aria-label="전송">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+    <button class="cb-qm-btn" id="cbQmToggle">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      퀵메뉴
+    </button>
+  </div>
+
+</div>
+
+<%-- ══════════════════════════════════════════════
+     CSS
+     ══════════════════════════════════════════════ --%>
+<style>
+/* 팝업 */
+.cb-popup {
+  position:fixed; right:1.5rem; bottom:5.5rem;
+  width:22rem; max-height:90vh;
+  background:#fff; border-radius:1rem;
+  box-shadow:0 8px 40px rgba(0,0,0,.2);
+  display:flex; flex-direction:column;
+  z-index:9999; overflow:hidden;
+  animation:cbUp .22s ease;
+}
+@keyframes cbUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+@media(max-width:480px){
+  .cb-popup{ right:0;left:0;bottom:0;width:100%;border-radius:1rem 1rem 0 0;max-height:88vh; }
+}
+
+/* 헤더 */
+.cb-header {
+  background:linear-gradient(135deg,#3b6fd4 0%,#2563eb 100%);
+  padding:.875rem 1rem 1rem; flex-shrink:0;
+}
+.cb-header-row1 {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:.875rem;
+}
+.cb-header-btns { display:flex; gap:.5rem; }
+.cb-hbtn {
+  display:flex; align-items:center; gap:.3rem;
+  background:rgba(255,255,255,.2); border:none;
+  border-radius:999px; color:#fff;
+  font-size:.75rem; padding:.3rem .75rem;
+  cursor:pointer; transition:background .15s;
+  font-family:inherit;
+}
+.cb-hbtn:hover { background:rgba(255,255,255,.32); }
+.cb-close {
+  background:none; border:none; color:rgba(255,255,255,.8);
+  font-size:1.125rem; cursor:pointer; padding:.25rem; line-height:1;
+}
+.cb-close:hover { color:#fff; }
+
+/* 환영 */
+.cb-welcome { display:flex; align-items:flex-end; justify-content:space-between; gap:.75rem; }
+.cb-welcome-txt { flex:1; }
+.cb-greeting { font-size:.8125rem; line-height:1.55; opacity:.92; margin:0 0 .375rem; color:#fff; }
+.cb-q-text   { font-size:1.0625rem; font-weight:700; color:#fff; margin:0; }
+.cb-robot    {
+  flex-shrink:0; width:60px; height:60px;
+  background:rgba(255,255,255,.12);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* 본문 */
+.cb-body { flex:1; overflow-y:auto; padding:1rem; background:#f8fafc; min-height:0; }
+
+/* FAQ 카드 */
+.cb-faq-list { display:flex; flex-direction:column; gap:.5rem; margin-bottom:.875rem; }
+.cb-faq-btn {
+  width:100%; background:#fff;
+  border:1px solid #e2e8f0; border-radius:.625rem;
+  padding:.75rem 1.125rem; text-align:center; cursor:pointer;
+  transition:border-color .15s, box-shadow .15s;
+  font-family:inherit;
+}
+.cb-faq-btn:hover { border-color:#2563eb; box-shadow:0 2px 8px rgba(37,99,235,.13); }
+.cb-faq-title { font-size:.9375rem; font-weight:700; color:#1e293b; margin-bottom:.2rem; }
+.cb-faq-desc  { font-size:.8125rem; color:#64748b; line-height:1.4; }
+.cb-faq-skel  {
+  height:3.5rem; border-radius:.625rem;
+  background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);
+  background-size:200%; animation:cbSkel 1.4s infinite;
+}
+@keyframes cbSkel { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* 개인정보 주의 */
+.cb-privacy {
+  display:flex; align-items:flex-start; gap:.375rem;
+  font-size:.75rem; color:#64748b; line-height:1.55; margin:0; padding:.5rem 0 0;
+}
+.cb-privacy svg { flex-shrink:0; margin-top:.1rem; }
+
+/* 메시지 목록 */
+.cb-messages { display:flex; flex-direction:column; gap:.75rem; }
+
+/* 말풍선 */
+.cb-msg { display:flex; gap:.5rem; align-items:flex-end; }
+.cb-msg.user { flex-direction:row-reverse; }
+.cb-bubble {
+  max-width:78%; padding:.625rem .875rem;
+  border-radius:.875rem;
+  font-size:.875rem; line-height:1.7;
+  white-space:pre-wrap; word-break:break-word;
+}
+.cb-msg.user      .cb-bubble { background:#2563eb; color:#fff; border-bottom-right-radius:.25rem; }
+.cb-msg.assistant .cb-bubble {
+  background:#fff; color:#1e293b;
+  border:1px solid #e2e8f0; border-bottom-left-radius:.25rem;
+}
+.cb-avatar {
+  width:1.875rem; height:1.875rem; border-radius:50%;
+  background:linear-gradient(135deg,#3b6fd4,#2563eb);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.cb-avatar svg { width:.875rem; height:.875rem; }
+
+/* 로딩 점 */
+.cb-typing { display:flex; gap:.3rem; align-items:center; padding:.5rem .75rem; }
+.cb-typing span {
+  width:.375rem; height:.375rem; border-radius:50%; background:#94a3b8;
+  animation:cbDot 1.2s infinite;
+}
+.cb-typing span:nth-child(2){animation-delay:.2s}
+.cb-typing span:nth-child(3){animation-delay:.4s}
+@keyframes cbDot{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
+
+/* 퀵메뉴 */
+.cb-quickmenu {
+  position:absolute; bottom:4.5rem; left:0; right:0;
+  background:#fff; border-top:1px solid #e2e8f0;
+  padding:.875rem 1rem;
+  box-shadow:0 -4px 16px rgba(0,0,0,.08);
+  z-index:10; animation:cbUp .18s ease;
+}
+.cb-qm-head {
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:.875rem; font-weight:700; color:#1e293b; margin-bottom:.75rem;
+}
+.cb-qm-head button {
+  background:none; border:none; color:#94a3b8; font-size:1rem; cursor:pointer;
+}
+.cb-qm-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; }
+.cb-qm-item {
+  display:flex; flex-direction:column; align-items:center; gap:.375rem;
+  background:#f8fafc; border:1px solid #e2e8f0; border-radius:.5rem;
+  padding:.625rem .375rem; text-decoration:none;
+  font-size:.75rem; color:#334155;
+  transition:background .15s, border-color .15s;
+}
+.cb-qm-item:hover { background:#eff6ff; border-color:#2563eb; color:#2563eb; }
+.cb-qm-item svg  { width:1.125rem; height:1.125rem; stroke:#2563eb; }
+
+/* 하단 입력 */
+.cb-footer {
+  padding:.625rem .875rem .75rem; background:#fff;
+  border-top:1px solid #e2e8f0; flex-shrink:0;
+}
+.cb-input-wrap {
+  display:flex; align-items:flex-end; gap:.5rem;
+  background:#f1f5f9; border-radius:.625rem;
+  padding:.5rem .5rem .5rem .875rem; margin-bottom:.5rem;
+}
+.cb-input {
+  flex:1; background:none; border:none; outline:none;
+  font-size:.9rem; color:#1e293b; resize:none;
+  max-height:6rem; line-height:1.55; font-family:inherit;
+}
+.cb-input::placeholder { color:#94a3b8; }
+.cb-send {
+  flex-shrink:0; width:2.125rem; height:2.125rem;
+  background:#2563eb; color:#fff; border:none;
+  border-radius:.5rem; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:background .15s;
+}
+.cb-send:hover    { background:#1d4ed8; }
+.cb-send:disabled { background:#94a3b8; cursor:not-allowed; }
+.cb-qm-btn {
+  display:inline-flex; align-items:center; gap:.375rem;
+  background:none; border:1px solid #e2e8f0; border-radius:999px;
+  font-size:.75rem; color:#475569; padding:.3125rem .875rem;
+  cursor:pointer; transition:border-color .15s; font-family:inherit;
+}
+.cb-qm-btn:hover { border-color:#2563eb; color:#2563eb; }
+</style>
+
+<%-- ══════════════════════════════════════════════
+     JavaScript
+     ══════════════════════════════════════════════ --%>
+<script>
+(function () {
+  var CTX  = '${ctx}';
+  var BASE = CTX + '/api/chatbot';
+
+  var $popup    = document.getElementById('chatbotPopup');
+  var $fab      = document.getElementById('chatbotFab');
+  var $body     = document.getElementById('cbBody');
+  var $messages = document.getElementById('cbMessages');
+  var $faqSec   = document.getElementById('cbFaqSection');
+  var $faqList  = document.getElementById('cbFaqList');
+  var $input    = document.getElementById('cbInput');
+  var $send     = document.getElementById('cbSend');
+  var $qmPanel  = document.getElementById('cbQuickMenu');
+  var $qmGrid   = document.getElementById('cbQmGrid');
+
+  var isOpen     = false;
+  var faqLoaded  = false;
+  var qmLoaded   = false;
+
+  /* ── 열기 / 닫기 ─────────────────────────────── */
+  function open() {
+    $popup.style.display = 'flex';
+    isOpen = true;
+    if (!faqLoaded) loadFaq();
+    loadHistory();
+    setTimeout(function(){ $input.focus(); }, 200);
+  }
+  function close() {
+    $popup.style.display = 'none';
+    isOpen = false;
+    $qmPanel.style.display = 'none';
+  }
+
+  $fab.addEventListener('click', function(){ isOpen ? close() : open(); });
+  document.getElementById('cbClose').addEventListener('click', close);
+
+  /* ── FAQ 퀵버튼 로드 ─────────────────────────── */
+  function loadFaq() {
+    fetch(BASE + '/faq')
+      .then(function(r){ return r.json(); })
+      .then(function(list) {
+        faqLoaded = true;
+        $faqList.innerHTML = '';
+
+        // DB 없으면 기본값 (이미지 기준 4개)
+        var items = (list && list.length) ? list : [
+          { question:'이용시간 안내',     description:'운영시간과 휴관일을 알려주세요.',                  answer:null },
+          { question:'출입 안내',         description:'도서관 방문 시 필요한 출입 절차는 무엇인가요?',    answer:null },
+          { question:'도서 추천',         description:'도서 추천 기능 사용법에 대하여 알려주세요.',        answer:null },
+          { question:'처음 방문하셨나요?',description:'클릭하시면 메뉴를 보실 수 있어요!',                answer:null, _quickmenu:true },
+        ];
+
+        items.slice(0, 4).forEach(function(faq, idx) {
+          var btn = document.createElement('button');
+          btn.className = 'cb-faq-btn';
+          var desc = faq.description || faq.question;
+          btn.innerHTML =
+            '<div class="cb-faq-title">' + esc(faq.question) + '</div>' +
+            '<div class="cb-faq-desc">'  + esc(desc)         + '</div>';
+
+          btn.addEventListener('click', function() {
+            // 4번째 버튼 "처음 방문하셨나요?" → 퀵메뉴 모달 열기
+            if (faq._quickmenu || idx === 3) {
+              openQm();
+              return;
+            }
+            // FAQ 답변 있으면 바로 표시, 없으면 GPT 전송
+            if (faq.answer) {
+              toChat();
+              appendMsg('user',      faq.question);
+              appendMsg('assistant', faq.answer);
+            } else {
+              sendMsg(faq.question);
+            }
+          });
+          $faqList.appendChild(btn);
+        });
+      })
+      .catch(function() {
+        faqLoaded = true;
+        $faqList.innerHTML =
+          '<p style="color:#94a3b8;font-size:.875rem;text-align:center;padding:1rem">FAQ를 불러올 수 없습니다.</p>';
+      });
+  }
+
+  /* ── 대화 이력 로드 ──────────────────────────── */
+  function loadHistory() {
+    fetch(BASE + '/history')
+      .then(function(r){ return r.json(); })
+      .then(function(list) {
+        if (!list || !list.length) return;
+        toChat();
+        $messages.innerHTML = '';
+        list.forEach(function(m) {
+          if (m.role !== 'system') appendMsg(m.role, m.content);
+        });
+        scrollBot();
+      });
+  }
+
+  /* ── 메시지 전송 ─────────────────────────────── */
+  function sendMsg(text) {
+    text = (text || $input.value).trim();
+    if (!text) return;
+
+    toChat();
+    appendMsg('user', text);
+    $input.value = '';
+    resize();
+    $send.disabled = true;
+
+    var $typing = appendTyping();
+
+    fetch(BASE + '/send', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ message: text })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+      $typing.remove();
+      appendMsg('assistant', d.answer || d.error || '오류가 발생했습니다.');
+      scrollBot();
+    })
+    .catch(function() {
+      $typing.remove();
+      appendMsg('assistant', '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요. 🙏');
+    })
+    .finally(function() {
+      $send.disabled = false;
+      $input.focus();
+    });
+  }
+
+  $send.addEventListener('click', function(){ sendMsg(); });
+  $input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+  });
+  $input.addEventListener('input', resize);
+
+  /* ── 새 대화 ─────────────────────────────────── */
+  document.getElementById('cbNewChat').addEventListener('click', function() {
+    if (!confirm('대화를 초기화하시겠습니까?')) return;
+    fetch(BASE + '/clear', { method:'POST' })
+      .then(function() { $messages.innerHTML = ''; toFaq(); });
+  });
+
+  /* ── 도움말 ──────────────────────────────────── */
+  document.getElementById('cbHelp').addEventListener('click', function() {
+    toChat();
+    appendMsg('assistant',
+      '💡 AI 사서 나비 사용 안내\n\n' +
+      '• 아래 입력창에 질문을 입력해 전송하세요.\n' +
+      '• 퀵버튼을 클릭하면 자주 묻는 질문의 답을 바로 받을 수 있어요.\n' +
+      '• [퀵메뉴] → 도서관 주요 서비스로 바로 이동할 수 있어요.\n' +
+      '• [새 대화] → 이전 대화 내용을 초기화합니다.\n\n' +
+      '⚠️ 개인정보나 기업 기밀 정보는 입력하지 마세요.'
+    );
+    scrollBot();
+  });
+
+  /* ── 퀵메뉴 모달 ─────────────────────────────── */
+  document.getElementById('cbQmToggle').addEventListener('click', openQm);
+  document.getElementById('cbQmClose').addEventListener('click', function() {
+    $qmPanel.style.display = 'none';
+  });
+
+  function openQm() {
+    var visible = $qmPanel.style.display !== 'none';
+    $qmPanel.style.display = visible ? 'none' : 'block';
+    if (!visible && !qmLoaded) loadQm();
+  }
+
+  function loadQm() {
+    fetch(BASE + '/quickmenu')
+      .then(function(r){ return r.json(); })
+      .then(function(list) {
+        qmLoaded = true;
+        $qmGrid.innerHTML = '';
+        list.forEach(function(item) {
+          var a = document.createElement('a');
+          a.href      = CTX + item.link_url;
+          a.className = 'cb-qm-item';
+          a.innerHTML = qmIcon(item.icon) +
+                        '<span>' + esc(item.label) + '</span>';
+          $qmGrid.appendChild(a);
+        });
+      });
+  }
+
+  /* ── 헬퍼 ───────────────────────────────────── */
+  function appendMsg(role, content) {
+    var $m = document.createElement('div');
+    $m.className = 'cb-msg ' + role;
+    if (role === 'assistant') {
+      $m.innerHTML =
+        '<div class="cb-avatar">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">' +
+          '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+        '</div>' +
+        '<div class="cb-bubble">' + esc(content) + '</div>';
+    } else {
+      $m.innerHTML = '<div class="cb-bubble">' + esc(content) + '</div>';
+    }
+    $messages.appendChild($m);
+    scrollBot();
+    return $m;
+  }
+
+  function appendTyping() {
+    var $m = document.createElement('div');
+    $m.className = 'cb-msg assistant';
+    $m.innerHTML =
+      '<div class="cb-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">' +
+      '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>' +
+      '<div class="cb-bubble"><div class="cb-typing"><span></span><span></span><span></span></div></div>';
+    $messages.appendChild($m);
+    scrollBot();
+    return $m;
+  }
+
+  function toChat() {
+    $faqSec.style.display  = 'none';
+    $messages.style.display = 'flex';
+  }
+  function toFaq() {
+    $faqSec.style.display  = 'block';
+    $messages.style.display = 'none';
+  }
+  function scrollBot() { $body.scrollTop = $body.scrollHeight; }
+  function resize() {
+    $input.style.height = 'auto';
+    $input.style.height = Math.min($input.scrollHeight, 96) + 'px';
+  }
+  function esc(s) {
+    if (!s) return '';
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+            .replace(/"/g,'&quot;').replace(/\n/g,'<br>');
+  }
+
+  function qmIcon(name) {
+    var m = {
+      'search':   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      'book-plus':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></svg>',
+      'book-open':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+      'calendar': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+      'bell':     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      'clock':    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    };
+    return m[name] || m['book-open'];
+  }
+
+})();
+</script>
