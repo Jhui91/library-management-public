@@ -100,7 +100,11 @@
 
   </div>
 </div>
-
+	<c:if test="${logInChk == 'fail' }">
+		<script type="text/javascript">
+			alert("아이디나 비밀번호가 틀렸습니다.")
+		</script>
+	</c:if>
 <script>
 $(function () {
   /* 비밀번호 토글 */
