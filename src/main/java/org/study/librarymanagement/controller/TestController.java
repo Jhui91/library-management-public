@@ -188,6 +188,11 @@ public class TestController {
         return "admin/events";
     }
 
+    @GetMapping("/admin/notices")
+    public String adminNotices() {
+        return "admin/notices";
+    }
+
     @GetMapping("/admin/reports")
     public String adminReports() {
         return "admin/reports";
