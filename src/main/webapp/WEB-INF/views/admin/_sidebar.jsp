@@ -8,7 +8,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="uri" value="${requestScope['javax.servlet.forward.request_uri']}"/>
 
-<aside class="admin-sidebar" id="adminSidebar">
+<aside class="admin-sidebar admin-sidebar-hidden" id="adminSidebar">
   <div class="admin-logo">
     <div class="admin-logo-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"

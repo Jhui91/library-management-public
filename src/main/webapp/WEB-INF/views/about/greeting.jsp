@@ -35,7 +35,7 @@
         </div>
 
         <div style="display:flex;justify-content:center">
-          <div style="width:100%;max-width:28rem;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-lg)">
+          <div style="width:100%;max-width:50rem;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-lg)">
             <c:choose>
               <c:when test="${not empty greetingImageUrl}">
                 <img src="${greetingImageUrl}" alt="국립중앙도서관" style="width:100%;display:block">

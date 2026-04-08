@@ -1,6 +1,7 @@
 <%-- /WEB-INF/views/error/404.jsp --%>
 <%@ page contentType="text/html; charset=UTF-8" language="java" isErrorPage="true" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="pageTitle" value="페이지를 찾을 수 없습니다" scope="request"/>
 <%@ include file="/WEB-INF/views/layout/header.jsp" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>

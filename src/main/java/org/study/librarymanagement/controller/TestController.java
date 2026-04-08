@@ -158,29 +158,6 @@ public class TestController {
         return "event/detail";
     }
 
-    /* ═══════════════════════════════════════
-       도서관 안내
-       ═══════════════════════════════════════ */
-
-    @GetMapping("/about/greeting")
-    public String aboutGreeting() {
-        return "about/greeting";
-    }
-
-    @GetMapping("/about/history")
-    public String aboutHistory() {
-        return "about/history";
-    }
-
-    @GetMapping("/about/hours")
-    public String aboutHours() {
-        return "about/hours";
-    }
-
-    @GetMapping("/about/directions")
-    public String aboutDirections() {
-        return "about/directions";
-    }
 
     /* ═══════════════════════════════════════
        관리자
@@ -219,19 +196,5 @@ public class TestController {
     @GetMapping("/admin/requests")
     public String adminRequests() {
         return "admin/requests";
-    }
-
-    /* ═══════════════════════════════════════
-       에러 페이지 (직접 확인용)
-       ═══════════════════════════════════════ */
-
-    @GetMapping("/error/404")
-    public String error404() {
-        return "error/404";
-    }
-
-    @GetMapping("/error/500")
-    public String error500() {
-        return "error/500";
     }
 }

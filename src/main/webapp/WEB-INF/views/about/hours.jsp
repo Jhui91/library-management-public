@@ -95,7 +95,7 @@
 
       <%-- 자료 이용 6단계 --%>
       <h3 style="font-weight:var(--fw-bold);margin-bottom:1rem">• 자료 이용</h3>
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:2rem">
+      <div style="display:grid;gap:1rem;margin-bottom:2rem">
         <style>@media(min-width:768px){.steps-3{grid-template-columns:repeat(3,1fr)!important}}</style>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem" class="steps-3">
           <c:forEach items="01,02,03,04,05,06" var="n" varStatus="st">
@@ -119,7 +119,7 @@
 
       <%-- 방문 및 회의 참석 4단계 --%>
       <h3 style="font-weight:var(--fw-bold);margin-bottom:1rem;margin-top:2rem">• 방문 및 회의 참석</h3>
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem">
+      <div style="display:grid;gap:1rem">
         <style>@media(min-width:768px){.steps-4{grid-template-columns:repeat(4,1fr)!important}}</style>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem" class="steps-4">
           <c:forEach items="방문신청서 작성,방문증 수령,도서관 출입,방문증 반납(이용증료)" var="step" varStatus="st">
