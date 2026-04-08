@@ -20,25 +20,9 @@
   <div class="card">
     <div style="padding:2rem 2.5rem">
 
-      <%-- 지도 이미지 — 없어도 공간 유지 --%>
+      <%-- 지도 --%>
       <div style="margin-bottom:1.5rem;border-radius:var(--radius);overflow:hidden">
-        <c:choose>
-          <c:when test="${not empty mapImageUrl}">
-            <img src="${mapImageUrl}" alt="국립중앙도서관 위치" style="width:100%;display:block;border-radius:var(--radius)">
-          </c:when>
-          <c:otherwise>
-            <div class="img-ph img-ph-generic img-ph-xl"
-                 style="aspect-ratio:16/7;width:100%;border-radius:var(--radius)" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
-                   stroke-linecap="round" stroke-linejoin="round" style="width:3rem;height:3rem">
-                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
-                <line x1="8" y1="2" x2="8" y2="18"/>
-                <line x1="16" y1="6" x2="16" y2="22"/>
-              </svg>
-              <span>지도 이미지</span>
-            </div>
-          </c:otherwise>
-        </c:choose>
+        <div id="map" style="width:100%;height:350px;"></div>
       </div>
 
       <%-- 주소 · 전화 --%>
@@ -66,7 +50,7 @@
           카카오 지도로 보기
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
         </a>
-        <a href="https://naver.me/IzljDUOq" target="_blank" rel="noopener"
+        <a href="https://map.naver.com/p/entry/place/11591186?c=15.00,0,0,0,dh&placePath=/home?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202604081459&locale=ko&svcName=map_pcv5" target="_blank" rel="noopener"
            class="btn btn-outline btn-sm" style="gap:.375rem">
           네이버 지도로 보기
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -172,5 +156,28 @@
   </div>
 
 </div>
+<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=${kakaoMapKey}&autoload=false"></script>
+<script>
+  kakao.maps.load(function() {
+    var mapContainer = document.getElementById('map'), // 지도를 표시할 div
+        mapOption = {
+            center: new kakao.maps.LatLng(37.497420, 127.003221), // 지도의 중심좌표
+            level: 3 // 지도의 확대 레벨
+        };
+
+    var map = new kakao.maps.Map(mapContainer, mapOption); // 지도를 생성합니다
+
+    // 마커가 표시될 위치입니다
+    var markerPosition  = new kakao.maps.LatLng(37.497420, 127.003221);
+
+    // 마커를 생성합니다
+    var marker = new kakao.maps.Marker({
+        position: markerPosition
+    });
+
+    // 마커가 지도 위에 표시되도록 설정합니다
+    marker.setMap(map);
+  });
+</script>
 
 <%@ include file="/WEB-INF/views/layout/footer.jsp" %>
