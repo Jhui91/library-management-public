@@ -90,7 +90,12 @@
       </a>
 
       <div class="admin-nav-divider"></div>
-      <div class="admin-nav-section">행사·공지</div>
+      <div class="admin-nav-section">공지·행사</div>
+      <a href="${ctx}/admin/notices"
+         class="admin-nav-link ${fn:contains(uri,'/admin/notices') ? 'active':''}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        공지 관리
+      </a>
       <a href="${ctx}/admin/events"
          class="admin-nav-link ${fn:contains(uri,'/admin/events') ? 'active':''}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
