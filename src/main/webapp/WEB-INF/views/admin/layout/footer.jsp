@@ -18,6 +18,7 @@
   <script src="${ctx}/resources/js/${pageJs}"></script>
 </c:if>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 $(function () {
   /* 사이드바 토글 (모바일) */

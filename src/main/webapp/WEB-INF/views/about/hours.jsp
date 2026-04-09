@@ -57,25 +57,25 @@
 문학실
 장애인정보누리터
 고문헌실</td>
-              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top;white-space:pre-line">월요일~일요일 09:00~18:00
+              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top;white-space:pre-line">화요일~일요일 09:00~18:00
 [수요일] 야간도서관 운영 09:00~21:00
 [서지자료 신청시간] 방문당일 00:00~17:00</td>
-              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top;white-space:pre-line">- 정기 휴관 : 매월 둘째·넷째 월요일
+              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top;white-space:pre-line">- 정기 휴관 : 매주 월요일
 - 일요일을 제외한 관공서의 공휴일
 (※ 설 연휴와 추석 연휴 기간 중의 일요일은 휴관)
 - 기타 관장이 필요하다고 인정하는 날</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border)">
               <td style="padding:1.5rem 1rem;font-weight:var(--fw-medium);vertical-align:top">복합자료센터</td>
-              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top;white-space:pre-line">월~화, 목~토 : 09:00~18:00
+              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top;white-space:pre-line">화, 목~토 : 09:00~18:00
 수 : 09:00~21:00</td>
-              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top">- 정기휴관 : 매월 둘째·넷째 월요일 / 공휴일</td>
+              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top">- 정기휴관 : 매주 월요일 / 공휴일</td>
             </tr>
             <tr>
               <td style="padding:1.5rem 1rem;font-weight:var(--fw-medium);vertical-align:top;white-space:pre-line">디지털도서관
 (디지털자료실, 미디어창작실)</td>
-              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top">월요일~일요일 09:00~18:00</td>
-              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top;white-space:pre-line">- 정기 휴관 : 매월 둘째·넷째 월요일
+              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top">화요일~일요일 09:00~18:00</td>
+              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top;white-space:pre-line">- 정기 휴관 : 매주 월요일
 - 일요일을 제외한 관공서의 공휴일
 - 기타 관장이 필요하다고 인정하는 날</td>
             </tr>

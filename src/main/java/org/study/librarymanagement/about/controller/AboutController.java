@@ -16,7 +16,7 @@ public class AboutController {
 
     @GetMapping("/greeting")
     public String aboutGreeting(Model model) {
-        model.addAttribute("greetingImageUrl", "https://www.nl.go.kr/resource/templete/nl/img/sub/1f01.jpg");
+        model.addAttribute("greetingImageUrl", "https://lib.seoul.go.kr/image/ko/local/guide/maru2_n.jpg");
         return "about/greeting";
     }
 
