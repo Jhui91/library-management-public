@@ -30,7 +30,7 @@
       <div class="slide-content">
         <div>
           <div class="slide-subtitle">해설이 있는 K-컬처</div>
-          <h2 class="slide-title">국립중앙도서관<br>삼삼 체험관</h2>
+          <h2 class="slide-title">서울작은도서관<br>삼삼 체험관</h2>
           <p class="slide-desc">신기술이 융합된 도서관만의 특별 콘텐츠를 전시 체험과 공개 출판보물소</p>
         </div>
         <div class="slide-decor" aria-hidden="true">
@@ -274,12 +274,14 @@
           <div class="cal-closed-dot">!</div>
           <span>오늘은 휴관입니다.</span>
         </div>
+        <div class="cal-open-notice">
+          <div class="cal-open-dot">i</div>
+          <span>도서관 운영시간 09:00~18:00</span>
+        </div>
       </div>
       <div style="text-align:center;font-size:.875rem;color:var(--muted-fg);margin-bottom:.625rem">휴관일</div>
       <div class="cal-closed-days">
-        <span class="cal-closed-day">02일</span>
-        <span class="cal-closed-day">09일</span>
-        <span class="cal-closed-day">23일</span>
+
       </div>
     </div>
 
@@ -414,13 +416,14 @@
 <%-- ═══════════════════════════════════════════════
      페이지 JS
      ═══════════════════════════════════════════════ --%>
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 $(function () {
 
   /* ── 히어로 슬라이더 ── */
   var slides   = document.querySelectorAll('#heroSlider .slide');
   var dots     = document.querySelectorAll('#heroSlider .slider-dot');
-  var $count   = $('#sliderCount');
+  var count   = $('#sliderCount');
   var cur      = 0;
   var total    = slides.length;
   var timer;
@@ -431,7 +434,7 @@ $(function () {
     cur = ((idx % total) + total) % total;
     slides[cur].classList.add('active');
     dots[cur].classList.add('active');
-    $count.text((cur + 1) + ' / ' + total);
+    count.text((cur + 1) + ' / ' + total);
   }
   function startAutoPlay() {
     timer = setInterval(function () { goSlide(cur + 1); }, 5000);
@@ -456,15 +459,71 @@ $(function () {
 
   /* ── 달력 날짜 표시 ── */
   var DOW = ['일','월','화','수','목','금','토'];
+  // 2026년 공휴일 리스트 (일요일 제외 및 대체공휴일 포함)
+  // 형식: "MM-DD"
+  const holidays2026 = [
+    "01-01", // 신정(목)
+    "02-16", "02-17", "02-18", // 설날 연휴 (월-수)
+    "03-02", // 삼일절 대체공휴일 (월)
+    "05-01", // 근로자의 날 (금)
+    "05-05", // 어린이날 (화)
+    "05-25", // 부처님오신날 대체공휴일 (월)
+    "06-03", // 지방선거 (수)
+    "06-06", // 현충일 (토)
+    "08-15", // 광복절 (토)
+    "08-17", // 광복절 대체공휴일 (월)
+    "09-24", "09-25", "09-26", // 추석 연휴 (목-토)
+    "10-03", // 개천절 (토)
+    "10-05", // 개천절 대체공휴일 (월)
+    "10-09", // 한글날 (금)
+    "12-25", // 크리스마스 (금)
+  ];
   function updateCal() {
-    var y = parseInt($('#calYear').val()) || new Date().getFullYear();
-    var m = parseInt($('#calMonth').val()) || (new Date().getMonth() + 1);
-    var d = new Date();
-    var mm = String(m).padStart(2, '0');
-    var dd = String(d.getDate()).padStart(2, '0');
-    var dow = DOW[new Date(y, m - 1, d.getDate()).getDay()];
+    // 1. 연도 및 월 변수 세팅 (상수형태로 통일)
+    const now = new Date();
+    const y = parseInt($('#calYear').val(), 10) || now.getFullYear();
+    const m = parseInt($('#calMonth').val(), 10) || (now.getMonth() + 1);
+
+    // 2. 표시할 일자 계산 (선택한 달이 이번 달이면 오늘, 아니면 1일)
+    const displayDay = (now.getFullYear() === y && (now.getMonth() + 1) === m) ? now.getDate() : 1;
+    const dObj = new Date(y, m - 1, displayDay);
+
+    // 3. 날짜 문자열 변환 (재사용을 위해 미리 변수화)
+    const mm = String(m).padStart(2, '0');
+    const dd = String(displayDay).padStart(2, '0');
+    const dow = DOW[dObj.getDay()];
+
+    // 큰 날짜 표시 업데이트
     $('#calDateDisplay').text(mm + '월 ' + dd + '일 (' + dow + ')');
+
+    // 4. 휴관일 자동 계산
+    const closedDays = [];
+    const lastDay = new Date(y, m, 0).getDate();
+
+    for (let i = 1; i <= lastDay; i++) {
+      let date = new Date(y, m - 1, i);
+      let dayOfWeek = date.getDay(); // 0:일, 1:월, ...
+      let dateStr = mm + "-" + String(i).padStart(2, '0'); // mm 변수 재사용
+
+      // 로직: 월요일(1)이거나, (공휴일 리스트에 있고 일요일이 아닌 경우)
+      if (dayOfWeek === 1 || (holidays2026.includes(dateStr) && dayOfWeek !== 0)) {
+        closedDays.push(String(i).padStart(2, '0') + "일");
+      }
+    }
+
+    // 5. 화면 출력
+    const $container = $('.cal-closed-days').empty();
+    closedDays.forEach(day => {
+      $container.append('<span class="cal-closed-day">' + day + '</span>');
+    });
+
+    // 6. 기준일(오늘 혹은 1일) 휴관 여부 체크
+    const todayStr = mm + "-" + dd;
+    const isTodayClosed = (dObj.getDay() === 1 || (holidays2026.includes(todayStr) && dObj.getDay() !== 0));
+    $('.cal-closed-notice').toggle(isTodayClosed);
+    $('.cal-open-notice').toggle(!isTodayClosed);
   }
+
   $('#calYear, #calMonth').on('change', updateCal);
   // 오늘 월 기본 선택
   var now = new Date();
