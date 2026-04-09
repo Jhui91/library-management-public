@@ -50,13 +50,13 @@
     </div>
     <div class="topbar-actions">
       <c:choose>
-        <c:when test="${not empty user}">
-          <span style="font-size:.8125rem;color:var(--fg)">${fn:escapeXml(user.name)}님</span>
-          <a href="${ctx}/logout" class="btn btn-ghost btn-xs">로그아웃</a>
+        <c:when test="${logInChk == 'ok'}">
+          <span style="font-size:.8125rem;color:var(--fg)">${uvo.name}님</span>
+          <a href="${ctx}/user/logout" class="btn btn-ghost btn-xs">로그아웃</a>
         </c:when>
         <c:otherwise>
-          <a href="${ctx}/login" class="btn btn-ghost btn-xs">로그인</a>
-          <a href="${ctx}/join"  class="btn btn-ghost btn-xs">회원가입</a>
+          <a href="${ctx}/user/login" class="btn btn-ghost btn-xs">로그인</a>
+          <a href="${ctx}/user/join"  class="btn btn-ghost btn-xs">회원가입</a>
         </c:otherwise>
       </c:choose>
     </div>

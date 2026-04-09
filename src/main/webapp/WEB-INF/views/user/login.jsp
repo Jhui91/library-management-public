@@ -79,7 +79,8 @@
           <div class="divider-or">또는</div>
 
           <%-- 카카오 로그인 --%>
-          <a href="${ctx}/oauth/kakao" class="btn btn-kakao btn-kakao-full">
+          <a href="https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=00d9a4ab97ebe62c42d6cfc7e8c78a4a&redirect_uri=http://localhost:8080/library-management/user/kakaologin"
+          class="btn btn-kakao btn-kakao-full">
             <svg class="kakao-icon" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 3c5.799 0 10.5 3.664 10.5 8.185 0 4.52-4.701 8.184-10.5 8.184a13.5 13.5 0 0 1-1.727-.11l-4.408 2.883c-.501.265-.678.236-.472-.413l.892-3.678c-2.88-1.46-4.785-3.99-4.785-6.866C1.5 6.664 6.201 3 12 3z"/>
             </svg>
@@ -100,7 +101,11 @@
 
   </div>
 </div>
-
+	<c:if test="${logInChk == 'fail' }">
+		<script type="text/javascript">
+			alert("아이디나 비밀번호가 틀렸습니다.")
+		</script>
+	</c:if>
 <script>
 $(function () {
   /* 비밀번호 토글 */
