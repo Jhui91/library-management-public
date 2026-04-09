@@ -105,6 +105,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function extendLoan(id) {
   if (!confirm('대출 기간을 7일 연장하시겠습니까?')) return;

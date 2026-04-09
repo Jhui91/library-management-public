@@ -108,6 +108,7 @@
 
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 $('#applyBtn').on('click', function () {
   if (!confirm('이 행사에 신청하시겠습니까?')) return;
