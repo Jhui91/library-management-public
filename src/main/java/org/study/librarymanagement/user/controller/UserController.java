@@ -1,5 +1,6 @@
 package org.study.librarymanagement.user.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.catalina.User;
@@ -11,7 +12,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.study.librarymanagement.user.service.KakaologinUtil;
+import org.study.librarymanagement.user.service.KakaologoutUtil;
 import org.study.librarymanagement.user.service.UserService;
+import org.study.librarymanagement.user.vo.KakaoUserVO;
 import org.study.librarymanagement.user.vo.UserVO;
 
 @Slf4j
@@ -22,6 +26,59 @@ public class UserController {
     private UserService userService;
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @GetMapping("/login")
+    public String login() {return "/user/login";}
+
+    @GetMapping("/kakaologin")
+    public String kakaologin(HttpServletRequest request, HttpSession session) {
+        try{
+            // 인증코드 요청 성공 -> request 에
+            String code = request.getParameter("code");
+            //log.info("요청코드 : {}", code);
+
+            // 인가코드를 가지고 AccessToken 요청하는 메서드 호출
+            String accessToken = KakaologinUtil.getAccessToken(code);
+            //log.info("accessToken:{}", accessToken);
+
+            // 로그아웃 위해 session에 accessToken 저장
+            session.setAttribute("kakaoAccessToken", accessToken);
+
+            // accessToken 으로 사용자 정보 요청하느 메서드 호출
+            // vo 형태
+            KakaoUserVO kakaoUserVO = KakaologinUtil.getUserInfo(accessToken);
+
+            // 전화번호나 email로 기존 회원 여부 조회
+            // 전화번호로 기존 회원 조회
+            String mobile = kakaoUserVO.getKakao_account().getPhone_number();
+            String phone = mobile.replaceAll("\\+82\\s?","0").trim();
+
+            // 전화번호 기존 회원 조회
+            UserVO userVO = userService.findByPhoneNumber(phone);
+            if (userVO != null) {
+                // 일반 기존 회원이면 수정
+                // kakao로 로그인
+                userVO.setSns_provider("kakao");
+                userVO.setSns_email(kakaoUserVO.getKakao_account().getEmail());
+                userService.updateKakaoInfo(userVO);
+            }else{
+                // 신규 회원 삽입
+                userVO = new UserVO();
+                userVO.setUser_id(kakaoUserVO.getId());
+                userVO.setName(kakaoUserVO.getKakao_account().getName());
+                userVO.setPhone(phone);
+                userVO.setEmail(kakaoUserVO.getKakao_account().getEmail());
+                userVO.setSns_provider("kakao");
+                userService.getUserSnsJoinOK(userVO);
+            }
+            session.setAttribute("logInChk", "ok");
+            session.setAttribute("uvo", userVO);
+            return "redirect:/";
+        } catch (Exception e) {
+            log.info("kakaologin error : {}", e.getMessage());
+            return "/user/login";
+        }
+    }
 
     @PostMapping("/loginok")
     public String loginok(UserVO userVO, HttpSession session, Model model) {
@@ -38,7 +95,7 @@ public class UserController {
                 // 로그인 성공
                 session.setAttribute("logInChk","success");
                 session.setAttribute("uvo", uvo);
-                return "redirect:/home";
+                return "redirect:/";
             }else {
                 // 아이디는 있지만 비밀번호 틀림
                 model.addAttribute("logInChk","fail");
@@ -47,6 +104,31 @@ public class UserController {
         }
     }
 
+    @GetMapping("/logout")
+    public String logout(HttpSession session) {
+        UserVO uvo = (UserVO) session.getAttribute("uvo");
+        if (uvo != null) {
+            if ("kakao".equals(uvo.getSns_provider())) {
+                String accessToken = (String) session.getAttribute("kakaoAccessToken");
+                KakaologoutUtil.logoutByAccessToken(accessToken);
+            }
+        }
+    session.invalidate();
+    return "redirect:/";
+    }
 
-
+    @PostMapping("/joinok")
+    public String joinok(UserVO userVO) {
+        try{
+            userVO.setPassword_hash(passwordEncoder.encode(userVO.getPassword_hash()));
+            int result = userService.getUserJoinOK(userVO);
+                if (result > 0) {
+                    return "redirect:/user/login";
+                }else {
+                    return "/user/join";
+                }
+        }catch (Exception e){
+            return "/user/join";
+        }
+    }
 }
