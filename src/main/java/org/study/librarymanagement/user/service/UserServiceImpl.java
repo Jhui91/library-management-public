@@ -14,4 +14,24 @@ public class UserServiceImpl implements UserService {
     public UserVO getUserDetail(UserVO userVO) {
         return userMapper.getUserDetail(userVO);
     }
+
+    @Override
+    public int getUserJoinOK(UserVO userVO) {
+        return userMapper.getUserJoinOK(userVO);
+    }
+
+    @Override
+    public UserVO findByPhoneNumber(String phone) {
+        return userMapper.findByPhoneNumber(phone);
+    }
+
+    @Override
+    public void updateKakaoInfo(UserVO userVO) {
+        userMapper.updateUserInfo(userVO);
+    }
+
+    @Override
+    public void getUserSnsJoinOK(UserVO userVO) {
+        userMapper.getUserSnsJoinOK(userVO);
+    }
 }
