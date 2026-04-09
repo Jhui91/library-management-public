@@ -32,7 +32,7 @@
   <div class="admin-overlay" id="adminOverlay"></div>
 
   <%-- 관리자 사이드바 --%>
-  <aside class="admin-sidebar" id="adminSidebar">
+  <aside class="admin-sidebar admin-sidebar-hidden" id="adminSidebar">
 
     <%-- 로고 --%>
     <div class="admin-logo">

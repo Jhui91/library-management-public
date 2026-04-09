@@ -80,6 +80,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function applyFilter(){var u=new URL(location.href);u.searchParams.set('q',$('#searchInput').val());location.href=u;}
 function deleteEvent(id){if(!confirm('정말 삭제하시겠습니까?'))return;$.ajax({url:'${ctx}/admin/events/'+id,type:'DELETE'}).done(function(){Toast.success('삭제되었습니다.');location.reload();}).fail(function(){Toast.error('실패했습니다.');});}

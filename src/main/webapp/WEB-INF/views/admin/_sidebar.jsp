@@ -65,7 +65,3 @@
     </div>
   </div>
 </aside>
-
-<script>
-  console.log("현재 URI 경로: " + "${uri}");
-</script>

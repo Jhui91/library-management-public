@@ -14,7 +14,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#2563eb">
-  <title><c:out value="${not empty pageTitle ? pageTitle.concat(' — 국립중앙도서관') : '국립중앙도서관'}"/></title>
+  <title><c:out value="${not empty pageTitle ? pageTitle.concat(' — 서울작은도서관') : '서울작은도서관'}"/></title>
 
   <%-- CSRF (Spring Security 사용 시) --%>
   <%--
@@ -35,7 +35,7 @@
 
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
 <c:set var="user" value="${sessionScope.loginUser}"/>
-<c:set var="uri"  value="${requestScope['javax.servlet.forward.request_uri']}"/>
+<c:set var="uri"  value="${pageContext.request.requestURI}"/>
 
 <%-- ═══════════════════════════════════════════════
      TOPBAR (데스크탑 전용)
@@ -44,9 +44,9 @@
 <div class="topbar">
   <div class="topbar-inner">
     <div class="topbar-links">
-      <a href="#">국립어린이청소년도서관</a>
-      <a href="#">국립세종도서관</a>
-      <a href="#">국립장애인도서관</a>
+      <a href="https://www.seoul.go.kr/main/index.jsp">서울특별시</a>
+      <a href="https://lib.seoul.go.kr/">서울 도서관</a>
+      <a href="https://e-lib.sen.go.kr/main?resourceVersion=20260408">서울특별시교육청 전자도서관</a>
     </div>
     <div class="topbar-actions">
       <c:choose>
@@ -70,7 +70,7 @@
   <div class="header-inner">
 
     <%-- 로고 --%>
-    <a href="${ctx}/" class="site-logo" aria-label="국립중앙도서관 홈">
+    <a href="${ctx}/" class="site-logo" aria-label="서울작은도서관 홈">
       <div class="logo-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
              stroke-linecap="round" stroke-linejoin="round">
@@ -79,8 +79,8 @@
         </svg>
       </div>
       <div class="logo-text">
-        <span class="logo-sub">문화체육관광부</span>
-        <span class="logo-name">국립중앙도서관</span>
+        <span class="logo-sub">서울특별시</span>
+        <span class="logo-name">서울작은도서관</span>
       </div>
     </a>
 

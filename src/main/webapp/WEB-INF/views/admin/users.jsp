@@ -66,6 +66,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function applyFilter(){var u=new URL(location.href);u.searchParams.set('q',$('#searchInput').val());u.searchParams.set('role',$('#roleFilter').val());u.searchParams.set('status',$('#statusFilter').val());u.searchParams.set('page','1');location.href=u;}
 function toggleStatus(id,cur){
