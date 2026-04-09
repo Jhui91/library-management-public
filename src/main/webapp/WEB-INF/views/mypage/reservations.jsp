@@ -78,6 +78,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function cancelReserve(id) {
   if (!confirm('예약을 취소하시겠습니까?')) return;

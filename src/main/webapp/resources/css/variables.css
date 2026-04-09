@@ -83,6 +83,11 @@
   --kakao-fg:    #191919;
   --kakao-hover: #FDD835;
 
+  /* ── 네이버 ── */
+  --naver-bg:    #03C75A;
+  --naver-fg:    #FFFFFF;
+  --naver-hover: #02b351;
+
   /* ── 전환 ── */
   --transition:  150ms ease;
 }

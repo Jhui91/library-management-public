@@ -192,6 +192,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function applyFilter() {
   var url = new URL(location.href);

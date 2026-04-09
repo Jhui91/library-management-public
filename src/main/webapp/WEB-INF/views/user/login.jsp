@@ -86,6 +86,14 @@
             </svg>
             카카오 로그인
           </a>
+          <%-- 네이버 로그인 --%>
+          <a href="https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=${CLIENT_ID}&state=STATE_STRING&redirect_uri=${CALLBACK_URL}"
+          class="btn btn-naver btn-naver-full">
+            <svg class="naver-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16.273 12.845L7.376 0H0v24h7.727V11.155L16.624 24H24V0h-7.727v12.845z"/>
+            </svg>
+            네이버 로그인
+          </a>
 
 
         <%-- 하단 링크 --%>
@@ -106,6 +114,8 @@
 			alert("아이디나 비밀번호가 틀렸습니다.")
 		</script>
 	</c:if>
+
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 $(function () {
   /* 비밀번호 토글 */

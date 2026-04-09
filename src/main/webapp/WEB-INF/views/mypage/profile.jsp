@@ -39,7 +39,7 @@
             ${not empty user ? fn:escapeXml(user.email) : 'user@test.com'}
           </p>
           <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem">
-            <span class="badge badge-primary" style="font-size:.75rem;padding:.1875rem .75rem">${user.grade eq 'regular' ? '정회원' : '준회원'}</span>
+            <span class="badge badge-primary" style="font-size:.75rem;padding:.1875rem .75rem">${user.role eq 'admin' ? '관리자' : '일반회원'}</span>
             <span style="font-size:.875rem;color:var(--muted-fg)">
               가입일: ${not empty user.joinDate ? user.joinDate : '2024-01-15'}
             </span>
@@ -182,6 +182,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 $(function () {
 

@@ -148,9 +148,7 @@
 <%-- ═══════════════════════════════════════════════
      JS 로드
      ═══════════════════════════════════════════════ --%>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"
-        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
-        crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script src="${ctx}/resources/js/common.js"></script>
 
 <%-- 페이지별 JS (선택) --%>
