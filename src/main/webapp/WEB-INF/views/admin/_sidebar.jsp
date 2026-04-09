@@ -6,9 +6,9 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<c:set var="uri" value="${requestScope['javax.servlet.forward.request_uri']}"/>
+<c:set var="uri" value="${pageContext.request.requestURI}"/>
 
-<aside class="admin-sidebar admin-sidebar-hidden" id="adminSidebar">
+<aside class="admin-sidebar" id="adminSidebar">
   <div class="admin-logo">
     <div class="admin-logo-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -22,10 +22,9 @@
       <div class="admin-logo-sub">국립중앙도서관</div>
     </div>
   </div>
-
   <nav class="admin-nav">
     <div class="admin-nav-section">메인</div>
-    <a href="${ctx}/admin"          class="admin-nav-link ${fn:endsWith(uri,'/admin')            ? 'active':''}">
+    <a href="${ctx}/admin" class="admin-nav-link ${fn:contains(uri,'/admin') ? 'active' : ''}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>대시보드</a>
 
     <div class="admin-nav-divider"></div>
@@ -66,3 +65,7 @@
     </div>
   </div>
 </aside>
+
+<script>
+  console.log("현재 URI 경로: " + "${uri}");
+</script>

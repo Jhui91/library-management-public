@@ -19,7 +19,7 @@
 <body>
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
 <c:set var="user" value="${sessionScope.loginUser}"/>
-<c:set var="uri"  value="${requestScope['javax.servlet.forward.request_uri']}"/>
+<c:set var="uri"  value="${pageContext.request.requestURI}"/>
 
 <%-- 권한 체크 --%>
 <%--<c:if test="${empty user or user.role ne 'ADMIN'}">--%>
