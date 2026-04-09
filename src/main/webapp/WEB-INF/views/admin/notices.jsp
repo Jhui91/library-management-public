@@ -19,7 +19,7 @@
 
   <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>제목</th><th>카테고리</th><th>등록일</th><th>조회수</th><th>관리</th></tr></thead>
+      <thead><tr><th>제목</th><th>카테고리</th><th>조회수</th><th>등록일</th><th>관리</th></tr></thead>
       <tbody>
         <c:choose>
           <c:when test="${not empty noticeList}">
@@ -27,12 +27,12 @@
               <tr>
                 <td><a href="${ctx}/notices/${no.noticeId}" style="color:var(--primary)" target="_blank">${fn:escapeXml(no.title)}</a></td>
                 <td><span class="badge badge-blue">${fn:escapeXml(no.category)}</span></td>
+                <td>${no.viewCount}</td>
                 <td style="color:var(--muted-fg)">${no.createAt}</td>
-                <td>${no.createAt}</td>
                 <td>
                   <div style="display:flex;gap:.375rem">
                     <button class="btn btn-outline btn-xs" onclick="location.href='${ctx}/admin/notices/${no.noticeId}/edit'">수정</button>
-                    <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="deleteNotice('${no.eventId}')">삭제</button>
+                    <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="deleteNotice('${no.noticeId}')">삭제</button>
                   </div>
                 </td>
               </tr>
@@ -53,16 +53,16 @@
       <div class="modal-body" style="display:flex;flex-direction:column;gap:.875rem">
         <div class="form-group" style="margin:0"><label class="form-label">공지명 <span class="form-required">*</span></label><input type="text" name="title" class="form-input" required></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:.625rem">
-          <div class="form-group" style="margin:0"><label class="form-label">시작일 <span class="form-required">*</span></label><input type="date" name="startAt" class="form-input" required></div>
-          <div class="form-group" style="margin:0"><label class="form-label">종료일 <span class="form-required">*</span></label><input type="date" name="endAt" class="form-input" required></div>
+          <div class="form-group" style="margin:0"><label class="form-label">카테고리</label><select name="category" class="form-select"><option value="notice">공지</option><option value="announcement">공고</option></select></div>
+          <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; ">
+              <label class="form-label" style="width: 80px; margin: 0;">상단 고정</label>
+              <input type="checkbox" name="isFeatured" value="1" style="width: fit-content; margin: 0;">
+            </div>
+            <span class="form-hint" style="font-size: 0.85em; color: #666;">(체크 시 목록 최상단에 노출됩니다)</span>
+          </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.625rem">
-          <div class="form-group" style="margin:0"><label class="form-label">카테고리</label><select name="category" class="form-select"><option value="exhibition">전시</option><option value="education">교육·강좌</option><option value="culture">문화행사</option><option value="etc">기타</option></select></div>
-          <div class="form-group" style="margin:0"><label class="form-label">정원</label><input type="number" name="capacity" class="form-input" min="0"></div>
-        </div>
-        <div class="form-group" style="margin:0"><label class="form-label">장소</label><input type="text" name="location" class="form-input"></div>
         <div class="form-group" style="margin:0"><label class="form-label">내용</label><textarea name="description" class="form-textarea" rows="3"></textarea></div>
-        <div class="form-group" style="margin:0"><label class="form-label">썸네일 이미지 URL</label><input type="url" name="posterImage" class="form-input" placeholder="https://..."></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" data-modal-close>취소</button>
