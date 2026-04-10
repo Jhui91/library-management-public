@@ -41,4 +41,31 @@
         ORDER BY DAYOFWEEK(last_login_at)
     </select>
 
+<mapper namespace="org.study.librarymanagement.user.mapper.UserMapper">
+    <select id="getUserDetail" parameterType="UserVO" resultType="UserVO">
+        select * from users where email = #{email}
+    </select>
+    <insert id="getUserJoinOK" parameterType="UserVO">
+        insert into users (name, email, password_hash, phone, address, created_at)
+        values(#{name}, #{email}, #{password_hash}, #{phone}, #{address}, now())
+    </insert>
+    <select id="findByPhoneNumber" parameterType="String" resultType="UserVO">
+        select * from users where phone = #{phone}
+    </select>
+    <!-- sns기존회원   -->
+    <update id="updateUserInfo" parameterType="UserVO">
+        update users
+        set sns_provider=#{sns_provider}
+        <choose>
+            <when test="sns_provider == 'kakao'">
+                sns_email = #{sns_email}
+            </when>
+        </choose>
+        where phone = #{phone}
+    </update>
+    <!--  sns신규회원  -->
+    <insert id="getUserSnsJoinOK" parameterType="UserVO">
+        insert into users(name, email, phone, sns_provider, sns_email)
+        values(#{name}, #{email}, #{phone}, #{sns_provider}, #{sns_email})
+    </insert>
 </mapper>

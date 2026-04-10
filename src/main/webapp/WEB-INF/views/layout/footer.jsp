@@ -24,12 +24,12 @@
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
           </svg>
-          <span class="footer-logo-text">국립중앙도서관</span>
+          <span class="footer-logo-text">서울작은도서관</span>
         </div>
         <p class="footer-desc">
-          (06579) 서울특별시 서초구 반포대로 201<br>
-          대표전화: 02-590-0500<br>
-          문화체육관광부 소관기관
+          (04524) 서울 중구 세종대로 110<br>
+          대표전화: 02-2133-0300<br>
+          이용시간 : 화~일 09:00~21:00 / 수 09:00~21:00 / 월요일, 공휴일 휴관
         </p>
       </div>
 
@@ -59,9 +59,9 @@
       <div>
         <div class="footer-heading">관련 사이트</div>
         <ul class="footer-links">
-          <li><a href="#" target="_blank" rel="noopener">국립어린이청소년도서관</a></li>
-          <li><a href="#" target="_blank" rel="noopener">국립세종도서관</a></li>
-          <li><a href="#" target="_blank" rel="noopener">국립장애인도서관</a></li>
+          <li><a href="https://www.seoul.go.kr/main/index.jsp" target="_blank" rel="noopener">서울특별시</a></li>
+          <li><a href="https://lib.seoul.go.kr/" target="_blank" rel="noopener">서울 도서관</a></li>
+          <li><a href="https://e-lib.sen.go.kr/main?resourceVersion=20260408" target="_blank" rel="noopener">서울특별시교육청 전자도서관</a></li>
         </ul>
       </div>
 
@@ -139,15 +139,16 @@
   <span class="d-none d-md-inline">AI 사서</span>
 </button>
 
+<%-- 챗봇 팝업 레이어 --%>
+<%@ include file="/WEB-INF/views/chatbot/chatbot.jsp" %>
+
 <%-- 토스트 컨테이너 --%>
 <div id="toast-container" aria-live="polite"></div>
 
 <%-- ═══════════════════════════════════════════════
      JS 로드
      ═══════════════════════════════════════════════ --%>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"
-        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
-        crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script src="${ctx}/resources/js/common.js"></script>
 
 <%-- 페이지별 JS (선택) --%>

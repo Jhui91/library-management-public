@@ -173,6 +173,14 @@
 }
 .btn-kakao:hover { background: var(--kakao-hover); }
 
+.btn-naver {
+  background: var(--naver-bg);
+  color: var(--naver-fg);
+  border-color: var(--naver-bg);
+  font-weight: var(--fw-semibold);
+}
+.btn-naver:hover { background: var(--naver-hover); }
+
 /* ══════════════════════════════════════════════════
    카드
    ══════════════════════════════════════════════════ */

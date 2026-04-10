@@ -21,7 +21,6 @@
     <button class="btn btn-primary btn-sm"   id="btn-2000" onclick="showPeriod('2000')">2000~현재</button>
     <button class="btn btn-outline btn-sm"   id="btn-1980" onclick="showPeriod('1980')">1980~1999</button>
     <button class="btn btn-outline btn-sm"   id="btn-1960" onclick="showPeriod('1960')">1960~1979</button>
-    <button class="btn btn-outline btn-sm"   id="btn-1940" onclick="showPeriod('1940')">1940~1959</button>
   </div>
 </div>
 
@@ -32,90 +31,90 @@
     <%-- 2000~현재 --%>
     <div id="period-2000" class="period-panel">
       <div class="history-group">
-        <h2 class="history-year">2024</h2>
+        <h2 class="history-year">2022</h2>
         <div class="history-events">
           <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">2024.02.06.</div><div class="history-desc">조직개편(3부 10과 1팀, 2관 6과, 1연구센터) → 2부 10과 1팀, 2관 6과, 1연구센터)</div></div>
+            <div><div class="history-date">2022.02.14.</div><div class="history-desc">제3대 서울도서관장 오지은 취임</div></div>
           </div>
         </div>
       </div>
+
       <div class="history-group">
         <h2 class="history-year">2021</h2>
         <div class="history-events">
           <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">2021.09.24.</div><div class="history-desc">온라인자료과 신설, 분관·디지털 서비스부서 통합(지식정보서비스부)(조직 개편)</div></div>
-          </div>
-          <div class="history-event">
-            <div class="history-dot"></div>
-            <div><div class="history-date">2021.04.01.</div><div class="history-desc">사서교육문화과, 디지털기획과 명칭 변경</div></div>
+            <div><div class="history-date">2021.10.07.</div><div class="history-desc">서울 스마트도서관 개관</div></div>
           </div>
         </div>
       </div>
+
       <div class="history-group">
-        <h2 class="history-year">2019</h2>
+        <h2 class="history-year">2017</h2>
         <div class="history-events">
           <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">2019.12.18.</div><div class="history-desc">국립세종도서관 신청사 개관</div></div>
-          </div>
-          <div class="history-event">
-            <div class="history-dot"></div>
-            <div><div class="history-date">2019.08.05.</div><div class="history-desc">국립장애인도서관 지원과 신설(조직 개편)</div></div>
+            <div><div class="history-date">2017.01.05.</div><div class="history-desc">제2대 서울도서관장 이정수 취임</div></div>
           </div>
         </div>
       </div>
+
       <div class="history-group">
-        <h2 class="history-year">2016</h2>
+        <h2 class="history-year">2012</h2>
         <div class="history-events">
           <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">2016.12.30.</div><div class="history-desc">조직개편 (3부 11과 1센터 → 3부 10과 1팀 1센터)</div></div>
+            <div><div class="history-date">2012.11.22.</div><div class="history-desc">제1대 서울도서관장 이용훈 취임</div></div>
           </div>
-        </div>
-      </div>
-      <div class="history-group">
-        <h2 class="history-year">2013</h2>
-        <div class="history-events">
-          <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">2013.03.23.</div><div class="history-desc">정부조직법 개정으로 문화체육관광부로 소속 변경</div></div>
+            <div><div class="history-date">2012.10.26.</div><div class="history-desc">서울도서관 개관(종합자료관 통합)</div></div>
+          </div>
+          <div class="history-event">
+            <div class="history-dot"></div>
+            <div><div class="history-date">2012.09.28.</div><div class="history-desc">서울도서관 사업소 설립</div></div>
           </div>
         </div>
       </div>
+
       <div class="history-group">
         <h2 class="history-year">2009</h2>
         <div class="history-events">
           <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">2009.06.24.</div><div class="history-desc">국립어린이청소년도서관 개관</div></div>
+            <div><div class="history-date">2009.07.31.</div><div class="history-desc">대표도서관 건립 추진반 구성</div></div>
           </div>
         </div>
       </div>
+
       <div class="history-group">
-        <h2 class="history-year">2006</h2>
+        <h2 class="history-year">2008</h2>
         <div class="history-events">
           <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">2006.09.22.</div><div class="history-desc">디지털도서관 개관</div></div>
+            <div><div class="history-date">2008.03.</div><div class="history-desc">옛 서울시청사 리모델링 시작</div></div>
           </div>
         </div>
       </div>
+
       <div class="history-group">
-        <h2 class="history-year">2001</h2>
+        <h2 class="history-year">2007</h2>
         <div class="history-events">
           <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">2001.07.23.</div><div class="history-desc">국립세종도서관 설립 근거 마련(도서관법)</div></div>
+            <div><div class="history-date">2007.10.29.<br>~ 2008.06.17.</div><div class="history-desc">서울대표도서관 건립 기본계획을 위한 학술용역 실시</div></div>
+          </div>
+          <div class="history-event">
+            <div class="history-dot"></div>
+            <div><div class="history-date">2007.09.20.</div><div class="history-desc">서소문별관1동 다산플라자 지하 이전<br>도서관법 공포(지역대표도서관 운영 의무화)</div></div>
           </div>
         </div>
       </div>
@@ -124,32 +123,34 @@
     <%-- 1980~1999 --%>
     <div id="period-1980" class="period-panel" style="display:none">
       <div class="history-group">
+        <h2 class="history-year">1997</h2>
+        <div class="history-events">
+          <div class="history-line"></div>
+          <div class="history-event">
+            <div class="history-dot"></div>
+            <div><div class="history-date">1997.09.20.</div><div class="history-desc">을지로별관으로 이전 서울특별시 종합자료관으로 개관</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="history-group">
         <h2 class="history-year">1991</h2>
         <div class="history-events">
           <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">1991.12.18.</div><div class="history-desc">현 위치(서초구 반포동)로 이전</div></div>
+            <div><div class="history-date">1991.10.08.</div><div class="history-desc">서울특별시 청사내 시정자료실 개관</div></div>
           </div>
         </div>
       </div>
+
       <div class="history-group">
-        <h2 class="history-year">1988</h2>
+        <h2 class="history-year">1980</h2>
         <div class="history-events">
           <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">1988.10.17.</div><div class="history-desc">도서관정책자문위원회 설치</div></div>
-          </div>
-        </div>
-      </div>
-      <div class="history-group">
-        <h2 class="history-year">1987</h2>
-        <div class="history-events">
-          <div class="history-line"></div>
-          <div class="history-event">
-            <div class="history-dot"></div>
-            <div><div class="history-date">1987.07.01.</div><div class="history-desc">ISBN·ISSN 국가번호부여기관 지정</div></div>
+            <div><div class="history-date">1980.05.01.</div><div class="history-desc">서울특별시 종합자료실로 개칭</div></div>
           </div>
         </div>
       </div>
@@ -158,26 +159,12 @@
     <%-- 1960~1979 --%>
     <div id="period-1960" class="period-panel" style="display:none">
       <div class="history-group">
-        <h2 class="history-year">1963</h2>
+        <h2 class="history-year">1971</h2>
         <div class="history-events">
           <div class="history-line"></div>
           <div class="history-event">
             <div class="history-dot"></div>
-            <div><div class="history-date">1963.10.15.</div><div class="history-desc">국립도서관으로 개칭</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <%-- 1940~1959 --%>
-    <div id="period-1940" class="period-panel" style="display:none">
-      <div class="history-group">
-        <h2 class="history-year">1945</h2>
-        <div class="history-events">
-          <div class="history-line"></div>
-          <div class="history-event">
-            <div class="history-dot"></div>
-            <div><div class="history-date">1945.10.15.</div><div class="history-desc">조선총독부도서관을 인수하여 국립도서관 개관</div></div>
+            <div><div class="history-date">1971.04.26.</div><div class="history-desc">도시개발 자료센터 설립</div></div>
           </div>
         </div>
       </div>
@@ -201,7 +188,7 @@
 function showPeriod(key) {
   document.querySelectorAll('.period-panel').forEach(function(el){ el.style.display='none'; });
   document.getElementById('period-'+key).style.display='block';
-  ['2000','1980','1960','1940'].forEach(function(k){
+  ['2000','1980','1960'].forEach(function(k){
     var btn = document.getElementById('btn-'+k);
     btn.className = k===key ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
   });

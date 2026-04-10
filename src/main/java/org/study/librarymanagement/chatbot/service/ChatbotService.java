@@ -1,0 +1,24 @@
+package org.study.librarymanagement.chatbot.service;
+
+import org.study.librarymanagement.chatbot.vo.ChatMessageVO;
+import org.study.librarymanagement.chatbot.vo.ChatbotFaqVO;
+import org.study.librarymanagement.chatbot.vo.ChatbotQuickMenuVO;
+
+import java.util.List;
+
+public interface ChatbotService {
+    /* 대화 이력 조회 */
+    List<ChatMessageVO> getChatList(String userId, String conversationId);
+
+    /* 사용자 메시지 저장 → GPT 호출 → 답변 저장 */
+    String sendMessage(String userId, String conversationId, String userMessage);
+
+    /* 대화 초기화 */
+    void clearChat(String userId, String conversationId);
+
+    /* FAQ 퀵버튼 목록 */
+    List<ChatbotFaqVO> getFaqList();
+
+    /* 퀵메뉴 목록 */
+    List<ChatbotQuickMenuVO> getQuickMenuList();
+}

@@ -27,7 +27,7 @@
               <tr>
                 <td>${fn:escapeXml(r.reporterName)}</td>
                 <td><a href="${ctx}/book/${r.bookId}" style="color:var(--primary)" target="_blank">${fn:escapeXml(r.bookTitle)}</a></td>
-                <td style="max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fn:escapeXml(r.content)}</td>
+                <td style="max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fn:escapeXml(r.memo)}</td>
                 <td>
                   <c:choose>
                     <c:when test="${r.status eq 'PENDING'}"> <span class="badge badge-pending">처리 대기</span></c:when>
@@ -54,6 +54,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function applyFilter(){var u=new URL(location.href);u.searchParams.set('status',$('#statusFilter').val());location.href=u;}
 function updateReport(id,status){

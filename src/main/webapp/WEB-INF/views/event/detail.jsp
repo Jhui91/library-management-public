@@ -17,8 +17,8 @@
 <%-- 히어로 이미지 --%>
 <div class="event-detail-hero">
   <c:choose>
-    <c:when test="${not empty event.imageUrl}">
-      <img src="${fn:escapeXml(event.imageUrl)}" alt="${fn:escapeXml(event.title)}">
+    <c:when test="${not empty event.posterImage}">
+      <img src="${fn:escapeXml(event.posterImage)}" alt="${fn:escapeXml(event.title)}">
     </c:when>
     <c:otherwise>
       <div class="img-ph img-ph-hero img-ph-xl" aria-hidden="true">
@@ -62,11 +62,11 @@
     <%-- 행사 정보 카드 --%>
     <div class="event-info-card">
       <h3 style="font-weight:var(--fw-bold);margin-bottom:.875rem">행사 정보</h3>
-      <c:if test="${not empty event.startDate}">
+      <c:if test="${not empty event.startAt}">
         <div class="event-info-row">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span class="event-info-label">기간</span>
-          <span class="event-info-value">${event.startDate}<c:if test="${not empty event.endDate and event.endDate ne event.startDate}"> ~ ${event.endDate}</c:if></span>
+          <span class="event-info-value">${event.startAt}<c:if test="${not empty event.endAt and event.endAt ne event.startAt}"> ~ ${event.endAt}</c:if></span>
         </div>
       </c:if>
       <c:if test="${not empty event.location}">
@@ -108,6 +108,7 @@
 
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 $('#applyBtn').on('click', function () {
   if (!confirm('이 행사에 신청하시겠습니까?')) return;

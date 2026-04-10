@@ -24,7 +24,7 @@
         <div>
           <div class="my-user-name">${fn:escapeXml(user.name)}님</div>
           <div class="my-user-email">${fn:escapeXml(user.email)}</div>
-          <div class="my-user-grade">일반회원</div>
+          <div class="my-user-grade">${user.grade eq 'regular' ? '정회원' : '준회원'}</div>
         </div>
       </div>
       <div style="display:flex;gap:1.5rem;font-size:.875rem">
@@ -74,7 +74,7 @@
               <div style="display:flex;align-items:center;gap:.875rem;padding:.625rem 0;border-bottom:1px solid var(--border)">
                 <div style="width:2.5rem;height:3.5rem;flex-shrink:0;border-radius:var(--radius-sm);overflow:hidden;background:var(--secondary)">
                   <c:choose>
-                    <c:when test="${not empty loan.coverImage}"><img src="${fn:escapeXml(loan.coverImage)}" alt="" style="width:100%;height:100%;object-fit:cover"></c:when>
+                    <c:when test="${not empty loan.image}"><img src="${fn:escapeXml(loan.image)}" alt="" style="width:100%;height:100%;object-fit:cover"></c:when>
                     <c:otherwise><div class="img-ph img-ph-cover" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div></c:otherwise>
                   </c:choose>
                 </div>

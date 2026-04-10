@@ -19,7 +19,7 @@
 
     <div style="margin-bottom:3rem">
       <h2 style="font-size:1.875rem;font-weight:var(--fw-bold);color:var(--primary);margin-bottom:2rem">안녕하십니까?</h2>
-      <p style="font-size:1.25rem;color:var(--fg);line-height:1.7">국립중앙도서관 홈페이지를 방문해 주신 여러분을 진심으로 환영합니다</p>
+      <p style="font-size:1.25rem;color:var(--fg);line-height:1.7">서울작은도서관 홈페이지를 방문해 주신 여러분을 진심으로 환영합니다</p>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr;gap:3rem;align-items:center">
@@ -27,7 +27,7 @@
       <div style="display:grid;gap:3rem;align-items:center" class="g-grid">
 
         <div style="display:flex;flex-direction:column;gap:1.5rem;font-size:.9375rem;line-height:1.9;color:#334155">
-          <p>국립중앙도서관은 대한민국을 대표하는 지식과<br>문화의 요람으로서,</p>
+          <p>서울작은도서관은 대한민국을 대표하는 지식과<br>문화의 요람으로서,</p>
           <p>우리나라의 소중한 문화유산과 지식자원을 보존하고<br>널리 알리는 데 앞장서고 있습니다.</p>
           <p>우리 도서관은 다양한 자료와 정보를 통해 지식의<br>나눔과 학문의 발전을 도모하고, 모든 국민이<br>자유롭게 지식에 접근할 수 있는 환경을 제공하기<br>위해 최선을 다하고 있습니다.</p>
           <p>우리 도서관은 수많은 도서와 디지털 자료, 희귀 문헌<br>등을 소장하고 있으며,</p>
@@ -35,10 +35,10 @@
         </div>
 
         <div style="display:flex;justify-content:center">
-          <div style="width:100%;max-width:28rem;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-lg)">
+          <div style="width:100%;max-width:50rem;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-lg)">
             <c:choose>
               <c:when test="${not empty greetingImageUrl}">
-                <img src="${greetingImageUrl}" alt="국립중앙도서관" style="width:100%;display:block">
+                <img src="${greetingImageUrl}" alt="서울작은도서관" style="width:100%;display:block">
               </c:when>
               <c:otherwise>
                 <div class="img-ph img-ph-generic img-ph-xl" style="aspect-ratio:4/3;width:100%" aria-hidden="true">

@@ -30,8 +30,8 @@
               <div class="wish-cover">
                 <a href="${ctx}/book/${wish.bookId}">
                   <c:choose>
-                    <c:when test="${not empty wish.coverImage}">
-                      <img src="${fn:escapeXml(wish.coverImage)}" alt="${fn:escapeXml(wish.bookTitle)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+                    <c:when test="${not empty wish.image}">
+                      <img src="${fn:escapeXml(wish.image)}" alt="${fn:escapeXml(wish.bookTitle)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">
                     </c:when>
                     <c:otherwise>
                       <div class="img-ph img-ph-cover img-ph-lg" aria-hidden="true">
@@ -73,6 +73,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function removeWish(bookId, btn) {
   $.ajax({ url: '${ctx}/mypage/wishlist/' + bookId, type: 'DELETE' })

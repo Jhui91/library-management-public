@@ -36,14 +36,14 @@
                 <td style="color:var(--muted-fg)">${fn:escapeXml(u.email)}</td>
                 <td>
                   <c:choose>
-                    <c:when test="${u.role eq 'ADMIN'}"><span class="badge badge-primary">관리자</span></c:when>
+                    <c:when test="${u.role eq 'admin'}"><span class="badge badge-primary">관리자</span></c:when>
                     <c:otherwise><span class="badge badge-secondary">일반</span></c:otherwise>
                   </c:choose>
                 </td>
                 <td>
                   <c:choose>
-                    <c:when test="${u.status eq 'ACTIVE'}">    <span class="badge badge-available">정상</span></c:when>
-                    <c:when test="${u.status eq 'SUSPENDED'}"> <span class="badge badge-danger">정지</span></c:when>
+                    <c:when test="${u.status eq 'active'}">    <span class="badge badge-available">정상</span></c:when>
+                    <c:when test="${u.status eq 'suspended'}"> <span class="badge badge-danger">정지</span></c:when>
                     <c:otherwise><span class="badge badge-secondary">${u.status}</span></c:otherwise>
                   </c:choose>
                 </td>
@@ -52,7 +52,7 @@
                 <td>
                   <div style="display:flex;gap:.375rem">
                     <button class="btn btn-outline btn-xs" onclick="toggleStatus('${u.userId}','${u.status}')">
-                      ${u.status eq 'ACTIVE' ? '정지' : '활성화'}
+                      ${u.status eq 'active' ? '정지' : '활성화'}
                     </button>
                   </div>
                 </td>
@@ -66,6 +66,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function applyFilter(){var u=new URL(location.href);u.searchParams.set('q',$('#searchInput').val());u.searchParams.set('role',$('#roleFilter').val());u.searchParams.set('status',$('#statusFilter').val());u.searchParams.set('page','1');location.href=u;}
 function toggleStatus(id,cur){

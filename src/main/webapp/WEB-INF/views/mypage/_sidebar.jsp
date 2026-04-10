@@ -8,13 +8,12 @@
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
 <c:set var="user" value="${sessionScope.loginUser}"/>
 <%-- 현재 URI --%>
-<c:set var="uri"  value="${requestScope['javax.servlet.forward.request_uri']}"/>
+<c:set var="uri"  value="${pageContext.request.requestURI}"/>
 
 <aside class="my-sidebar">
-
   <%-- 모바일: 수평 스크롤 탭 --%>
   <div class="my-nav-mobile" role="navigation" aria-label="마이페이지 메뉴">
-    <a href="${ctx}/mypage"              class="my-nav-mobile-link ${fn:endsWith(uri,'/mypage')       ? 'active':''}">
+    <a href="${ctx}/mypage"              class="my-nav-mobile-link ${fn:contains(uri,'/mypage')       ? 'active':''}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>마이페이지
     </a>
     <a href="${ctx}/mypage/profile"      class="my-nav-mobile-link ${fn:contains(uri,'/profile')      ? 'active':''}">
@@ -40,7 +39,7 @@
       <h2>마이 라이브러리</h2>
     </div>
     <nav>
-      <a href="${ctx}/mypage" class="my-nav-link ${fn:endsWith(uri,'/mypage') ? 'active':''}">
+      <a href="${ctx}/mypage" class="my-nav-link ${fn:contains(uri,'/mypage') ? 'active':''}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         마이페이지
       </a>

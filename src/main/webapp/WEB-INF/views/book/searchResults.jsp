@@ -141,8 +141,8 @@
           <a href="${ctx}/book/${book.bookId}" class="result-card">
             <div class="result-cover">
               <c:choose>
-                <c:when test="${not empty book.coverImage}">
-                  <img src="${fn:escapeXml(book.coverImage)}" alt="${fn:escapeXml(book.title)}" loading="lazy">
+                <c:when test="${not empty book.image}">
+                  <img src="${fn:escapeXml(book.image)}" alt="${fn:escapeXml(book.title)}" loading="lazy">
                 </c:when>
                 <c:otherwise>
                   <div class="img-ph img-ph-cover img-ph-md" aria-hidden="true">
@@ -156,7 +156,7 @@
               <p class="result-author">${fn:escapeXml(book.author)}</p>
               <div class="result-meta">
                 <c:if test="${not empty book.publisher}"><span>${fn:escapeXml(book.publisher)}</span></c:if>
-                <c:if test="${not empty book.publishedYear}"><span>${book.publishedYear}</span></c:if>
+                <c:if test="${not empty book.pubdate}"><span>${book.pubdate}</span></c:if>
                 <c:if test="${not empty book.isbn}"><span>ISBN ${fn:escapeXml(book.isbn)}</span></c:if>
               </div>
               <div>
@@ -203,6 +203,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 $('#sortSelect, #sizeSelect').on('change', function () {
   var url = new URL(location.href);

@@ -35,7 +35,7 @@
               <tr>
                 <td class="td-cover">
                   <c:choose>
-                    <c:when test="${not empty b.coverImage}"><img src="${fn:escapeXml(b.coverImage)}" alt=""></c:when>
+                    <c:when test="${not empty b.image}"><img src="${fn:escapeXml(b.image)}" alt=""></c:when>
                     <c:otherwise><div class="img-ph img-ph-cover" style="width:2.5rem;height:3.25rem;border-radius:var(--radius-sm)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div></c:otherwise>
                   </c:choose>
                 </td>
@@ -92,10 +92,10 @@
           <div class="form-group" style="margin:0"><label class="form-label">ISBN</label><input type="text" name="isbn" class="form-input"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:.625rem">
-          <div class="form-group" style="margin:0"><label class="form-label">발행년도</label><input type="number" name="publishedYear" class="form-input" min="1900" max="2099"></div>
+          <div class="form-group" style="margin:0"><label class="form-label">발행년도</label><input type="number" name="pubdate" class="form-input" min="1900" max="2099"></div>
           <div class="form-group" style="margin:0"><label class="form-label">청구기호</label><input type="text" name="callNumber" class="form-input"></div>
         </div>
-        <div class="form-group" style="margin:0"><label class="form-label">표지 이미지 URL</label><input type="url" name="coverImage" class="form-input" placeholder="https://..."></div>
+        <div class="form-group" style="margin:0"><label class="form-label">표지 이미지 URL</label><input type="url" name="image" class="form-input" placeholder="https://..."></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" data-modal-close>취소</button>
@@ -105,6 +105,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function applyFilter() {
   var url = new URL(location.href);

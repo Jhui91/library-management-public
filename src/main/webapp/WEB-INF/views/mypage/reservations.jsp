@@ -17,11 +17,11 @@
       <p style="font-size:.875rem;color:var(--muted-fg);margin-top:.25rem">예약 중인 도서 ${not empty reserveList ? reserveList.size() : 0}권</p>
     </div>
 
-    <%-- 대출 가능 알림 --%>
-    <c:if test="${not empty availableReserves}">
+    <%-- 대출 가능 알림 (status = ready) --%>
+    <c:if test="${not empty readyList}">
       <div class="alert alert-info" style="margin-bottom:1.25rem">
-        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        대출 가능한 예약 도서가 <strong>${availableReserves.size()}권</strong> 있습니다. 빨리 대출하세요!
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        대출 가능한 예약 도서가 <strong>${readyList.size()}권</strong> 있습니다. 빨리 대출하세요!
       </div>
     </c:if>
 
@@ -32,23 +32,34 @@
             <a href="${ctx}/book/${rsv.bookId}">
               <div class="reserve-cover">
                 <c:choose>
-                  <c:when test="${not empty rsv.coverImage}"><img src="${fn:escapeXml(rsv.coverImage)}" alt="" loading="lazy"></c:when>
-                  <c:otherwise><div class="img-ph img-ph-cover img-ph-sm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div></c:otherwise>
+                  <c:when test="${not empty rsv.image}">
+                    <img src="${fn:escapeXml(rsv.image)}" alt="" loading="lazy">
+                  </c:when>
+                  <c:otherwise>
+                    <div class="img-ph img-ph-cover img-ph-sm" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    </div>
+                  </c:otherwise>
                 </c:choose>
               </div>
             </a>
             <div class="reserve-info">
               <a href="${ctx}/book/${rsv.bookId}" class="reserve-title">${fn:escapeXml(rsv.bookTitle)}</a>
               <p style="font-size:.875rem;color:var(--muted-fg);margin-bottom:.5rem">${fn:escapeXml(rsv.author)}</p>
+              <p style="font-size:.875rem;color:var(--muted-fg);margin-bottom:.625rem">예약일: ${rsv.reservedAt}</p>
+              <c:if test="${not empty rsv.expiredAt}">
+                <p style="font-size:.8125rem;color:var(--warning);margin-bottom:.625rem">대출 가능 기한: ${rsv.expiredAt}</p>
+              </c:if>
               <div class="reserve-rank">
                 <c:choose>
-                  <c:when test="${rsv.status eq 'AVAILABLE'}"><span class="badge badge-available">대출 가능</span></c:when>
-                  <c:otherwise><span style="font-size:.875rem">대기 순서: <strong>${rsv.waitRank}번째</strong></span></c:otherwise>
+                  <c:when test="${rsv.status eq 'ready'}">  <span class="badge badge-available">대출 가능</span></c:when>
+                  <c:when test="${rsv.status eq 'waiting'}"><span style="font-size:.875rem">대기 순서: <strong>${rsv.waitRank}번째</strong></span></c:when>
+                  <c:otherwise><span class="badge badge-secondary">${rsv.status}</span></c:otherwise>
                 </c:choose>
               </div>
               <div style="margin-top:.625rem;display:flex;gap:.5rem">
-                <c:if test="${rsv.status eq 'AVAILABLE'}">
-                  <button class="btn btn-primary btn-sm" onclick="borrowReserved('${rsv.reserveId}')">대출 신청</button>
+                <c:if test="${rsv.status eq 'ready'}">
+                  <button class="btn btn-primary btn-sm" onclick="borrowReady('${rsv.reserveId}')">대출 신청</button>
                 </c:if>
                 <button class="btn btn-ghost btn-sm" onclick="cancelReserve('${rsv.reserveId}')">예약 취소</button>
               </div>
@@ -67,15 +78,16 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function cancelReserve(id) {
-  if(!confirm('예약을 취소하시겠습니까?')) return;
-  $.ajax({url:'${ctx}/mypage/reservations/'+id, type:'DELETE'})
+  if (!confirm('예약을 취소하시겠습니까?')) return;
+  $.ajax({ url: '${ctx}/mypage/reservations/' + id, type: 'DELETE' })
     .done(function(r){ Toast.success('예약이 취소되었습니다.'); setTimeout(()=>location.reload(),1000); })
     .fail(function(){ Toast.error('처리에 실패했습니다.'); });
 }
-function borrowReserved(id) {
-  $.post('${ctx}/mypage/reservations/'+id+'/borrow')
+function borrowReady(id) {
+  $.post('${ctx}/mypage/reservations/' + id + '/borrow')
     .done(function(r){ Toast.success('대출 신청이 완료되었습니다.'); setTimeout(()=>location.reload(),1000); })
     .fail(function(){ Toast.error('처리에 실패했습니다.'); });
 }
