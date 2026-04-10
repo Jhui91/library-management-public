@@ -6,6 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 @Mapper
-public interface EventMapper {
+public interface AdminEventMapper {
     List<Map<String, Object>> selectRecentNotices(int limit);
 }

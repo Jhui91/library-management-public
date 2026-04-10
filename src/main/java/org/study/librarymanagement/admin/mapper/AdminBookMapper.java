@@ -6,7 +6,7 @@ import org.study.librarymanagement.admin.vo.booksVO;
 import java.util.List;
 
 @Mapper
-public interface BookMapper {
+public interface AdminBookMapper {
     int countAll();
     int countNewThisMonth();
     List<booksVO> getRecentBooks(int limit);

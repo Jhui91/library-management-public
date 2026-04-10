@@ -2,33 +2,33 @@ package org.study.librarymanagement.admin.service;
 
 import org.springframework.stereotype.Service;
 import org.study.librarymanagement.admin.dto.LoanDto;
-import org.study.librarymanagement.admin.mapper.LoanMapper;
+import org.study.librarymanagement.admin.mapper.AdminLoanMapper;
 
 import java.util.List;
 import java.util.Map;
 
 @Service
-public class LoanServiceImpl implements LoanService{
+public class AdminLoanServiceImpl implements AdminLoanService {
 
-    private final LoanMapper loanMapper;
+    private final AdminLoanMapper adminLoanMapper;
 
-    public LoanServiceImpl(LoanMapper loanMapper) {
-        this.loanMapper = loanMapper;
+    public AdminLoanServiceImpl(AdminLoanMapper loanMapper) {
+        this.adminLoanMapper = loanMapper;
     }
 
     @Override
     public int getCurrentLoanCount() {
-        return loanMapper.countCurrentLoans();
+        return adminLoanMapper.countCurrentLoans();
     }
 
     @Override
     public int getOverdueCount() {
-        return loanMapper.countOverdue();
+        return adminLoanMapper.countOverdue();
     }
 
     @Override
     public List<Map<String, Object>> getLoanCountByCategory() {
-        return loanMapper.selectLoanCountByCategory();
+        return adminLoanMapper.selectLoanCountByCategory();
     }
 
     @Override

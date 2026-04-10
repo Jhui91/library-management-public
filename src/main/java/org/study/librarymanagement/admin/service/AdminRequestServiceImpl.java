@@ -2,16 +2,16 @@ package org.study.librarymanagement.admin.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.study.librarymanagement.admin.mapper.RequestMapper;
+import org.study.librarymanagement.admin.mapper.AdminRequestMapper;
 
 @Service
-public class RequestServiceImpl implements RequestService {
+public class AdminRequestServiceImpl implements AdminRequestService {
 
     @Autowired
-    private RequestMapper requestMapper;
+    private AdminRequestMapper adminRequestMapper;
 
     @Override
     public int getPendingTotalCount() {
-        return requestMapper.countPendingRequests();
+        return adminRequestMapper.countPendingRequests();
     }
 }

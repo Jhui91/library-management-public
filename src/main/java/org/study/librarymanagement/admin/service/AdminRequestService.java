@@ -1,5 +1,5 @@
 package org.study.librarymanagement.admin.service;
 
-public interface RequestService {
+public interface AdminRequestService {
     int getPendingTotalCount();
 }

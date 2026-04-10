@@ -178,7 +178,7 @@ public class TestController {
         return "admin/users";
     }
 
-    @GetMapping("/admin/loans")
+    @GetMapping("test/admin/loans")
     public String adminLoans() {
         return "admin/loans";
     }

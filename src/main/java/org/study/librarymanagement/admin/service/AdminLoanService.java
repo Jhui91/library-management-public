@@ -5,7 +5,7 @@ import org.study.librarymanagement.admin.dto.LoanDto;
 import java.util.List;
 import java.util.Map;
 
-public interface LoanService {
+public interface AdminLoanService {
     int getCurrentLoanCount();
     int getOverdueCount();
     List<Map<String, Object>> getLoanCountByCategory();
