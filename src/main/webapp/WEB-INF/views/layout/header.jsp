@@ -183,8 +183,8 @@
       </c:if>
 
       <c:if test="${empty user}">
-        <a href="${ctx}/login" class="btn btn-ghost btn-sm">로그인</a>
-        <a href="${ctx}/join"  class="btn btn-primary btn-sm">회원가입</a>
+        <a href="${ctx}/user/login" class="btn btn-ghost btn-sm">로그인</a>
+        <a href="${ctx}/user/join"  class="btn btn-primary btn-sm">회원가입</a>
       </c:if>
 
     </div>
@@ -224,17 +224,17 @@
   <c:choose>
     <c:when test="${not empty user}">
       <div class="drawer-user">
-        <div class="drawer-avatar">${fn:substring(user.name, 0, 1)}</div>
+        <div class="drawer-avatar">${fn:substring(uvo.name, 0, 1)}</div>
         <div>
-          <div class="drawer-user-name">${fn:escapeXml(user.name)}님</div>
-          <div class="drawer-user-email">${fn:escapeXml(user.email)}</div>
+          <div class="drawer-user-name">${fn:escapeXml(uvo.name)}님</div>
+          <div class="drawer-user-email">${fn:escapeXml(uvo.email)}</div>
         </div>
       </div>
     </c:when>
     <c:otherwise>
       <div class="drawer-login-btns">
-        <a href="${ctx}/login" class="btn btn-primary btn-sm btn-full">로그인</a>
-        <a href="${ctx}/join"  class="btn btn-outline btn-sm btn-full">회원가입</a>
+        <a href="${ctx}/user/login" class="btn btn-primary btn-sm btn-full">로그인</a>
+        <a href="${ctx}/user/join"  class="btn btn-outline btn-sm btn-full">회원가입</a>
       </div>
     </c:otherwise>
   </c:choose>
@@ -310,7 +310,7 @@
   <%-- 로그아웃 --%>
   <c:if test="${not empty user}">
     <div class="drawer-divider"></div>
-    <button class="drawer-logout-btn" id="logoutBtn" data-href="${ctx}/logout">
+    <button class="drawer-logout-btn" id="logoutBtn" data-href="${ctx}/user/logout">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
         <polyline points="16 17 21 12 16 7"/>

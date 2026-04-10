@@ -26,7 +26,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void updateKakaoInfo(UserVO userVO) {
+    public void updateSnsInfo(UserVO userVO) {
         userMapper.updateUserInfo(userVO);
     }
 

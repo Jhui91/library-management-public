@@ -22,12 +22,15 @@
             <when test="sns_provider == 'kakao'">
                 sns_email = #{sns_email}
             </when>
+            <when test="sns_provider == 'naver'">
+                sns_email = #{sns_email}
+            </when>
         </choose>
         where phone = #{phone}
     </update>
     <!--  sns신규회원  -->
     <insert id="getUserSnsJoinOK" parameterType="UserVO">
-        insert into users(name, email, phone, sns_provider, sns_email)
-        values(#{name}, #{email}, #{phone}, #{sns_provider}, #{sns_email})
+        insert into users (name, email, password_hash, phone, address, created_at)
+        values(#{name}, #{email}, #{password_hash}, #{phone}, #{address}, now())
     </insert>
 </mapper>

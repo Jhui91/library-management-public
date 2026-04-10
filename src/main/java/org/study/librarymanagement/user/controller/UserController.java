@@ -12,9 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.study.librarymanagement.user.service.KakaologinUtil;
-import org.study.librarymanagement.user.service.KakaologoutUtil;
-import org.study.librarymanagement.user.service.UserService;
+import org.study.librarymanagement.user.service.*;
 import org.study.librarymanagement.user.vo.KakaoUserVO;
 import org.study.librarymanagement.user.vo.UserVO;
 
@@ -28,7 +26,10 @@ public class UserController {
     private PasswordEncoder passwordEncoder;
 
     @GetMapping("/login")
-    public String login() {return "/user/login";}
+    public String login() {return "user/login";}
+
+    @GetMapping("/join")
+    public String join() {return "user/join";}
 
     @GetMapping("/kakaologin")
     public String kakaologin(HttpServletRequest request, HttpSession session) {
@@ -60,7 +61,7 @@ public class UserController {
                 // kakao로 로그인
                 userVO.setSns_provider("kakao");
                 userVO.setSns_email(kakaoUserVO.getKakao_account().getEmail());
-                userService.updateKakaoInfo(userVO);
+                userService.updateSnsInfo(userVO);
             }else{
                 // 신규 회원 삽입
                 userVO = new UserVO();
@@ -76,7 +77,49 @@ public class UserController {
             return "redirect:/";
         } catch (Exception e) {
             log.info("kakaologin error : {}", e.getMessage());
-            return "/user/login";
+            return "user/login";
+        }
+    }
+
+    @GetMapping("/naverlogin")
+    public String naverlogin(HttpServletRequest request, HttpSession session) {
+        try{
+            String code = request.getParameter("code");
+            String state = request.getParameter("state");
+            //log.info("code={}, state={}", code, state);
+
+            // 인가코드를 가지고 AccessToken 요청하는 메서드 호출
+            String accessToken = NaverUtil.getAccessToken(code,state);
+            log.info("accessToken:{}", accessToken);
+
+            // 로그아웃 위해 session에 accessToken 저장
+            session.setAttribute("naverAccessToken", accessToken);
+
+            // accessToken 을 가지고 사용자 정보 요청하는 메서드 호출
+            // 결과는 vo형태로
+            NaverUserVO naverUserVO = NaverUtil.getUserInfo(accessToken);
+
+            String phone = naverUserVO.getResponse().getMobile();
+            // 전화번호로 기존회원 조회
+            UserVO userVO = userService.findByPhoneNumber(phone);
+            if (userVO != null) {
+                userVO.setSns_provider("naver");
+                userVO.setSns_email(naverUserVO.getResponse().getEmail());
+                userService.updateSnsInfo(userVO);
+            }else {
+                userVO = new UserVO();
+                userVO.setName(naverUserVO.getResponse().getName());
+                userVO.setPhone(phone);
+                userVO.setEmail(naverUserVO.getResponse().getEmail());
+                userVO.setSns_provider("naver");
+                userService.getUserSnsJoinOK(userVO);
+            }
+            session.setAttribute("logInChk", "ok");
+            session.setAttribute("uvo", userVO);
+            return "redirect:/";
+        }catch (Exception e){
+            log.info("naverlogin error : {}", e.getMessage());
+            return "user/login";
         }
     }
 
@@ -111,6 +154,9 @@ public class UserController {
             if ("kakao".equals(uvo.getSns_provider())) {
                 String accessToken = (String) session.getAttribute("kakaoAccessToken");
                 KakaologoutUtil.logoutByAccessToken(accessToken);
+            } else if ("naver".equals(uvo.getSns_provider())) {
+                String accessToken = (String) session.getAttribute("naverAccessToken");
+                NaverLogoutUtil.logoutByAccessToken(accessToken);
             }
         }
     session.invalidate();
@@ -125,10 +171,10 @@ public class UserController {
                 if (result > 0) {
                     return "redirect:/user/login";
                 }else {
-                    return "/user/join";
+                    return "user/join";
                 }
         }catch (Exception e){
-            return "/user/join";
+            return "user/join";
         }
     }
 }

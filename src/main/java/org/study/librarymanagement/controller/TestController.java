@@ -85,15 +85,15 @@ public class TestController {
        인증
        ═══════════════════════════════════════ */
 
-    @GetMapping("/login")
-    public String login() {
-        return "user/login";
-    }
-
-    @GetMapping("/join")
-    public String join() {
-        return "user/join";
-    }
+//    @GetMapping("/login")
+//    public String login() {
+//        return "user/login";
+//    }
+//
+//    @GetMapping("/join")
+//    public String join() {
+//        return "user/join";
+//    }
 
     /* ═══════════════════════════════════════
        마이페이지
