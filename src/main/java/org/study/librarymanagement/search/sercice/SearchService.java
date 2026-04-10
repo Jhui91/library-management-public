@@ -1,4 +1,4 @@
-package org.study.librarymanagement.search.service;
+package org.study.librarymanagement.search.sercice;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
