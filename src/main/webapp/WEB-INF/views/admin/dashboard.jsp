@@ -12,7 +12,7 @@
 
 <%-- 통계 카드 4개 --%>
 <div class="admin-stats-grid">
-  <div class="admin-stat-card">
+  <div class="admin-stat-card" onclick="location.href='${ctx}/admin/books'" style="cursor: pointer;">
     <div class="admin-stat-header">
       <span class="admin-stat-label">전체 장서</span>
       <div class="admin-stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
@@ -20,7 +20,7 @@
     <div class="admin-stat-value">${not empty totalBooks ? totalBooks : 0}</div>
     <div class="admin-stat-change up">↑ 이번 달 ${not empty newBooksThisMonth ? newBooksThisMonth : 0}권 추가</div>
   </div>
-  <div class="admin-stat-card">
+  <div class="admin-stat-card" onclick="location.href='${ctx}/admin/loans'" style="cursor: pointer;">
     <div class="admin-stat-header">
       <span class="admin-stat-label">대출 중</span>
       <div class="admin-stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
@@ -28,7 +28,7 @@
     <div class="admin-stat-value">${not empty currentLoans ? currentLoans : 0}</div>
     <div class="admin-stat-change" style="color:var(--muted-fg)">연체 ${not empty overdueCount ? overdueCount : 0}건</div>
   </div>
-  <div class="admin-stat-card">
+  <div class="admin-stat-card" onclick="location.href='${ctx}/admin/users'" style="cursor: pointer;">
     <div class="admin-stat-header">
       <span class="admin-stat-label">전체 회원</span>
       <div class="admin-stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
@@ -36,7 +36,7 @@
     <div class="admin-stat-value">${not empty totalUsers ? totalUsers : 0}</div>
     <div class="admin-stat-change up">↑ 이번 달 ${not empty newUsersThisMonth ? newUsersThisMonth : 0}명</div>
   </div>
-  <div class="admin-stat-card">
+  <div class="admin-stat-card" onclick="location.href='${ctx}/admin/reports'" style="cursor: pointer;">
     <div class="admin-stat-header">
       <span class="admin-stat-label">처리 대기</span>
       <div class="admin-stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
@@ -87,7 +87,7 @@
                   <tr>
                     <td class="td-cover">
                       <c:choose>
-                        <c:when test="${not empty b.coverImage}"><img src="${fn:escapeXml(b.image)}" alt=""></c:when>
+                        <c:when test="${not empty b.image}"><img src="${fn:escapeXml(b.image)}" alt=""></c:when>
                         <c:otherwise><div class="img-ph img-ph-cover" style="width:2.5rem;height:3.25rem;border-radius:var(--radius-sm)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div></c:otherwise>
                       </c:choose>
                     </td>
@@ -110,7 +110,7 @@
     <div class="admin-table-card">
       <div class="admin-table-header">
         <span class="admin-table-title">최근 공지사항</span>
-        <a href="${ctx}/notices" class="btn btn-ghost btn-sm">전체보기</a>
+        <a href="${ctx}/admin/notices" class="btn btn-ghost btn-sm">전체보기</a>
       </div>
       <c:choose>
         <c:when test="${not empty recentNotices}">
@@ -132,6 +132,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 /* 간단 CSS 막대 차트 */
 function renderBarChart(containerId, data, color) {
