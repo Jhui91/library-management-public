@@ -18,7 +18,7 @@ public class DashboardController {
     @Autowired
     private LoanService loanService;
     @Autowired
-    private UserService userService;
+    private AdminUserService userService;
     @Autowired
     private RequestService requestService;
     @Autowired

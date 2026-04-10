@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 @Mapper
-public interface UserMapper {
+public interface AdminUserMapper {
     int countAll();
     int countNewThisMonth();
     List<Map<String, Object>> getUserCountByDayOfWeek();
