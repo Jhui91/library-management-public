@@ -12,8 +12,8 @@ public class AdminLoanServiceImpl implements AdminLoanService {
 
     private final AdminLoanMapper adminLoanMapper;
 
-    public AdminLoanServiceImpl(AdminLoanMapper loanMapper) {
-        this.adminLoanMapper = loanMapper;
+    public AdminLoanServiceImpl(AdminLoanMapper adminLoanMapper) {
+        this.adminLoanMapper = adminLoanMapper;
     }
 
     @Override
@@ -33,16 +33,28 @@ public class AdminLoanServiceImpl implements AdminLoanService {
 
     @Override
     public List<LoanDto> getLoanList(String type, String keyword) {
-        return List.of();
+        return adminLoanMapper.selectLoanList(type, keyword);
     }
 
     @Override
     public void returnLoan(Long loanId) {
-
+        adminLoanMapper.updateReturn(loanId);
+        adminLoanMapper.increaseBookStock(loanId);
     }
 
     @Override
     public void createLoan(String userEmail, String isbn) {
+        Long userId = adminLoanMapper.findUserIdByEmail(userEmail);
+        Long bookId = adminLoanMapper.findBookIdByIsbn(isbn);
 
+        if (userId == null) {
+            throw new IllegalArgumentException("존재하지 않는 회원 이메일입니다.");
+        }
+        if (bookId == null) {
+            throw new IllegalArgumentException("존재하지 않는 ISBN입니다.");
+        }
+
+        adminLoanMapper.decreaseBookStock(bookId);
+        adminLoanMapper.insertLoan(userId, bookId);
     }
 }

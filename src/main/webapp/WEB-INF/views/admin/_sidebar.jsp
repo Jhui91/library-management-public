@@ -19,7 +19,7 @@
     </div>
     <div>
       <div class="admin-logo-text">관리자</div>
-      <div class="admin-logo-sub">국립중앙도서관</div>
+      <div class="admin-logo-sub">서울작은도서관</div>
     </div>
   </div>
   <nav class="admin-nav">

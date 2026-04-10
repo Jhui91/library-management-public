@@ -48,13 +48,13 @@ public class LoanController {
     }
 
     // 대출 등록
-    @PostMapping("/loan")
+    @PostMapping
     public String createLoan(
-            @RequestParam String email,
+            @RequestParam String userEmail,
             @RequestParam String isbn
     ) {
 
-        adminLoanService.createLoan(email, isbn);
+        adminLoanService.createLoan(userEmail, isbn);
 
         return "redirect:/admin/loans";
     }

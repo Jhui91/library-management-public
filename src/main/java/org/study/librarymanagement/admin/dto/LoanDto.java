@@ -6,18 +6,18 @@ import java.time.LocalDateTime;
 
 @Data
 public class LoanDto {
-
     private Long loanId;
     private Long userId;
     private Long bookId;
 
+    private String userName;
+    private String bookTitle;
+
     private LocalDateTime loanDate;
     private LocalDateTime dueDate;
-    private LocalDateTime returnedDate;
+    private LocalDateTime returnDate;
 
     private String status;
-
-
-    private String email;
-    private String title;
+    private boolean overdue;
+    private Integer overdueDays;
 }
