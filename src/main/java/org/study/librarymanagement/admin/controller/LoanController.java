@@ -7,18 +7,18 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.admin.dto.LoanDto;
-import org.study.librarymanagement.admin.service.LoanService;
+import org.study.librarymanagement.admin.service.AdminLoanService;
 
 import java.util.List;
 
 @Slf4j
 @Controller
-@RequestMapping("/admin/loasns")
+@RequestMapping("/admin/loans")
 @RequiredArgsConstructor
 public class LoanController {
 
     @Autowired
-    private LoanService loanService;
+    private AdminLoanService adminLoanService;
 
     //목록조회
     @GetMapping
@@ -27,15 +27,15 @@ public class LoanController {
         @RequestParam(required = false, name = "q") String keyword,
         Model model)
     {
-        List<LoanDto> loanList = loanService.getLoanList(type, keyword);
-        int overdueCount = loanService.getOverdueCount();
+        List<LoanDto> loanList = adminLoanService.getLoanList(type, keyword);
+        int overdueCount = adminLoanService.getOverdueCount();
 
         model.addAttribute("loanList",loanList);
         model.addAttribute("overdueCount",overdueCount);
         model.addAttribute("type", type);
         model.addAttribute("keyword", keyword);
 
-        return "admin/loasns";
+        return "admin/loans";
 
     }
     // 반납처리
@@ -43,18 +43,18 @@ public class LoanController {
     @ResponseBody
     public String returnLoan(@PathVariable Long loanId) {
 
-        loanService.returnLoan(loanId);
+        adminLoanService.returnLoan(loanId);
         return "success";
     }
 
     // 대출 등록
-    @PostMapping("/loan")
+    @PostMapping
     public String createLoan(
-            @RequestParam String email,
+            @RequestParam String userEmail,
             @RequestParam String isbn
     ) {
 
-        loanService.createLoan(email, isbn);
+        adminLoanService.createLoan(userEmail, isbn);
 
         return "redirect:/admin/loans";
     }

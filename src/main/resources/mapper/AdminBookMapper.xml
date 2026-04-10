@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="org.study.librarymanagement.admin.mapper.BookMapper">
+<mapper namespace="org.study.librarymanagement.admin.mapper.AdminBookMapper">
     <select id="countAll" resultType="int">
         SELECT COUNT(*)
         FROM books
@@ -18,7 +18,7 @@
         AND MONTH(created_at) = MONTH(NOW())
     </select>
 
-    <select id="selectRecentBooks" resultType="org.study.librarymanagement.admin.vo.booksVO">
+    <select id="getRecentBooks" resultType="org.study.librarymanagement.admin.vo.booksVO">
         SELECT book_id,
         title,
         author,

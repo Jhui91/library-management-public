@@ -22,9 +22,9 @@
         AND MONTH(created_at) = MONTH(NOW())
     </select>
     <!-- 요일별 이용자 수 — last_login_at 기준 -->
-    <select id="selectUserCountByDayOfWeek" resultType="map">
+    <select id="getUserCountByDayOfWeek" resultType="map">
         SELECT
-        CASE DAYOFWEEK(last_login_at)
+        CASE dow
         WHEN 2 THEN '월'
         WHEN 3 THEN '화'
         WHEN 4 THEN '수'
@@ -33,11 +33,15 @@
         WHEN 7 THEN '토'
         WHEN 1 THEN '일'
         END AS name,
-        COUNT(*) AS value
+        cnt AS value
+        FROM (
+        SELECT DAYOFWEEK(last_login_at) AS dow,
+        COUNT(*) AS cnt
         FROM users
         WHERE is_deleted = 0
         AND last_login_at IS NOT NULL
         GROUP BY DAYOFWEEK(last_login_at)
-        ORDER BY DAYOFWEEK(last_login_at)
+        ) t
+        ORDER BY dow
     </select>
 </mapper>

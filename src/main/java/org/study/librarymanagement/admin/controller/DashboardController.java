@@ -11,44 +11,49 @@ import org.study.librarymanagement.admin.service.*;
 
 @Slf4j
 @Controller
-@RequestMapping("/admin/dashboard")
+@RequestMapping("/admin")
 public class DashboardController {
     @Autowired
-    private BookService bookService;
+    private AdminBookService adminBookService;
     @Autowired
-    private LoanService loanService;
+    private AdminLoanService adminLoanService;
     @Autowired
-    private AdminUserService userService;
+    private AdminUserService adminUserService;
     @Autowired
-    private RequestService requestService;
+    private AdminRequestService adminRequestService;
     @Autowired
-    private EventService eventService;
+    private AdminEventService adminEventService;
+
+    @GetMapping
+    public String adminHome() {
+        return "redirect:/admin/dashboard";
+    }
 
     @GetMapping("/dashboard")
     public String dashboard(HttpSession session, Model model) {
-        if (session.getAttribute("loginUser") == null) {
-            return "redirect:/admin/login";
-        }
-        model.addAttribute("totalBooks",bookService.getTotalBookCount());
-        model.addAttribute("newBooksThisMonth",bookService.getNewBookCountThisMonth());
-        model.addAttribute("currentLoans",loanService.getCurrentLoanCount());
-        model.addAttribute("overdueCount",loanService.getOverdueCount());
-        model.addAttribute("totalUsers",userService.getTotalUserCount());
-        model.addAttribute("newUsersThisMonth",userService.getNewUserCountThisMonth());
-        model.addAttribute("pendingCount",requestService.getPendingTotalCount());
+//        if (session.getAttribute("loginUser") == null) {
+//            return "redirect:/admin/login";
+//        }
+        model.addAttribute("totalBooks",adminBookService.getTotalBookCount());
+        model.addAttribute("newBooksThisMonth",adminBookService.getNewBookCountThisMonth());
+        model.addAttribute("currentLoans",adminLoanService.getCurrentLoanCount());
+        model.addAttribute("overdueCount",adminLoanService.getOverdueCount());
+        model.addAttribute("totalUsers",adminUserService.getTotalUserCount());
+        model.addAttribute("newUsersThisMonth",adminUserService.getNewUserCountThisMonth());
+        model.addAttribute("pendingCount",adminRequestService.getPendingTotalCount());
 
 
         //카테고리별 대출 차트
-        model.addAttribute("loansByCategory", loanService.getLoanCountByCategory());
+        model.addAttribute("loansByCategory", adminLoanService.getLoanCountByCategory());
 
         //요일별 이용자 수 차트
-        model.addAttribute("usersByDayOfWeek",  userService.getUserCountByDayOfWeek());
+        model.addAttribute("usersByDayOfWeek",  adminUserService.getUserCountByDayOfWeek());
 
         //최근 신규 도서목록
-        model.addAttribute("recentBooks",   bookService.getRecentBooks(4));
+        model.addAttribute("recentBooks",   adminBookService.getRecentBooks(4));
 
         //최근 공지사항 목록
-        model.addAttribute("recentNotices", eventService.getRecentNotices(4));
+        model.addAttribute("recentNotices", adminEventService.getRecentNotices(4));
 
         return "admin/dashboard";
     }

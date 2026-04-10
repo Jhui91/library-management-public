@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 @Mapper
-public interface LoanMapper {
+public interface AdminLoanMapper {
     int countCurrentLoans();
     int countOverdue();
     List<Map<String, Object>> selectLoanCountByCategory();

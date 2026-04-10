@@ -11,20 +11,20 @@ import java.util.Map;
 public class AdminUserServiceImpl implements AdminUserService {
 
     @Autowired
-    private AdminUserMapper userMapper;
+    private AdminUserMapper adminUserMapper;
 
     @Override
     public int getTotalUserCount() {
-        return userMapper.countAll();
+        return adminUserMapper.countAll();
     }
 
     @Override
     public int getNewUserCountThisMonth() {
-        return userMapper.countNewThisMonth();
+        return adminUserMapper.countNewThisMonth();
     }
 
     @Override
     public List<Map<String, Object>> getUserCountByDayOfWeek() {
-        return userMapper.getUserCountByDayOfWeek();
+        return adminUserMapper.getUserCountByDayOfWeek();
     }
 }

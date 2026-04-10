@@ -2,19 +2,19 @@ package org.study.librarymanagement.admin.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.study.librarymanagement.admin.mapper.EventMapper;
+import org.study.librarymanagement.admin.mapper.AdminEventMapper;
 
 import java.util.List;
 import java.util.Map;
 
 @Service
-public class EventServiceImpl implements EventService {
+public class AdminEventServiceImpl implements AdminEventService {
 
     @Autowired
-    private EventMapper eventMapper;
+    private AdminEventMapper adminEventMapper;
 
     @Override
     public List<Map<String, Object>> getRecentNotices(int limit) {
-        return eventMapper.selectRecentNotices(limit);
+        return adminEventMapper.selectRecentNotices(limit);
     }
 }
