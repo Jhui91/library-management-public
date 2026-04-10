@@ -163,42 +163,42 @@ public class TestController {
        관리자
        ═══════════════════════════════════════ */
 
-    @GetMapping("test/admin/dashboard")
+    @GetMapping("/test/admin/dashboard")
     public String adminDashboard() {
         return "admin/dashboard";
     }
 
-    @GetMapping("test/admin/books")
+    @GetMapping("/test/admin/books")
     public String adminBooks() {
         return "admin/books";
     }
 
-    @GetMapping("test/admin/users")
+    @GetMapping("/test/admin/users")
     public String adminUsers() {
         return "admin/users";
     }
 
-    @GetMapping("test/admin/loans")
+    @GetMapping("/test/admin/loans")
     public String adminLoans() {
         return "admin/loans";
     }
 
-    @GetMapping("test/admin/events")
+    @GetMapping("/test/admin/events")
     public String adminEvents() {
         return "admin/events";
     }
 
-    @GetMapping("test/admin/notices")
+    @GetMapping("/test/admin/notices")
     public String adminNotices() {
         return "admin/notices";
     }
 
-    @GetMapping("test/admin/reports")
+    @GetMapping("/test/admin/reports")
     public String adminReports() {
         return "admin/reports";
     }
 
-    @GetMapping("test/admin/requests")
+    @GetMapping("/test/admin/requests")
     public String adminRequests() {
         return "admin/requests";
     }

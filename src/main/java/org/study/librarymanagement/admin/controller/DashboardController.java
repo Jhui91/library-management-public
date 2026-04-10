@@ -25,11 +25,6 @@ public class DashboardController {
     private AdminEventService adminEventService;
 
     @GetMapping
-    public String adminHome() {
-        return "redirect:/admin/dashboard";
-    }
-
-    @GetMapping("/dashboard")
     public String dashboard(HttpSession session, Model model) {
 //        if (session.getAttribute("loginUser") == null) {
 //            return "redirect:/admin/login";
