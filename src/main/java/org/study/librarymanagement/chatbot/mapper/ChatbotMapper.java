@@ -19,7 +19,7 @@ public interface ChatbotMapper {
 
     /* FAQ (사용자용) */
     List<ChatbotFaqVO> getFaqList();
-    ChatbotFaqVO findFaqByKeyword(@Param("keyword") String keyword);
+    ChatbotFaqVO findFaqByKeyword(@Param("org/study/librarymanagement/keyword") String keyword);
 
     /* 미응답 로그 */
     void insertUnansweredLog(@Param("question") String question,

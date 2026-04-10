@@ -1,0 +1,16 @@
+<mapper namespace="org.study.librarymanagement.keyword.mapper.KeywordMapper">
+
+    <insert id="upsert">
+        INSERT INTO keyword_log (keyword, count)
+        VALUES (#{keyword}, 1)
+        ON DUPLICATE KEY UPDATE count = count + 1
+    </insert>
+
+    <select id="findTop10" resultType="string">
+        SELECT keyword
+        FROM keyword_log
+        ORDER BY count DESC
+        LIMIT 10
+    </select>
+
+</mapper>

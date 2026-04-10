@@ -1,0 +1,10 @@
+<mapper namespace="org.study.librarymanagement.book.mapper.BookMapper">
+
+    <insert id="insert">
+        INSERT INTO books
+        (title, author, publisher, isbn, pubdate, category, material_type, description, image)
+        VALUES
+        (#{title}, #{author}, #{publisher}, #{isbn}, #{pubdate}, #{category}, #{materialType}, #{description}, #{image})
+    </insert>
+
+</mapper>
