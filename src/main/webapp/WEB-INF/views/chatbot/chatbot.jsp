@@ -31,7 +31,7 @@
     <%-- 환영 말풍선 + 로봇 아이콘 --%>
     <div class="cb-welcome">
       <div class="cb-welcome-txt">
-        <p class="cb-greeting">안녕하세요!<br>국립중앙도서관 AI 사서 나비에게 물어보세요.</p>
+        <p class="cb-greeting">안녕하세요!<br>서울작은도서관 AI 사서 나비에게 물어보세요.</p>
         <p class="cb-q-text">무엇을 도와드릴까요?</p>
       </div>
       <div class="cb-robot">

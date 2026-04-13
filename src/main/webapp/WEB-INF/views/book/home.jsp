@@ -192,7 +192,7 @@
               <%-- 샘플 데이터 --%>
               <li><a href="${ctx}/notices" class="notice-item"><div><p class="notice-title">서고자료 이동에 따른 자료 이용제한 안내</p><p class="notice-date">2026-03-13</p></div><svg class="notice-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a></li>
               <li><a href="${ctx}/notices" class="notice-item"><div><p class="notice-title">미디어아트로 만나는 K-문학 '작가의 노트' 전시 &amp; 이벤트 안내</p><p class="notice-date">2026-03-19</p></div><svg class="notice-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a></li>
-              <li><a href="${ctx}/notices" class="notice-item"><div><p class="notice-title">국립중앙도서관 '라이브러리' 플랫폼 제1권 제2호 발간 안내</p><p class="notice-date">2026-03-16</p></div><svg class="notice-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a></li>
+              <li><a href="${ctx}/notices" class="notice-item"><div><p class="notice-title">서울작은도서관 '라이브러리' 플랫폼 제1권 제2호 발간 안내</p><p class="notice-date">2026-03-16</p></div><svg class="notice-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a></li>
               <li><a href="${ctx}/notices" class="notice-item"><div><p class="notice-title">2026년 도서관 정보화 실태조사 실시 안내</p><p class="notice-date">2026-03-10</p></div><svg class="notice-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a></li>
             </c:otherwise>
           </c:choose>
@@ -257,31 +257,33 @@
 
     <%-- 달력 카드 --%>
     <div class="cal-card">
-      <div class="cal-selects">
-        <select class="form-select" id="calYear" style="width:auto">
-          <option value="2026">2026년</option>
-          <option value="2027">2027년</option>
-        </select>
-        <select class="form-select" id="calMonth" style="width:auto">
-          <c:forEach begin="1" end="12" var="m">
-            <option value="${m}">${m}월</option>
-          </c:forEach>
-        </select>
-      </div>
-      <div class="cal-date-display">
-        <div class="cal-date-big" id="calDateDisplay">—</div>
-        <div class="cal-closed-notice">
-          <div class="cal-closed-dot">!</div>
-          <span>오늘은 휴관입니다.</span>
+      <div class="cal-body">
+        <div class="cal-selects">
+          <select class="form-select" id="calYear" style="width:auto">
+            <option value="2026">2026년</option>
+            <option value="2027">2027년</option>
+          </select>
+          <select class="form-select" id="calMonth" style="width:auto">
+            <c:forEach begin="1" end="12" var="m">
+              <option value="${m}">${m}월</option>
+            </c:forEach>
+          </select>
         </div>
-        <div class="cal-open-notice">
-          <div class="cal-open-dot">i</div>
-          <span>도서관 운영시간 09:00~18:00</span>
+        <div class="cal-date-display">
+          <div class="cal-date-big" id="calDateDisplay">—</div>
+          <div class="cal-closed-notice">
+            <div class="cal-closed-dot">!</div>
+            <span>오늘은 휴관입니다.</span>
+          </div>
+          <div class="cal-open-notice">
+            <div class="cal-open-dot">i</div>
+            <span>도서관 운영시간 09:00~18:00</span>
+          </div>
         </div>
-      </div>
-      <div style="text-align:center;font-size:.875rem;color:var(--muted-fg);margin-bottom:.625rem">휴관일</div>
-      <div class="cal-closed-days">
+        <div style="text-align:center;font-size:.875rem;color:var(--muted-fg);margin-bottom:.625rem">휴관일</div>
+        <div class="cal-closed-days">
 
+        </div>
       </div>
     </div>
 
