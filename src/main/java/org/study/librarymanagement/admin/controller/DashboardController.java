@@ -22,7 +22,7 @@ public class DashboardController {
     @Autowired
     private AdminRequestService adminRequestService;
     @Autowired
-    private AdminEventService adminEventService;
+    private AdminNoticeService adminNoticeService;
 
     @GetMapping
     public String dashboard(HttpSession session, Model model) {
@@ -48,7 +48,7 @@ public class DashboardController {
         model.addAttribute("recentBooks",   adminBookService.getRecentBooks(4));
 
         //최근 공지사항 목록
-        model.addAttribute("recentNotices", adminEventService.getRecentNotices(4));
+        model.addAttribute("recentNotices", adminNoticeService.getRecentNotices(4));
 
         return "admin/dashboard";
     }
