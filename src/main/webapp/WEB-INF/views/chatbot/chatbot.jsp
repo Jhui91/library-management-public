@@ -240,7 +240,7 @@
 
 /* 퀵메뉴 */
 .cb-quickmenu {
-  position:absolute; bottom:4.5rem; left:0; right:0;
+  position:absolute; bottom:3rem; left:0; right:0;
   background:#fff; border-top:1px solid #e2e8f0;
   padding:.875rem 1rem;
   box-shadow:0 -4px 16px rgba(0,0,0,.08);

@@ -29,7 +29,8 @@
         <p class="footer-desc">
           (04524) 서울 중구 세종대로 110<br>
           대표전화: 02-2133-0300<br>
-          이용시간 : 화~일 09:00~21:00 / 수 09:00~21:00 / 월요일, 공휴일 휴관
+          이용시간 : 화~일 09:00~18:00 / 수 09:00~21:00<br>
+          <span style="margin-left: 60px">(월요일, 공휴일 휴관)</span>
         </p>
       </div>
 
@@ -68,7 +69,7 @@
     </div>
 
     <div class="footer-bottom">
-      <span>© 국립중앙도서관. All rights reserved.</span>
+      <span>© 서울작은도서관. All rights reserved.</span>
       <div class="footer-bottom-links">
         <a href="#">개인정보처리방침</a>
         <a href="#">이용약관</a>

@@ -38,7 +38,7 @@
   </div>
   <div class="admin-toolbar">
     <select class="form-select" style="width:8rem" id="resolvedFilter" onchange="applyFilter()">
-      <option value=""  ${empty param.is_resolved ? 'selected':''}>전체</option>
+      <option value="" ${empty param.is_resolved ? 'selected':''}>전체</option>
       <option value="0" ${param.is_resolved eq '0' ? 'selected':''}>미처리</option>
       <option value="1" ${param.is_resolved eq '1' ? 'selected':''}>처리 완료</option>
     </select>
@@ -175,7 +175,7 @@
 <script>
 function applyFilter() {
   var url = new URL(location.href);
-  url.searchParams.set('q',           $('#searchInput').val());
+  url.searchParams.set('q', $('#searchInput').val());
   url.searchParams.set('is_resolved', $('#resolvedFilter').val());
   url.searchParams.set('page', '1');
   location.href = url;

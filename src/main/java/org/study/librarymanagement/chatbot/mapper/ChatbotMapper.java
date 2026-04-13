@@ -42,4 +42,24 @@ public interface ChatbotMapper {
     void resolveUnanswered(@Param("logId") Long logId);
     void mapUnansweredToFaq(@Param("logId") Long logId,
                             @Param("faqId") Long faqId);
+
+    /* 관리자 퀵메뉴 CRUD */
+    List<ChatbotQuickMenuVO> getAdminQuickMenuList();
+    ChatbotQuickMenuVO getQuickMenuById(@Param("menuId") Long menuId);
+    void insertQuickMenu(ChatbotQuickMenuVO menuVO);
+    void updateQuickMenu(ChatbotQuickMenuVO menuVO);
+    void deleteQuickMenu(@Param("menuId") Long menuId);
+
+    /* 관리자 통계 */
+    List<String> getUnansweredKeywords();
+    List<Map<String, Object>> getDailyMessageStats();
+    Map<String, Object> getChatStats();
+
+    /* 도서 DB 연동 (챗봇 답변용) */
+    List<Map<String, Object>> searchBooksForChat(@Param("keyword") String keyword);
+    List<Map<String, Object>> getRecommendedBooksForChat();
+    List<Map<String, Object>> getNewBooksForChat();
+    List<Map<String, Object>> checkBookAvailability(@Param("keyword") String keyword);
+    List<Map<String, Object>> getPopularBooksForChat();
+    List<Map<String, Object>> getBooksByCategoryForChat(@Param("category") String category);
 }
