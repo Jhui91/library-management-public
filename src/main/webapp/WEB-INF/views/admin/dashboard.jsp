@@ -91,9 +91,9 @@
                         <c:otherwise><div class="img-ph img-ph-cover" style="width:2.5rem;height:3.25rem;border-radius:var(--radius-sm)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div></c:otherwise>
                       </c:choose>
                     </td>
-                    <td><a href="${ctx}/admin/books?id=${b.book_id}" style="color:var(--primary)">${fn:escapeXml(b.title)}</a></td>
+                    <td><a href="${ctx}/book?id=${b.book_id}" style="color:var(--primary)">${fn:escapeXml(b.title)}</a></td>
                     <td style="color:var(--muted-fg)">${fn:escapeXml(b.author)}</td>
-                    <td style="color:var(--muted-fg)">${b.created_at}</td>
+                    <td style="color:var(--muted-fg)">${b.created_at.substring(0,10)}</td>
                   </tr>
                 </c:forEach>
               </c:when>
@@ -112,21 +112,28 @@
         <span class="admin-table-title">최근 공지사항</span>
         <a href="${ctx}/admin/notices" class="btn btn-ghost btn-sm">전체보기</a>
       </div>
-      <c:choose>
-        <c:when test="${not empty recentNotices}">
-          <c:forEach var="n" items="${recentNotices}" begin="0" end="3">
-            <a href="${ctx}/notice/${n.noticeId}" class="notice-item" style="padding:.875rem 1.25rem">
-              <div>
-                <p style="font-size:.9375rem;font-weight:var(--fw-medium)">${fn:escapeXml(n.title)}</p>
-                <p style="font-size:.8125rem;color:var(--muted-fg);margin-top:.25rem">${n.createdAt}</p>
-              </div>
-            </a>
-          </c:forEach>
-        </c:when>
-        <c:otherwise>
-          <div style="padding:2rem;text-align:center;color:var(--muted-fg)">공지사항이 없습니다.</div>
-        </c:otherwise>
-      </c:choose>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>제목</th><th>카테고리</th><th>조회수</th><th>작성일</th></tr></thead>
+          <tbody>
+            <c:choose>
+              <c:when test="${not empty recentNotices}">
+                <c:forEach var="n" items="${recentNotices}" begin="0" end="3">
+                  <tr>
+                    <td><a href="${ctx}/notice?id=${n.notice_id}" style="color:var(--primary)">${fn:escapeXml(n.title)}</a></td>
+                    <td style="color:var(--muted-fg)">${n.category}</td>
+                    <td style="color:var(--muted-fg)">${n.view_count}</td>
+                    <td style="color:var(--muted-fg)">${n.created_at.substring(0,10)}</td>
+                  </tr>
+                </c:forEach>
+              </c:when>
+              <c:otherwise>
+                <tr><td colspan="4" style="text-align:center;color:var(--muted-fg);padding:2rem">등록된 공지사항이 없습니다.</td></tr>
+              </c:otherwise>
+            </c:choose>
+          </tbody>
+        </table>
+      </div>
     </div>
 
   </div>

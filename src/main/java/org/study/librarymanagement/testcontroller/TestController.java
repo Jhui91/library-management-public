@@ -143,21 +143,6 @@ public class TestController {
         return "notice/detail";
     }
 
-    @GetMapping("/events-list")
-    public String eventList() {
-        return "event/list";
-    }
-
-    @GetMapping("/events")
-    public String eventCalendar() {
-        return "event/calendar";
-    }
-
-    @GetMapping("/events/{id}")
-    public String eventDetail(@PathVariable String id) {
-        return "event/detail";
-    }
-
 
     /* ═══════════════════════════════════════
        관리자
@@ -181,11 +166,6 @@ public class TestController {
     @GetMapping("/test/admin/loans")
     public String adminLoans() {
         return "admin/loans";
-    }
-
-    @GetMapping("/test/admin/events")
-    public String adminEvents() {
-        return "admin/events";
     }
 
     @GetMapping("/test/admin/notices")
