@@ -52,6 +52,11 @@
                 <td>
                   <c:if test="${r.status eq 'pending'}">
                     <div style="display:flex;gap:.375rem">
+                      <input type="text"
+                      id="note-${r.requestId}"
+                      placeholder="사유 입력"
+                       class="form-input"
+                        style="width:9rem;">>
                       <button class="btn btn-primary btn-xs" onclick="updateRequest('${r.requestId}','approved')">승인</button>
                       <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="updateRequest('${r.requestId}','rejected')">반려</button>
                     </div>
@@ -62,6 +67,12 @@
                   <c:if test="${r.status eq 'ordered'}">
                     <button class="btn btn-outline btn-xs" onclick="updateRequest('${r.requestId}','completed')">구비완료</button>
                   </c:if>
+                   <c:if test="${r.status eq 'rejected' or r.status eq 'completed'}">
+                     <span style="color:var(--muted-fg)">
+                       ${empty r.adminNote ? '—' : r.adminNote}
+                     </span>
+                   </c:if>
+
                 </td>
               </tr>
             </c:forEach>
@@ -82,10 +93,16 @@ function applyFilter(){
   location.href=url;
 }
 function updateRequest(id,status){
-  $.post('${ctx}/admin/requests/'+id+'/status',{status:status})
+  const note = $('#note-' + id).val();
+
+  if(status === 'rejected' && !note.trim()){
+    Toast.error('반려 사유를 입력해주세요.');
+    return;
+  }
+
+  $.post('${ctx}/admin/requests/'+id+'/status',{status:status, adminNote: note})
     .done(function(){Toast.success('처리되었습니다.');location.reload();})
     .fail(function(){Toast.error('처리에 실패했습니다.');});
 }
-$('#searchInput').on('keydown',function(e){if(e.key==='Enter')applyFilter();});
 </script>
 <%@ include file="/WEB-INF/views/admin/layout/footer.jsp" %>

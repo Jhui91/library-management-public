@@ -11,4 +11,73 @@
         WHERE status = 'pending'
     </select>
 
+    <select id="selectRequestList" resultType="org.study.librarymanagement.admin.dto.RequestDto">
+        SELECT
+        br.request_id   AS requestId,
+        br.user_id      AS userId,
+        u.name          AS userName,
+        br.title        AS title,
+        br.author       AS author,
+        br.publisher    AS publisher,
+        br.isbn         AS isbn,
+        br.reason       AS reason,
+        br.status       AS status,
+        br.admin_note   AS adminNote,
+        br.processed_by AS processedBy,
+        br.linked_book_id AS linkedBookId,
+        br.created_at   AS createdAt,
+        br.processed_at AS processedAt
+        FROM book_requests br
+        JOIN users u ON br.user_id = u.user_id
+        <where>
+            <if test="status != null and status != ''">
+                AND br.status = #{status}
+            </if>
+
+            <if test="keyword != null and keyword != ''">
+                AND (
+                u.name LIKE CONCAT('%', #{keyword}, '%')
+                OR br.title LIKE CONCAT('%', #{keyword}, '%')
+                OR br.author LIKE CONCAT('%', #{keyword}, '%')
+                OR br.publisher LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY br.request_id DESC
+    </select>
+
+    <update id="updateApproved">
+        UPDATE book_requests
+        SET status = 'approved',
+        admin_note = #{adminNote},
+        processed_by = null,
+        processed_at = NOW()
+        WHERE request_id = #{requestId}
+    </update>
+
+    <update id="updateRejected">
+        UPDATE book_requests
+        SET status = 'rejected',
+        admin_note = #{adminNote},
+        processed_by = null,
+        processed_at = NOW()
+        WHERE request_id = #{requestId}
+    </update>
+
+    <update id="updateOrdered">
+        UPDATE book_requests
+        SET status = 'ordered',
+        processed_by = null,
+        processed_at = NOW()
+        WHERE request_id = #{requestId}
+    </update>
+
+    <update id="updateCompleted">
+        UPDATE book_requests
+        SET status = 'completed',
+        linked_book_id = #{linkedBookId},
+        processed_by = null,
+        processed_at = NOW()
+        WHERE request_id = #{requestId}
+    </update>
 </mapper>
