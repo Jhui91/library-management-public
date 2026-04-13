@@ -397,6 +397,13 @@
   border-radius: var(--radius-lg);
   padding: 1.5rem;
 }
+.cal-body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
 .cal-selects {
   display: flex;
   align-items: center;
@@ -463,6 +470,7 @@
   gap: 0.5rem;
   flex-wrap: wrap;
   margin-top: 0.875rem;
+  width: 250px;
 }
 .cal-closed-day {
   padding: 0.25rem 0.75rem;
