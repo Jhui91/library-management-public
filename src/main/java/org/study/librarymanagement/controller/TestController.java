@@ -66,15 +66,15 @@ public class TestController {
         return "book/home";
     }
 
-    @GetMapping("/search")
-    public String search() {
-        return "book/search";
-    }
+//    @GetMapping("/search")
+//    public String search() {
+//        return "book/search";
+//    }
 
-    @GetMapping("/search-results")
-    public String searchResults() {
-        return "book/searchResults";
-    }
+//    @GetMapping("/search-results")
+//    public String searchResults() {
+//        return "book/searchResults";
+//    }
 
     @GetMapping("/book/{id}")
     public String bookDetail(@PathVariable String id) {

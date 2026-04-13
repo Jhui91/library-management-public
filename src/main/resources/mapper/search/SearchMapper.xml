@@ -1,3 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
 <mapper namespace="org.study.librarymanagement.search.mapper.SearchMapper">
 
     <select id="search" resultType="org.study.librarymanagement.book.entity.Book">
@@ -6,6 +11,7 @@
         FROM books
         WHERE 1=1
 
+        <!-- 🔍 검색어 -->
         <if test="q != null and q != ''">
             <choose>
                 <when test="field == 'title'">
@@ -31,10 +37,12 @@
             </choose>
         </if>
 
-        <if test="type != null">
+        <!-- 📚 자료유형 -->
+        <if test="type != null and type != ''">
             AND material_type = #{type}
         </if>
 
+        <!-- 📅 발행년도 -->
         <if test="yearFrom != null">
             AND pubdate &gt;= #{yearFrom}
         </if>
@@ -43,26 +51,13 @@
             AND pubdate &lt;= #{yearTo}
         </if>
 
-        <if test="category != null">
+        <!-- 📂 카테고리 -->
+        <if test="category != null and category != ''">
             AND category = #{category}
         </if>
 
-        <choose>
-            <when test="sort == 'latest'">
-                ORDER BY pubdate DESC
-            </when>
-            <when test="sort == 'title'">
-                ORDER BY title ASC
-            </when>
-            <when test="sort == 'author'">
-                ORDER BY author ASC
-            </when>
-            <otherwise>
-                ORDER BY relevance DESC
-            </otherwise>
-        </choose>
-
-        LIMIT #{size} OFFSET #{page} * #{size}
+        <!-- 📄 페이지 -->
+        LIMIT #{size} OFFSET #{offset}
 
     </select>
 

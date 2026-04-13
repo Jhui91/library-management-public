@@ -71,10 +71,9 @@
   <%-- 도서 정보 --%>
   <div class="book-detail-info">
     <h1 class="book-detail-title">${fn:escapeXml(book.title)}</h1>
-    <p class="book-detail-author">
-      ${fn:escapeXml(book.author)}
-      <c:if test="${not empty book.translator}"> 저 / ${fn:escapeXml(book.translator)} 역</c:if>
-    </p>
+   <p class="book-detail-author">
+  ${fn:escapeXml(book.author)}
+</p>
     <div class="book-detail-badges">
       <c:choose>
         <c:when test="${book.status eq 'available'}"><span class="badge badge-available">대출 가능</span></c:when>

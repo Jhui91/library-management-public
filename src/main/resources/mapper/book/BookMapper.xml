@@ -1,10 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
 <mapper namespace="org.study.librarymanagement.book.mapper.BookMapper">
 
+    <select id="findById" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT *
+        FROM books
+        WHERE book_id = #{bookId}
+    </select>
+
+    <select id="findByIsbn" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT *
+        FROM books
+        WHERE isbn = #{isbn}
+    </select>
+
     <insert id="insert">
-        INSERT INTO books
-        (title, author, publisher, isbn, pubdate, category, material_type, description, image)
-        VALUES
-        (#{title}, #{author}, #{publisher}, #{isbn}, #{pubdate}, #{category}, #{materialType}, #{description}, #{image})
+        INSERT INTO books (
+            title, author, publisher, pubdate, isbn,
+            category, call_number, location,
+            image, link, description,
+            material_type, status,
+            total_copies, available_copies, loan_count
+        ) VALUES (
+                     #{title}, #{author}, #{publisher}, #{pubdate}, #{isbn},
+                     #{category}, #{callNumber}, #{location},
+                     #{image}, #{link}, #{description},
+                     'book', 'available',
+                     1, 1, 0
+                 )
     </insert>
+
+    <select id="searchTop5" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT *
+        FROM books
+        WHERE title LIKE CONCAT('%', #{keyword}, '%')
+            LIMIT 5
+    </select>
 
 </mapper>

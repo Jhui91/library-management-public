@@ -138,7 +138,7 @@
     <c:choose>
       <c:when test="${not empty bookList}">
         <c:forEach var="book" items="${bookList}">
-          <a href="${ctx}/book/${book.bookId}" class="result-card">
+     <a href="${ctx}/book/${book.bookId}/view" class="result-card">
             <div class="result-cover">
               <c:choose>
                 <c:when test="${not empty book.image}">
@@ -221,3 +221,17 @@ function toggleFilter(key) {
 </script>
 
 <%@ include file="/WEB-INF/views/layout/footer.jsp" %>
+
+<script>
+const params = new URLSearchParams(location.search);
+const q = params.get("q");
+const field = params.get("field") || "all";
+
+const ctx = "${pageContext.request.contextPath}";
+
+fetch(`${ctx}/api/search/results?q=${q}&field=${field}`)
+    .then(res => res.json())
+    .then(data => {
+        console.log(data);
+    });
+</script>

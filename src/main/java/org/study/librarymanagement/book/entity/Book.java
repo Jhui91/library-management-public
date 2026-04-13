@@ -1,19 +1,29 @@
 package org.study.librarymanagement.book.entity;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 
-@Getter
-@Setter
+@Data
 public class Book {
-    private Long id;
+
+    private Long bookId;
+
     private String title;
     private String author;
     private String publisher;
+    private String pubdate;
     private String isbn;
-    private Integer pubdate;
-    private String category;
     private String materialType;
-    private String description;
+
+    private String category;
+    private String callNumber;
+    private String location;
+
+    private Integer totalCopies;
+    private Integer availableCopies;
+    private Integer loanCount;
+
+    private String status;
     private String image;
+    private String link;
+    private String description;
 }

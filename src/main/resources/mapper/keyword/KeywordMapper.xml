@@ -1,16 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
 <mapper namespace="org.study.librarymanagement.keyword.mapper.KeywordMapper">
 
     <insert id="upsert">
-        INSERT INTO keyword_log (keyword, count)
+        INSERT INTO keyword (keyword, count)
         VALUES (#{keyword}, 1)
-        ON DUPLICATE KEY UPDATE count = count + 1
+            ON DUPLICATE KEY UPDATE count = count + 1
     </insert>
 
     <select id="findTop10" resultType="string">
         SELECT keyword
         FROM keyword_log
         ORDER BY count DESC
-        LIMIT 10
+            LIMIT 10
     </select>
 
 </mapper>

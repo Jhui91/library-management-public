@@ -19,8 +19,8 @@ public class NaverBookService {
             String url = "https://openapi.naver.com/v1/search/book.json?query=" + query;
 
             HttpHeaders headers = new HttpHeaders();
-            headers.set("X-Naver-Client-Id", "YOUR_ID");
-            headers.set("X-Naver-Client-Secret", "YOUR_SECRET");
+            headers.set("X-Naver-Client-Id", "91FNI9gm02hsiQQrL87N");
+            headers.set("X-Naver-Client-Secret", "5kyzNKbqwr");
 
             HttpEntity<String> entity = new HttpEntity<>(headers);
             RestTemplate rt = new RestTemplate();
@@ -42,10 +42,9 @@ public class NaverBookService {
                 b.setAuthor(item.getAuthor());
                 b.setPublisher(item.getPublisher());
                 b.setIsbn(item.getIsbn());
-                b.setPubdate(item.getPubdate() != null ? Integer.parseInt(item.getPubdate()) : null);
+                b.setPubdate(item.getPubdate());
                 b.setDescription(item.getDescription());
                 b.setImage(item.getImage());
-                b.setMaterialType("book");
 
                 result.add(b);
             }
