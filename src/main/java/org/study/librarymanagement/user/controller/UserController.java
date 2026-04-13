@@ -8,13 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.user.service.*;
 import org.study.librarymanagement.user.vo.KakaoUserVO;
 import org.study.librarymanagement.user.vo.UserVO;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @Controller
@@ -125,26 +125,28 @@ public class UserController {
 
     @PostMapping("/loginok")
     public String loginok(UserVO userVO, HttpSession session, Model model) {
-        // 회원 검사
+        log.info("email: {}", userVO.getEmail());
+        log.info("password_hash 입력값: {}", userVO.getPassword_hash());
+
         UserVO uvo = userService.getUserDetail(userVO);
+        log.info("DB 조회 결과: {}", uvo);
+
         if (uvo == null) {
-            // 회원 정보 없음
-            model.addAttribute("logInChk","fail");
+            model.addAttribute("errorMsg", "이메일 또는 비밀번호가 올바르지 않습니다.");
             return "user/login";
-        }else {
-            // 회원정보 있음
-            // 비밀번호가 검증
-            if (passwordEncoder.matches(userVO.getPassword_hash(), uvo.getPassword_hash())) {
-                // 로그인 성공
-                session.setAttribute("logInChk","success");
-                session.setAttribute("uvo", uvo);
-                return "redirect:/";
-            }else {
-                // 아이디는 있지만 비밀번호 틀림
-                model.addAttribute("logInChk","fail");
-                return "user/login";
-            }
         }
+
+        log.info("DB password_hash: {}", uvo.getPassword_hash());
+        boolean match = passwordEncoder.matches(userVO.getPassword_hash(), uvo.getPassword_hash());
+        log.info("비밀번호 일치 여부: {}", match);
+
+        if (match) {
+            session.setAttribute("logInChk", "success");
+            session.setAttribute("uvo", uvo);
+            return "redirect:/";
+        }
+        model.addAttribute("errorMsg", "이메일 또는 비밀번호가 올바르지 않습니다.");
+        return "user/login";
     }
 
     @GetMapping("/logout")
@@ -163,8 +165,17 @@ public class UserController {
     return "redirect:/";
     }
 
+    @GetMapping("/check-email")
+    @ResponseBody
+    public Map<String, Boolean> checkEmail(@RequestParam String email) {
+        boolean available = userService.checkEmail(email);
+        Map<String, Boolean> result = new HashMap<>();
+        result.put("available", available);
+        return result;
+    }
+
     @PostMapping("/joinok")
-    public String joinok(UserVO userVO) {
+    public String joinok(UserVO userVO, Model model) {
         try{
             userVO.setPassword_hash(passwordEncoder.encode(userVO.getPassword_hash()));
             int result = userService.getUserJoinOK(userVO);
@@ -174,6 +185,8 @@ public class UserController {
                     return "user/join";
                 }
         }catch (Exception e){
+            log.error("회원가입 오류 : {}", e.getMessage());
+            model.addAttribute("errorMsg","회원가입 처리 중 오류가 발생했습니다.");
             return "user/join";
         }
     }

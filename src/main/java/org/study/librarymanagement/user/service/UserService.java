@@ -8,4 +8,5 @@ public interface UserService {
     UserVO findByPhoneNumber(String phone);
     void updateSnsInfo(UserVO userVO);
     void getUserSnsJoinOK(UserVO userVO);
+    boolean checkEmail(String email);
 }

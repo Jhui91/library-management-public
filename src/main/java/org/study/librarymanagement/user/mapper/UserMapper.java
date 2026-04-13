@@ -8,6 +8,7 @@ public interface UserMapper {
     UserVO getUserDetail(UserVO userVO);
     int getUserJoinOK(UserVO userVO);
     UserVO findByPhoneNumber(String phone);
-    void updateUserInfo(UserVO userVO);
+    void updateSnsInfo(UserVO userVO);
     void getUserSnsJoinOK(UserVO userVO);
+    boolean checkEmail(String email);
 }
