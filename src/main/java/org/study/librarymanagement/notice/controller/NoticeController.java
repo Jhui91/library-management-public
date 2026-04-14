@@ -1,24 +1,25 @@
 package org.study.librarymanagement.notice.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.apache.ibatis.annotations.Param;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.study.librarymanagement.notice.service.AdminNoticeService;
-import org.study.librarymanagement.notice.vo.AdminNoticeVO;
+import org.study.librarymanagement.notice.service.NoticeService;
+import org.study.librarymanagement.notice.vo.NoticeVO;
 
 import java.util.List;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/notices")
 public class NoticeController {
-    private final AdminNoticeService noticeService;
 
+    private final NoticeService noticeService;
 
     @GetMapping
     public String list(@RequestParam(value = "q",        defaultValue = "")       String q,
@@ -32,7 +33,7 @@ public class NoticeController {
         int totalCount = noticeService.countNotices(q, category);
         int totalPages = (int) Math.ceil((double) totalCount / size);
 
-        List<AdminNoticeVO> list = noticeService.searchNotices(q, category, sort, size, offset);
+        List<NoticeVO> list = noticeService.searchNotices(q, category, sort, size, offset);
 
         model.addAttribute("noticeList",  list);
         model.addAttribute("totalCount",  totalCount);
@@ -43,7 +44,7 @@ public class NoticeController {
         return "notice/list";
     }
 
-    /** 상세 */
+    /* 상세 */
     @GetMapping("/{noticeId}")
     public String detail(@PathVariable Long noticeId, Model model) {
         noticeService.incrementViewCount(noticeId);

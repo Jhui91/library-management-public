@@ -80,7 +80,7 @@
                 </td>
                 <td>
                   <c:choose>
-                    <c:when test="${log.is_resolved eq 1}">
+                    <c:when test="${log.is_resolved == true}">
                       <span class="badge badge-available">완료</span>
                     </c:when>
                     <c:otherwise>
@@ -93,7 +93,7 @@
                 </td>
                 <td>
                   <div style="display:flex;gap:.375rem;flex-wrap:wrap">
-                    <c:if test="${log.is_resolved ne 1}">
+                    <c:if test="${log.is_resolved == false}">
                       <%-- 이 질문으로 FAQ 바로 등록 --%>
                       <button class="btn btn-primary btn-xs"
                               onclick="openMapModal(${log.log_id},'${fn:escapeXml(log.question)}')">

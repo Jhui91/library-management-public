@@ -120,10 +120,16 @@
               <c:when test="${not empty recentNotices}">
                 <c:forEach var="n" items="${recentNotices}" begin="0" end="3">
                   <tr>
-                    <td><a href="${ctx}/notice?id=${n.notice_id}" style="color:var(--primary)">${fn:escapeXml(n.title)}</a></td>
-                    <td style="color:var(--muted-fg)">${n.category}</td>
-                    <td style="color:var(--muted-fg)">${n.view_count}</td>
-                    <td style="color:var(--muted-fg)">${n.created_at.substring(0,10)}</td>
+                    <td><a href="${ctx}/notices/${n.noticeId}" style="color:var(--primary)">${fn:escapeXml(n.title)}</a></td>
+                    <td style="color:var(--muted-fg)">
+                      <c:choose>
+                        <c:when test="${n.category eq 'notice'}">      <span class="badge badge-outline">공지사항</span></c:when>
+                        <c:when test="${n.category eq 'announcement'}"><span class="badge badge-outline">공고공모</span></c:when>
+                        <c:otherwise><span class="badge badge-outline">${fn:escapeXml(n.category)}</span></c:otherwise>
+                      </c:choose>
+                    </td>
+                    <td style="color:var(--muted-fg)">${n.viewCount}</td>
+                    <td style="color:var(--muted-fg)">${n.createdAt.toString().substring(0,10)}</td>
                   </tr>
                 </c:forEach>
               </c:when>

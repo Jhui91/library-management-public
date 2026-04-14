@@ -68,7 +68,6 @@
   <c:choose>
     <c:when test="${not empty noticeList}">
       <c:forEach var="n" items="${noticeList}">
-        <a href="${ctx}/notice/${n.noticeId}" class="notice-row">
         <a href="${ctx}/notices/${n.noticeId}" class="notice-row">
           <div class="notice-row-category">
             <%-- events.category --%>

@@ -26,8 +26,8 @@
             <c:forEach var="no" items="${noticeList}">
               <tr>
                 <td><a href="${ctx}/notices/${no.noticeId}" style="color:var(--primary)">
-    ${fn:escapeXml(no.title)}
-</a></td>
+                    ${fn:escapeXml(no.title)}
+                </a></td>
                 <td><span class="badge badge-blue">${fn:escapeXml(no.category)}</span></td>
                 <td>${no.viewCount}</td>
                 <td style="color:var(--muted-fg)">${no.createdAt}</td>
