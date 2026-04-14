@@ -37,6 +37,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public boolean checkEmail(String email) {
-        return !userMapper.checkEmail(email);
+        return userMapper.checkEmail(email) == 0;
     }
 }
