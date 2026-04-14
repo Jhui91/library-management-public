@@ -1,4 +1,4 @@
-package org.study.librarymanagement.controller;
+package org.study.librarymanagement.testcontroller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -85,15 +85,15 @@ public class TestController {
        인증
        ═══════════════════════════════════════ */
 
-    @GetMapping("/login")
-    public String login() {
-        return "user/login";
-    }
-
-    @GetMapping("/join")
-    public String join() {
-        return "user/join";
-    }
+//    @GetMapping("/login")
+//    public String login() {
+//        return "user/login";
+//    }
+//
+//    @GetMapping("/join")
+//    public String join() {
+//        return "user/join";
+//    }
 
     /* ═══════════════════════════════════════
        마이페이지
@@ -133,73 +133,73 @@ public class TestController {
        공지사항 · 행사
        ═══════════════════════════════════════ */
 
-    @GetMapping("/notices")
-    public String noticeList() {
-        return "notice/list";
-    }
-
-    @GetMapping("/notice/{id}")
-    public String noticeDetail(@PathVariable String id) {
-        return "notice/detail";
-    }
-
-    @GetMapping("/events-list")
-    public String eventList() {
-        return "event/list";
-    }
-
-    @GetMapping("/events")
-    public String eventCalendar() {
-        return "event/calendar";
-    }
-
-    @GetMapping("/events/{id}")
-    public String eventDetail(@PathVariable String id) {
-        return "event/detail";
-    }
+//    @GetMapping("/notices")
+//    public String noticeList() {
+//        return "notice/list";
+//    }
+//
+//    @GetMapping("/notice/{id}")
+//    public String noticeDetail(@PathVariable String id) {
+//        return "notice/detail";
+//    }
+//
+//    @GetMapping("/events-list")
+//    public String eventList() {
+//        return "event/list";
+//    }
+//
+//    @GetMapping("/events")
+//    public String eventCalendar() {
+//        return "event/calendar";
+//    }
+//
+//    @GetMapping("/events/{id}")
+//    public String eventDetail(@PathVariable String id) {
+//        return "event/detail";
+//    }
 
 
     /* ═══════════════════════════════════════
        관리자
        ═══════════════════════════════════════ */
 
-    @GetMapping("/admin")
-    public String adminDashboard() {
-        return "admin/dashboard";
-    }
-
-    @GetMapping("/admin/books")
-    public String adminBooks() {
-        return "admin/books";
-    }
-
-    @GetMapping("/admin/users")
-    public String adminUsers() {
-        return "admin/users";
-    }
-
-    @GetMapping("/admin/loans")
-    public String adminLoans() {
-        return "admin/loans";
-    }
-
-    @GetMapping("/admin/events")
-    public String adminEvents() {
-        return "admin/events";
-    }
-
-    @GetMapping("/admin/notices")
-    public String adminNotices() {
-        return "admin/notices";
-    }
-
-    @GetMapping("/admin/reports")
-    public String adminReports() {
-        return "admin/reports";
-    }
-
-    @GetMapping("/admin/requests")
-    public String adminRequests() {
-        return "admin/requests";
-    }
+//    @GetMapping("/admin")
+//    public String adminDashboard() {
+//        return "admin/dashboard";
+//    }
+//
+//    @GetMapping("/admin/books")
+//    public String adminBooks() {
+//        return "admin/books";
+//    }
+//
+//    @GetMapping("/admin/users")
+//    public String adminUsers() {
+//        return "admin/users";
+//    }
+//
+//    @GetMapping("/admin/loans")
+//    public String adminLoans() {
+//        return "admin/loans";
+//    }
+//
+//    @GetMapping("/admin/events")
+//    public String adminEvents() {
+//        return "admin/events";
+//    }
+//
+//    @GetMapping("/admin/notices")
+//    public String adminNotices() {
+//        return "admin/notices";
+//    }
+//
+//    @GetMapping("/admin/reports")
+//    public String adminReports() {
+//        return "admin/reports";
+//    }
+//
+//    @GetMapping("/admin/requests")
+//    public String adminRequests() {
+//        return "admin/requests";
+//    }
 }
