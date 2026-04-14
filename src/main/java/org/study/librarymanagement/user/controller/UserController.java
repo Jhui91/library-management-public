@@ -3,8 +3,8 @@ package org.study.librarymanagement.user.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -190,4 +190,25 @@ public class UserController {
             return "user/join";
         }
     }
+    @PostMapping("/verify")
+    @ResponseBody
+    public ResponseEntity<?> verify(@RequestBody Map<String, String> body,
+                                    HttpSession session) {
+        String password = body.get("password");
+        UserVO loginUser = (UserVO) session.getAttribute("uvo");
+        if (loginUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+        boolean match = passwordEncoder.matches(
+                // 입력한 비밀번호, 암호화된 비밀번호 확인
+                password,loginUser.getPassword_hash()
+        );
+        if (match) {
+            return ResponseEntity.ok().build();
+        } else {
+            return ResponseEntity.status(401)
+                    .body(Map.of("message", "비밀번호가 올바르지 않습니다."));
+        }
+    }
+
 }
