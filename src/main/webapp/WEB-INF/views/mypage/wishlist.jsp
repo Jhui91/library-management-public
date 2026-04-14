@@ -73,6 +73,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function removeWish(bookId, btn) {
   $.ajax({ url: '${ctx}/mypage/wishlist/' + bookId, type: 'DELETE' })

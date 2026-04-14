@@ -41,7 +41,7 @@
         SELECT * FROM chatbot_faq
         WHERE is_active = 1
             AND (question LIKE CONCAT('%', #{keyword}, '%')
-            OR  answer   LIKE CONCAT('%', #{keyword}, '%'))
+            OR answer LIKE CONCAT('%', #{keyword}, '%'))
         ORDER BY display_order ASC
         LIMIT 1
     </select>
@@ -61,9 +61,6 @@
         ORDER BY display_order ASC
     </select>
 
-    <!-- ═══════════════════════════════════════════════
-         관리자 전용 쿼리
-         ═══════════════════════════════════════════════ -->
 
     <!-- ── 관리자 FAQ 목록 (필터·검색 포함) ──────────── -->
     <select id="getAdminFaqList" parameterType="map" resultType="ChatbotFaqVO">
@@ -146,4 +143,145 @@
         WHERE log_id = #{logId}
     </update>
 
+    <!-- 키워드로 도서 검색 (제목, 저자, 설명) — 챗봇 답변용 최대 5건 -->
+    <select id="searchBooksForChat" resultType="map">
+        SELECT book_id, title, author, publisher, pubdate,
+            isbn, category, location, call_number,
+            status, available_copies, total_copies,
+            description, image, link
+        FROM books
+        WHERE is_deleted = 0
+            AND (title LIKE CONCAT('%', #{keyword}, '%')
+            OR author LIKE CONCAT('%', #{keyword}, '%')
+            OR description LIKE CONCAT('%', #{keyword}, '%')
+            OR category LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY loan_count DESC
+        LIMIT 5
+    </select>
+
+    <!-- 추천 도서 목록 (staff 타입) — 챗봇 답변용 -->
+    <select id="getRecommendedBooksForChat" resultType="map">
+        SELECT b.book_id, b.title, b.author, b.publisher,
+            b.category, b.status, b.available_copies,
+            b.description, r.rec_type
+        FROM recommended_books r
+        JOIN books b ON r.book_id = b.book_id
+        WHERE r.is_active = 1
+            AND r.rec_type  = 'staff'
+            AND b.is_deleted = 0
+        ORDER BY r.display_order ASC
+        LIMIT 5
+    </select>
+
+    <!-- 신작 도서 목록 (new 타입) — 챗봇 답변용 -->
+    <select id="getNewBooksForChat" resultType="map">
+        SELECT b.book_id, b.title, b.author, b.publisher,
+            b.category, b.status, b.available_copies,
+            b.pubdate, r.rec_type
+        FROM recommended_books r
+        JOIN books b ON r.book_id = b.book_id
+        WHERE r.is_active = 1
+            AND r.rec_type = 'new'
+            AND b.is_deleted = 0
+        ORDER BY r.display_order ASC
+        LIMIT 5
+    </select>
+
+    <!-- 특정 도서 대출 가능 여부 확인 (제목으로 검색) -->
+    <select id="checkBookAvailability" resultType="map">
+        SELECT book_id, title, author, status,
+            available_copies, total_copies, location, call_number
+        FROM books
+        WHERE is_deleted = 0
+            AND title LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY loan_count DESC
+        LIMIT 3
+    </select>
+
+    <!-- 인기 대출 도서 TOP 5 -->
+    <select id="getPopularBooksForChat" resultType="map">
+        SELECT book_id, title, author, category,
+            status, available_copies, loan_count
+        FROM books
+        WHERE is_deleted = 0
+        ORDER BY loan_count DESC
+        LIMIT 5
+    </select>
+
+    <!-- 카테고리별 도서 추천 (기분/상황 기반) -->
+    <select id="getBooksByCategoryForChat" resultType="map">
+        SELECT book_id, title, author, publisher,
+            category, status, available_copies, description
+        FROM books
+        WHERE is_deleted = 0
+            AND category LIKE CONCAT('%', #{category}, '%')
+        ORDER BY loan_count DESC
+        LIMIT 5
+    </select>
+
+    <!-- 퀵메뉴 전체 목록 (관리자: 비활성 포함) -->
+    <select id="getAdminQuickMenuList" resultType="ChatbotQuickMenuVO">
+        SELECT * FROM chatbot_quick_menus
+        ORDER BY display_order ASC, menu_id ASC
+    </select>
+
+    <!-- 퀵메뉴 단건 조회 -->
+    <select id="getQuickMenuById" parameterType="Long" resultType="ChatbotQuickMenuVO">
+        SELECT * FROM chatbot_quick_menus WHERE menu_id = #{menuId}
+    </select>
+
+    <!-- 퀵메뉴 등록 -->
+    <insert id="insertQuickMenu" parameterType="ChatbotQuickMenuVO" useGeneratedKeys="true" keyProperty="menu_id">
+        INSERT INTO chatbot_quick_menus (label, link_url, icon, display_order, is_active)
+        VALUES (#{label}, #{link_url}, #{icon}, #{display_order}, #{is_active})
+    </insert>
+
+    <!-- 퀵메뉴 수정 -->
+    <update id="updateQuickMenu" parameterType="ChatbotQuickMenuVO">
+        UPDATE chatbot_quick_menus
+        SET label = #{label},
+            link_url = #{link_url},
+            icon = #{icon},
+            display_order = #{display_order},
+            is_active = #{is_active}
+        WHERE menu_id = #{menu_id}
+    </update>
+
+    <!-- 퀵메뉴 삭제 -->
+    <delete id="deleteQuickMenu">
+        DELETE FROM chatbot_quick_menus WHERE menu_id = #{menuId}
+    </delete>
+
+
+    <!-- 미응답 질문 기반 인기 키워드 TOP 10
+         (단어 단위 집계는 앱 레이어에서 처리하고
+          여기서는 최근 200개 원문 리스트 반환) -->
+    <select id="getUnansweredKeywords" resultType="string">
+        SELECT question
+        FROM chatbot_unanswered_logs
+        ORDER BY created_at DESC
+        LIMIT 200
+    </select>
+
+    <!-- 날짜별 대화 건수 (최근 14일) -->
+    <select id="getDailyMessageStats" resultType="map">
+        SELECT DATE_FORMAT(Date(created_at), '%m/%d') AS day,
+            COUNT(*) AS cnt
+        FROM chat_messages
+        WHERE role = 'user'
+            AND created_at >= DATE_SUB(NOW(), INTERVAL 14 DAY)
+        GROUP BY DATE(created_at), DATE_FORMAT(DATE(created_at), '%m/%d')
+        ORDER BY DATE(created_at) ASC
+    </select>
+
+    <!-- 전체 채팅 통계 (총 대화수 / 활성 사용자 / 오늘 대화) -->
+    <select id="getChatStats" resultType="map">
+        SELECT
+            COUNT(*) AS totalMessages,
+            COUNT(DISTINCT user_id) AS totalUsers,
+            SUM(CASE WHEN DATE(created_at) = CURDATE() AND role='user' THEN 1 ELSE 0 END) AS todayMessages,
+            SUM(CASE WHEN role='user' THEN 1 ELSE 0 END) AS userMessages,
+            (SELECT COUNT(*) FROM chatbot_unanswered_logs WHERE is_resolved=0) AS unresolvedCount
+        FROM chat_messages
+    </select>
 </mapper>

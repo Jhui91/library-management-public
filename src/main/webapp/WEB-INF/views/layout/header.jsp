@@ -8,13 +8,14 @@
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#2563eb">
-  <title><c:out value="${not empty pageTitle ? pageTitle.concat(' — 국립중앙도서관') : '국립중앙도서관'}"/></title>
+  <title><c:out value="${not empty pageTitle ? pageTitle.concat(' — 서울작은도서관') : '서울작은도서관'}"/></title>
 
   <%-- CSRF (Spring Security 사용 시) --%>
   <%--
@@ -34,8 +35,8 @@
 <body>
 
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
-<c:set var="user" value="${sessionScope.loginUser}"/>
-<c:set var="uri"  value="${requestScope['javax.servlet.forward.request_uri']}"/>
+<c:set var="user" value="${sessionScope.uvo}"/>
+<c:set var="uri"  value="${pageContext.request.requestURI}"/>
 
 <%-- ═══════════════════════════════════════════════
      TOPBAR (데스크탑 전용)
@@ -44,19 +45,19 @@
 <div class="topbar">
   <div class="topbar-inner">
     <div class="topbar-links">
-      <a href="#">국립어린이청소년도서관</a>
-      <a href="#">국립세종도서관</a>
-      <a href="#">국립장애인도서관</a>
+      <a href="https://www.seoul.go.kr/main/index.jsp">서울특별시</a>
+      <a href="https://lib.seoul.go.kr/">서울 도서관</a>
+      <a href="https://e-lib.sen.go.kr/main?resourceVersion=20260408">서울특별시교육청 전자도서관</a>
     </div>
     <div class="topbar-actions">
       <c:choose>
         <c:when test="${not empty user}">
-          <span style="font-size:.8125rem;color:var(--fg)">${fn:escapeXml(user.name)}님</span>
-          <a href="${ctx}/logout" class="btn btn-ghost btn-xs">로그아웃</a>
+          <span>${user.name}님</span>
+          <a href="${ctx}/user/logout" class="btn btn-ghost btn-xs">로그아웃</a>
         </c:when>
         <c:otherwise>
-          <a href="${ctx}/login" class="btn btn-ghost btn-xs">로그인</a>
-          <a href="${ctx}/join"  class="btn btn-ghost btn-xs">회원가입</a>
+          <a href="${ctx}/user/login" class="btn btn-ghost btn-xs">로그인</a>
+          <a href="${ctx}/user/join"  class="btn btn-ghost btn-xs">회원가입</a>
         </c:otherwise>
       </c:choose>
     </div>
@@ -70,7 +71,7 @@
   <div class="header-inner">
 
     <%-- 로고 --%>
-    <a href="${ctx}/" class="site-logo" aria-label="국립중앙도서관 홈">
+    <a href="${ctx}/" class="site-logo" aria-label="서울작은도서관 홈">
       <div class="logo-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
              stroke-linecap="round" stroke-linejoin="round">
@@ -79,8 +80,8 @@
         </svg>
       </div>
       <div class="logo-text">
-        <span class="logo-sub">문화체육관광부</span>
-        <span class="logo-name">국립중앙도서관</span>
+        <span class="logo-sub">서울특별시</span>
+        <span class="logo-name">서울작은도서관</span>
       </div>
     </a>
 
@@ -179,12 +180,12 @@
         </c:if>
 
         <%-- 로그아웃 --%>
-        <a href="${ctx}/logout" class="btn btn-ghost btn-sm" id="logoutBtn">로그아웃</a>
+        <a href="${ctx}/user/logout" class="btn btn-ghost btn-sm" id="logoutBtn">로그아웃</a>
       </c:if>
 
       <c:if test="${empty user}">
-        <a href="${ctx}/login" class="btn btn-ghost btn-sm">로그인</a>
-        <a href="${ctx}/join"  class="btn btn-primary btn-sm">회원가입</a>
+        <a href="${ctx}/user/login" class="btn btn-ghost btn-sm">로그인</a>
+        <a href="${ctx}/user/join"  class="btn btn-primary btn-sm">회원가입</a>
       </c:if>
 
     </div>
@@ -233,8 +234,8 @@
     </c:when>
     <c:otherwise>
       <div class="drawer-login-btns">
-        <a href="${ctx}/login" class="btn btn-primary btn-sm btn-full">로그인</a>
-        <a href="${ctx}/join"  class="btn btn-outline btn-sm btn-full">회원가입</a>
+        <a href="${ctx}/user/login" class="btn btn-primary btn-sm btn-full">로그인</a>
+        <a href="${ctx}/user/join"  class="btn btn-outline btn-sm btn-full">회원가입</a>
       </div>
     </c:otherwise>
   </c:choose>
@@ -310,7 +311,7 @@
   <%-- 로그아웃 --%>
   <c:if test="${not empty user}">
     <div class="drawer-divider"></div>
-    <button class="drawer-logout-btn" id="logoutBtn" data-href="${ctx}/logout">
+    <button class="drawer-logout-btn" id="logoutBtn" data-href="${ctx}/user/logout">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
         <polyline points="16 17 21 12 16 7"/>

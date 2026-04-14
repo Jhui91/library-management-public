@@ -31,7 +31,7 @@
     <%-- 환영 말풍선 + 로봇 아이콘 --%>
     <div class="cb-welcome">
       <div class="cb-welcome-txt">
-        <p class="cb-greeting">안녕하세요!<br>국립중앙도서관 AI 사서 나비에게 물어보세요.</p>
+        <p class="cb-greeting">안녕하세요!<br>서울작은도서관 AI 사서 나비에게 물어보세요.</p>
         <p class="cb-q-text">무엇을 도와드릴까요?</p>
       </div>
       <div class="cb-robot">
@@ -240,7 +240,7 @@
 
 /* 퀵메뉴 */
 .cb-quickmenu {
-  position:absolute; bottom:4.5rem; left:0; right:0;
+  position:absolute; bottom:3rem; left:0; right:0;
   background:#fff; border-top:1px solid #e2e8f0;
   padding:.875rem 1rem;
   box-shadow:0 -4px 16px rgba(0,0,0,.08);

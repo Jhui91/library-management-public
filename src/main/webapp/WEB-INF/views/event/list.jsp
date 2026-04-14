@@ -13,7 +13,7 @@
   <span class="breadcrumb-current">행사안내</span>
 </nav>
 <h1 class="page-hero-title">문화·행사</h1>
-<p class="page-hero-desc" style="margin-bottom:1.5rem">국립중앙도서관에서 진행하는 다양한 문화행사와 교육 프로그램을 만나보세요</p>
+<p class="page-hero-desc" style="margin-bottom:1.5rem">서울작은도서관에서 진행하는 다양한 문화행사와 교육 프로그램을 만나보세요</p>
 
 <%-- 필터 --%>
 <div class="calendar-filters">

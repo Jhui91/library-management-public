@@ -54,6 +54,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 function applyFilter(){var u=new URL(location.href);u.searchParams.set('status',$('#statusFilter').val());location.href=u;}
 function updateReport(id,status){

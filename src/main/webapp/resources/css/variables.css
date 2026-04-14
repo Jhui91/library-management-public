@@ -23,6 +23,8 @@
   --destructive-fg: #ffffff;
   --destructive-l:  #fef2f2;
 
+  --info: #0ea5e9;
+
   --success:     #10b981;
   --success-l:   #d1fae5;
   --success-fg:  #065f46;
@@ -80,6 +82,11 @@
   --kakao-bg:    #FEE500;
   --kakao-fg:    #191919;
   --kakao-hover: #FDD835;
+
+  /* ── 네이버 ── */
+  --naver-bg:    #03C75A;
+  --naver-fg:    #FFFFFF;
+  --naver-hover: #02b351;
 
   /* ── 전환 ── */
   --transition:  150ms ease;

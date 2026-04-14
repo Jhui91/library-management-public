@@ -203,6 +203,7 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 $('#sortSelect, #sizeSelect').on('change', function () {
   var url = new URL(location.href);

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.study.librarymanagement.admin.mapper.AdminLoanMapper">
+    <!-- 현재 대출 중-->
+    <select id="countCurrentLoans" resultType="int">
+        SELECT COUNT(*)
+        FROM loans
+        WHERE status IN ('active', 'overdue')
+    </select>
+
+    <!-- 연체  -->
+    <select id="countOverdue" resultType="int">
+        SELECT COUNT(*)
+        FROM loans
+        WHERE status = 'overdue'
+    </select>
+
+    <!-- 카테고리별 대출 차트 — books.category 기준 loan_count 합산 -->
+    <select id="selectLoanCountByCategory" resultType="map">
+        SELECT b.category   AS name,
+        SUM(b.loan_count) AS value
+        FROM books b
+        WHERE b.is_deleted = 0
+        AND b.category IS NOT NULL
+        GROUP BY b.category
+        ORDER BY value DESC
+    </select>
+
+    <!-- 대출 목록 -->
+    <select id="selectLoanList" resultType="org.study.librarymanagement.admin.dto.LoanDto">
+        SELECT
+        l.loan_id       AS loanId,
+        u.name          AS userName,
+        b.book_id       AS bookId,
+        b.title         AS bookTitle,
+        l.loan_date     AS loanDate,
+        l.due_date      AS dueDate,
+        l.returned_date AS returnDate,
+        l.status        AS status,
+        l.overdue_days  AS overdueDays,
+        CASE
+        WHEN l.status = 'overdue' THEN 1
+        ELSE 0
+        END AS overdue
+        FROM loans l
+        JOIN users u ON l.user_id = u.user_id
+        JOIN books b ON l.book_id = b.book_id
+        <where>
+            <if test="type != null and type != ''">
+                <choose>
+                    <when test="type == 'ACTIVE'">
+                        AND l.status = 'active'
+                    </when>
+                    <when test="type == 'OVERDUE'">
+                        AND l.status = 'overdue'
+                    </when>
+                    <when test="type == 'RETURNED'">
+                        AND l.status = 'returned'
+                    </when>
+                </choose>
+            </if>
+
+            <if test="keyword != null and keyword != ''">
+                AND (
+                u.name LIKE CONCAT('%', #{keyword}, '%')
+                OR b.title LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY l.loan_id DESC
+    </select>
+
+    <!-- 반납 -->
+    <update id="updateReturn">
+        UPDATE loans
+        SET returned_date = NOW(),
+        status = 'returned'
+        WHERE loan_id = #{loan_id}
+    </update>
+
+    <!-- 재고 증가 -->
+    <update id="increaseBookStock">
+        UPDATE books
+        SET available_copies = available_copies + 1
+        WHERE book_id = (
+        SELECT book_id
+        FROM loans
+        WHERE loan_id = #{loanId}
+        )
+    </update>
+
+    <!-- 이메일로 유저 찾기 -->
+    <select id="findUserIdByEmail" resultType="long">
+        SELECT user_id
+        FROM users
+        WHERE email = #{email}
+    </select>
+
+    <!-- ISBN으로 책 찾기 -->
+    <select id="findBookIdByIsbn" resultType="long">
+        SELECT book_id
+        FROM books
+        WHERE isbn = #{isbn}
+    </select>
+
+    <!-- 재고 감소 -->
+    <update id="decreaseBookStock">
+        UPDATE books
+        SET available_copies = available_copies - 1
+        WHERE book_id = #{bookId}
+    </update>
+
+    <!-- 대출 등록 -->
+    <insert id="insertLoan">
+        INSERT INTO loans (
+        user_id,
+        book_id,
+        loan_date,
+        due_date,
+        status
+        )
+        VALUES (
+        #{userId},
+        #{bookId},
+        NOW(),
+        DATE_ADD(NOW(), INTERVAL 14 DAY),
+        'active'
+        )
+    </insert>
+</mapper>

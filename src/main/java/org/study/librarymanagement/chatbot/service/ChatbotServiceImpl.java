@@ -8,10 +8,7 @@ import org.study.librarymanagement.chatbot.vo.ChatMessageVO;
 import org.study.librarymanagement.chatbot.vo.ChatbotFaqVO;
 import org.study.librarymanagement.chatbot.vo.ChatbotQuickMenuVO;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -23,14 +20,46 @@ public class ChatbotServiceImpl implements ChatbotService {
     private ChatGPTService chatGPTService;
 
     // 도서관 시스템 프롬프트 ---------------------------------------------
-    private static final String SYSTEM_PROMPT =
-            "당신은 국립중앙도서관의 AI 사서 '나비'입니다.\n" +
-                    "도서관 이용 안내, 도서 추천, 대출·반납·예약 안내를 친절하게 도와주세요.\n" +
-                    "답변은 반드시 한국어로 하며, 간결하고 명확하게 답변해 주세요.\n" +
-                    "도서관과 관련 없는 질문에는 '도서관 관련 질문만 답변드릴 수 있어요 😊'라고 안내하세요.\n" +
-                    "개인정보, 기업 기밀 등 민감 정보는 입력하지 말라고 안내하세요.";
+    private static final String BASE_SYSTEM_PROMPT =
+            "당신은 서울작은도서관의 AI 사서 '나비'입니다.\n"
+            + "아래 역할을 수행합니다:\n"
+            + "  1. 도서관 이용 안내 (이용시간, 출입, 대출·반납·예약 절차)\n"
+            + "  2. 소장 도서 검색 및 대출 가능 여부 안내\n"
+            + "  3. 사서 추천 도서 및 신작 도서 안내\n"
+            + "  4. 기분·상황·키워드 기반 도서 추천\n"
+            + "  5. 줄거리·내용으로 책 제목 찾기\n\n"
+            + "답변 규칙:\n"
+            + "  - 반드시 한국어로 답변\n"
+            + "  - 도서 정보는 아래 [도서관 데이터]를 최우선으로 사용\n"
+            + "  - 소장 도서 언급 시 대출 가능 여부(status)를 반드시 표시\n"
+            + "  - 도서관 외 질문에는 '도서관 관련 질문을 해주세요 😊' 로 안내\n"
+            + "  - 개인정보·기업기밀 입력은 정중히 거절\n"
+            + "  - 답변은 친절하고 간결하게, 이모지 사용하지 않음\n";
 
     // -----------------------------------------------------------------
+
+    // 의도 분류 키워드 맵
+    private static final Map<String, String[]> INTENT_KEYWORDS = new LinkedHashMap<>();
+    static {
+        INTENT_KEYWORDS.put("RECOMMEND_MOOD", new String[]{
+                "우울", "슬프", "힘들", "지쳐", "위로", "행복", "설레", "무섭", "외로",
+                "기분", "기운", "힐링", "위안", "공감", "감동", "재미", "웃기"});
+        INTENT_KEYWORDS.put("RECOMMEND_GENRE", new String[]{
+                "소설", "에세이", "자기계발", "경제", "역사", "철학", "과학", "시집",
+                "추천", "재밌는 책", "좋은 책", "읽을 만한"});
+        INTENT_KEYWORDS.put("BOOK_AVAILABLE", new String[]{
+                "대출 가능", "빌릴 수", "있나요", "있어요", "있는지", "대출되나", "빌릴 수 있"});
+        INTENT_KEYWORDS.put("BOOK_SEARCH", new String[]{
+                "찾아줘", "검색", "어떤 책", "무슨 책", "책 있어", "책 있나", "저자", "작가"});
+        INTENT_KEYWORDS.put("PLOT_SEARCH", new String[]{
+                "줄거리", "내용이", "스토리", "이런 내용", "이런 이야기", "이런 줄거리", "내용은"});
+        INTENT_KEYWORDS.put("NEW_BOOKS", new String[]{
+                "신작", "새로 나온", "최신", "신간", "새책", "새 책"});
+        INTENT_KEYWORDS.put("RECOMMENDED", new String[]{
+                "사서 추천", "추천도서", "추천 도서", "사서가 추천", "이달의 책"});
+        INTENT_KEYWORDS.put("POPULAR", new String[]{
+                "인기", "많이 빌리", "베스트", "많이 읽는", "인기 도서", "인기 책"});
+    }
 
     @Override
     public List<ChatMessageVO> getChatList(String userId, String conversationId) {
@@ -51,49 +80,218 @@ public class ChatbotServiceImpl implements ChatbotService {
         userVO.setContent(userMessage);
         chatbotMapper.insertChat(userVO);
 
-        // 2. FAQ 키워드 매칭 시도 (GPT 호출 전 빠른 응답)
+        // 2. FAQ 키워드 매칭 먼저 (빠른 응답)
         ChatbotFaqVO faq = chatbotMapper.findFaqByKeyword(userMessage);
         if (faq != null) {
-            // FAQ 답변 저장
-            saveAssistantAnswer(userId, conversationId, faq.getAnswer());
-            return faq.getAnswer();
+            String faqAnswer = faq.getAnswer();
+            saveAssistantAnswer(userId, conversationId, faqAnswer);
+            return faqAnswer;
         }
 
-        // 3. 대화 이력 조회 (문맥 유지)
-        List<ChatMessageVO> history = chatbotMapper.getChatList(userVO);
+        // 3. 의도 분류 → 도서 DB에서 관련 정보 조회
+        String dbContext = buildDbContext(userMessage);
 
-        // 4. GPT API 호출용 messages 구성
+        // 4. 대화 이력 조회
+        ChatMessageVO param = new ChatMessageVO();
+        param.setUser_id(userId);
+        param.setConversation_id(conversationId);
+        List<ChatMessageVO> history = chatbotMapper.getChatList(param);
+
+        // 5. GPT messages 구성
         List<Map<String, String>> messages = new ArrayList<>();
 
-        // 시스템 프롬프트 (도서관 AI 사서 역할 지정)
+        // 시스템 프롬프트 = 기본 역할 + 도서 DB 데이터 주입
+        String systemContent = BASE_SYSTEM_PROMPT;
+        if (!dbContext.isEmpty()) {
+            systemContent += "\n\n[도서관 데이터 — 반드시 이 정보를 답변에 활용하세요]\n" + dbContext;
+        }
         Map<String, String> systemMsg = new HashMap<>();
-        systemMsg.put("role", "system");
-        systemMsg.put("content", SYSTEM_PROMPT);
+        systemMsg.put("role",    "system");
+        systemMsg.put("content", systemContent);
         messages.add(systemMsg);
 
-        // 이전 대화 이력 추가 (문맥 이해용)
+        // 이전 대화 이력 (문맥 유지)
         for (ChatMessageVO vo : history) {
+            if ("system".equals(vo.getRole())) continue;
             Map<String, String> msg = new HashMap<>();
-            msg.put("role", vo.getRole());
+            msg.put("role",    vo.getRole());
             msg.put("content", vo.getContent());
             messages.add(msg);
         }
 
-        // 5. GPT API 호출
+        // 6. GPT 호출
         String answer;
         try {
             answer = chatGPTService.chat(messages);
         } catch (Exception e) {
             log.error("ChatGPT API 오류: {}", e.getMessage());
-            // 미응답 로그 저장
+            // GPT 실패 시에만 미응답 로그 저장
             chatbotMapper.insertUnansweredLog(userMessage, userId);
-            answer = "죄송해요, 잠시 오류가 발생했어요. 다시 시도해 주세요. 🙏";
+            answer = "죄송해요, 잠시 오류가 발생했어요. 잠시 후 다시 시도해 주세요. 🙏";
         }
 
-        // 6. GPT 답변 DB 저장
+        // 7. 답변 DB 저장
         saveAssistantAnswer(userId, conversationId, answer);
-
         return answer;
+    }
+
+    // 의도 분류 후 도서 DB 컨텍스트 생성
+    private String buildDbContext(String message) {
+        String msg = message.toLowerCase();
+        StringBuilder ctx = new StringBuilder();
+
+        // 의도별 처리
+        String intent = detectIntent(msg);
+
+        switch (intent) {
+            case "NEW_BOOKS":
+                ctx.append(formatBooks("신작 도서 목록",
+                        chatbotMapper.getNewBooksForChat()));
+                break;
+
+            case "RECOMMENDED":
+                ctx.append(formatBooks("사서 추천 도서 목록",
+                        chatbotMapper.getRecommendedBooksForChat()));
+                break;
+
+            case "POPULAR":
+                ctx.append(formatBooks("인기 대출 도서 TOP 5",
+                        chatbotMapper.getPopularBooksForChat()));
+                break;
+
+            case "BOOK_AVAILABLE":
+            case "BOOK_SEARCH":
+                // 메시지에서 키워드 추출해서 검색
+                String keyword = extractBookKeyword(msg);
+                if (!keyword.isEmpty()) {
+                    ctx.append(formatBooks("'" + keyword + "' 검색 결과",
+                            chatbotMapper.searchBooksForChat(keyword)));
+                }
+                break;
+
+            case "PLOT_SEARCH":
+                // 줄거리 기반 → 소설 카테고리에서 검색 + GPT가 추론
+                ctx.append(formatBooks("소설 목록 (줄거리 매칭 참고용)",
+                        chatbotMapper.getBooksByCategoryForChat("소설")));
+                ctx.append("\n※ 위 목록을 참고하되, 줄거리로 추론해 답변하세요.\n");
+                break;
+
+            case "RECOMMEND_MOOD":
+                // 기분/상황 기반 → 소설·에세이 추천
+                ctx.append(formatBooks("추천 소설·에세이",
+                        chatbotMapper.getBooksByCategoryForChat("소설")));
+                ctx.append(formatBooks("추천 에세이",
+                        chatbotMapper.getBooksByCategoryForChat("에세이")));
+                ctx.append("\n※ 사용자의 감정 상태에 맞는 도서를 위 목록에서 추천하고,"
+                        + " 목록에 없으면 일반적인 추천도 가능합니다.\n");
+                break;
+
+            case "RECOMMEND_GENRE":
+                // 장르 기반 검색
+                String genre = extractGenreKeyword(msg);
+                if (!genre.isEmpty()) {
+                    ctx.append(formatBooks("'" + genre + "' 카테고리 도서",
+                            chatbotMapper.getBooksByCategoryForChat(genre)));
+                }
+                // 추천 도서도 함께
+                ctx.append(formatBooks("사서 추천 도서",
+                        chatbotMapper.getRecommendedBooksForChat()));
+                break;
+
+            default:
+                // 의도 불명확 → 메시지에서 키워드 추출 시도
+                String kw = extractBookKeyword(msg);
+                if (!kw.isEmpty()) {
+                    List<Map<String, Object>> results = chatbotMapper.searchBooksForChat(kw);
+                    if (!results.isEmpty()) {
+                        ctx.append(formatBooks("'" + kw + "' 관련 도서", results));
+                    }
+                }
+                break;
+        }
+
+        return ctx.toString();
+    }
+
+    // 의도 분류
+    private String detectIntent(String msg) {
+        for (Map.Entry<String, String[]> entry : INTENT_KEYWORDS.entrySet()) {
+            for (String kw : entry.getValue()) {
+                if (msg.contains(kw)) {
+                    return entry.getKey();
+                }
+            }
+        }
+        return "UNKNOWN";
+    }
+
+    // 메시지에서 도서 검색 키워드 추출
+    private String extractBookKeyword(String msg) {
+        // 불필요한 조사·서술어 제거 후 핵심 명사 추출
+        String cleaned = msg
+                .replaceAll("(있나요|있어요|있는지|대출|빌릴|수|찾아줘|검색|알려줘|알려주세요|"
+                        + "어디|있어|인가요|입니까|이에요|이야|이란|이라는|관련|책|도서)", "")
+                .replaceAll("[가-힣]{1}[은는이가을를의로에서]\\b", "")
+                .trim();
+        // 2글자 이상인 토큰 추출
+        for (String token : cleaned.split("\\s+")) {
+            if (token.length() >= 2) return token;
+        }
+        return "";
+    }
+
+    // 장르 키워드 추출
+    private String extractGenreKeyword(String msg) {
+        String[] genres = {"소설", "에세이", "자기계발", "경제", "역사", "철학",
+                "과학", "시", "컴퓨터", "예술", "건강", "아동", "청소년"};
+        for (String g : genres) {
+            if (msg.contains(g)) return g;
+        }
+        return "";
+    }
+
+    // 도서 목록 → GPT에 넘길 텍스트로 포맷
+    private String formatBooks(String label, List<Map<String, Object>> books) {
+        if (books == null || books.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("▶ ").append(label).append("\n");
+        for (Map<String, Object> b : books) {
+            String title = str(b.get("title"));
+            String author = str(b.get("author"));
+            String category = str(b.get("category"));
+            String status = str(b.get("status"));
+            String available = str(b.get("available_copies"));
+            String total = str(b.get("total_copies"));
+            String desc = str(b.get("description"));
+            String location = str(b.get("location"));
+
+            // 대출 상태 한국어 변환
+            String statusKo;
+            switch (status) {
+                case "available": statusKo = "대출 가능(" + available + "/" + total + "권)"; break;
+                case "borrowed": statusKo = "대출 중"; break;
+                case "reserved": statusKo = "예약 중"; break;
+                case "lost": statusKo = "분실"; break;
+                case "damaged": statusKo = "파손"; break;
+                default: statusKo = status;
+            }
+
+            sb.append("  - 제목: ").append(title)
+                    .append(" | 저자: ").append(author)
+                    .append(" | 분류: ").append(category)
+                    .append(" | 상태: ").append(statusKo);
+            if (!location.isEmpty()) sb.append(" | 위치: ").append(location);
+            if (!desc.isEmpty()) {
+                // 설명은 100자로 자름
+                sb.append("\n    설명: ").append(desc.length() > 100 ? desc.substring(0, 100) + "..." : desc);
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
+    }
+
+    private String str(Object obj) {
+        return obj != null ? obj.toString() : "";
     }
 
     @Override
@@ -112,7 +310,6 @@ public class ChatbotServiceImpl implements ChatbotService {
     }
 
     // private
-
     private void saveAssistantAnswer(String userId, String conversationId, String content) {
         ChatMessageVO answerVO = new ChatMessageVO();
         answerVO.setUser_id(userId);

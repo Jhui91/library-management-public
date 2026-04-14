@@ -32,7 +32,7 @@
   <div class="admin-overlay" id="adminOverlay"></div>
 
   <%-- 관리자 사이드바 --%>
-  <aside class="admin-sidebar" id="adminSidebar">
+  <aside class="admin-sidebar admin-sidebar-hidden" id="adminSidebar">
 
     <%-- 로고 --%>
     <div class="admin-logo">
@@ -45,7 +45,7 @@
       </div>
       <div>
         <div class="admin-logo-text">관리자</div>
-        <div class="admin-logo-sub">국립중앙도서관</div>
+        <div class="admin-logo-sub">서울작은도서관</div>
       </div>
     </div>
 
@@ -53,7 +53,7 @@
     <nav class="admin-nav">
       <div class="admin-nav-section">메인</div>
       <a href="${ctx}/admin"
-         class="admin-nav-link ${fn:endsWith(uri,'/admin') ? 'active':''}">
+         class="admin-nav-link ${fn:contains(uri,'/admin/dashboard') ? 'active':''}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         대시보드
       </a>
@@ -113,6 +113,16 @@
          class="admin-nav-link ${fn:contains(uri,'/chatbot/unanswered') ? 'active':''}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         미응답 질문
+      </a>
+      <a href="${ctx}/admin/chatbot/quickmenu"
+         class="admin-nav-link ${fn:contains(uri,'/chatbot/quickmenu') ? 'active':''}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        퀵메뉴 관리
+      </a>
+      <a href="${ctx}/admin/chatbot/stats"
+         class="admin-nav-link ${fn:contains(uri,'/chatbot/stats') ? 'active':''}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        통계
       </a>
     </nav>
 

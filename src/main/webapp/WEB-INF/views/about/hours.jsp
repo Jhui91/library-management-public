@@ -57,25 +57,25 @@
 문학실
 장애인정보누리터
 고문헌실</td>
-              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top;white-space:pre-line">월요일~일요일 09:00~18:00
+              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top;white-space:pre-line">화요일~일요일 09:00~18:00
 [수요일] 야간도서관 운영 09:00~21:00
 [서지자료 신청시간] 방문당일 00:00~17:00</td>
-              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top;white-space:pre-line">- 정기 휴관 : 매월 둘째·넷째 월요일
+              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top;white-space:pre-line">- 정기 휴관 : 매주 월요일
 - 일요일을 제외한 관공서의 공휴일
 (※ 설 연휴와 추석 연휴 기간 중의 일요일은 휴관)
 - 기타 관장이 필요하다고 인정하는 날</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border)">
               <td style="padding:1.5rem 1rem;font-weight:var(--fw-medium);vertical-align:top">복합자료센터</td>
-              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top;white-space:pre-line">월~화, 목~토 : 09:00~18:00
+              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top;white-space:pre-line">화, 목~토 : 09:00~18:00
 수 : 09:00~21:00</td>
-              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top">- 정기휴관 : 매월 둘째·넷째 월요일 / 공휴일</td>
+              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top">- 정기휴관 : 매주 월요일 / 공휴일</td>
             </tr>
             <tr>
               <td style="padding:1.5rem 1rem;font-weight:var(--fw-medium);vertical-align:top;white-space:pre-line">디지털도서관
 (디지털자료실, 미디어창작실)</td>
-              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top">월요일~일요일 09:00~18:00</td>
-              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top;white-space:pre-line">- 정기 휴관 : 매월 둘째·넷째 월요일
+              <td style="padding:1.5rem 1rem;color:#334155;vertical-align:top">화요일~일요일 09:00~18:00</td>
+              <td style="padding:1.5rem 1rem;color:var(--muted-fg);font-size:.875rem;vertical-align:top;white-space:pre-line">- 정기 휴관 : 매주 월요일
 - 일요일을 제외한 관공서의 공휴일
 - 기타 관장이 필요하다고 인정하는 날</td>
             </tr>
@@ -160,7 +160,7 @@
       <div style="display:flex;flex-direction:column;gap:.625rem;font-size:.875rem;color:var(--muted-fg);line-height:1.7">
         <p>※ 보존용 자료 및 자료실명(보존)으로 표기된 자료는 자료단말시청, 금요일에 주말예약 후 이용가능</p>
         <p>※ 자료 복사는 해당 자료실내에 설치되어 있는 복사기에서 가능(저작권법에 따라 부분 복사만 가능)</p>
-        <p>※ 국립중앙도서관 소장자료는 도서관내에서 이용 가능(관외 대출 불가)</p>
+        <p>※ 서울작은도서관 소장자료는 도서관내에서 이용 가능(관외 대출 불가)</p>
         <p>※ 디지털도서관 미디어자료이용석으로 표기된 자료는 디지털도서관 예약시스템에서 예약 후 이용가능</p>
       </div>
     </div>

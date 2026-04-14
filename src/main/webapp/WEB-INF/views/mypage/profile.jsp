@@ -39,7 +39,7 @@
             ${not empty user ? fn:escapeXml(user.email) : 'user@test.com'}
           </p>
           <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem">
-            <span class="badge badge-primary" style="font-size:.75rem;padding:.1875rem .75rem">${user.grade eq 'regular' ? '정회원' : '준회원'}</span>
+            <span class="badge badge-primary" style="font-size:.75rem;padding:.1875rem .75rem">${user.role eq 'admin' ? '관리자' : '일반회원'}</span>
             <span style="font-size:.875rem;color:var(--muted-fg)">
               가입일: ${not empty user.joinDate ? user.joinDate : '2024-01-15'}
             </span>
@@ -182,26 +182,52 @@
   </div>
 </div>
 
+<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
 $(function () {
 
   /* 비밀번호 확인 */
-  function doVerify() {
-    var pw = $('#verifyPw').val();
-    if (!pw) { $('#verifyErr').text('비밀번호를 입력해 주세요.').show(); return; }
-    $('#verifyErr').hide();
-    $.post('${ctx}/mypage/profile/verify', { password: pw })
-      .done(function () {
-        $('#step-verify').slideUp(200, function () {
-          $('#step-edit').slideDown(200);
-        });
-      })
-      .fail(function (xhr) {
-        $('#verifyErr').text(
-          xhr.responseJSON?.message || '비밀번호가 올바르지 않습니다.'
-        ).show();
-      });
+  /* 비밀번호 확인 */
+function doVerify() {
+  var pw = $('#verifyPw').val();
+  if (!pw) {
+    $('#verifyErr').text('비밀번호를 입력해 주세요.').show();
+    return;
   }
+  $('#verifyErr').hide();
+  $.ajax({
+    url: '${ctx}/user/verify',
+    type: 'POST',
+    contentType: 'application/json',
+    data: JSON.stringify({ password: pw }),  // JSON 형태로 변환
+    success: function () {
+      $('#step-verify').slideUp(200, function () {
+        $('#step-edit').slideDown(200);
+      });
+    },
+    error: function (xhr) {
+      $('#verifyErr').text(
+        xhr.responseJSON?.message || '비밀번호가 올바르지 않습니다.'
+      ).show();
+    }
+  });
+}
+  <%--function doVerify() {--%>
+  <%--  var pw = $('#verifyPw').val();--%>
+  <%--  if (!pw) { $('#verifyErr').text('비밀번호를 입력해 주세요.').show(); return; }--%>
+  <%--  $('#verifyErr').hide();--%>
+  <%--  $.post('${ctx}/user/verify', { password: pw })--%>
+  <%--    .done(function () {--%>
+  <%--      $('#step-verify').slideUp(200, function () {--%>
+  <%--        $('#step-edit').slideDown(200);--%>
+  <%--      });--%>
+  <%--    })--%>
+  <%--    .fail(function (xhr) {--%>
+  <%--      $('#verifyErr').text(--%>
+  <%--        xhr.responseJSON?.message || '비밀번호가 올바르지 않습니다.'--%>
+  <%--      ).show();--%>
+  <%--    });--%>
+  <%--}--%>
 
   $('#verifyBtn').on('click', doVerify);
   $('#verifyPw').on('keydown', function (e) {
