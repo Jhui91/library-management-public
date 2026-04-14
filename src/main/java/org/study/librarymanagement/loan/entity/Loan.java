@@ -1,0 +1,28 @@
+package org.study.librarymanagement.loan.entity;
+
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+@Data
+public class Loan {
+    private Long loanId;
+    private Long userId;
+    private Long bookId;
+
+    private LocalDateTime loanDate;
+    private LocalDateTime dueDate;
+    private LocalDateTime returnedDate;
+
+    private Integer extended;
+    private Integer overdueDays;
+    private String status;
+    private LocalDateTime createdAt;
+
+    // 화면용
+    private String title;
+    private String author;
+    private String image;
+    private String location;
+    private String callNumber;
+}

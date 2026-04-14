@@ -104,25 +104,25 @@ public class TestController {
         return "mypage/index";
     }
 
-    @GetMapping("/mypage/loans")
-    public String mypageLoans() {
-        return "mypage/loans";
-    }
+//    @GetMapping("/mypage/loans")
+//    public String mypageLoans() {
+//        return "mypage/loans";
+//    }
 
-    @GetMapping("/mypage/reservations")
-    public String mypageReservations() {
-        return "mypage/reservations";
-    }
+//    @GetMapping("/mypage/reservations")
+//    public String mypageReservations() {
+//        return "mypage/reservations";
+//    }
 
-    @GetMapping("/mypage/wishlist")
-    public String mypageWishlist() {
-        return "mypage/wishlist";
-    }
-
-    @GetMapping("/mypage/requests")
-    public String mypageRequests() {
-        return "mypage/requests";
-    }
+//    @GetMapping("/mypage/wishlist")
+//    public String mypageWishlist() {
+//        return "mypage/wishlist";
+//    }
+//
+//    @GetMapping("/mypage/requests")
+//    public String mypageRequests() {
+//        return "mypage/requests";
+//    }
 
     @GetMapping("/mypage/profile")
     public String mypageProfile() {

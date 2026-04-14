@@ -268,7 +268,10 @@ $(function () {
     var $btn  = $(this);
     var inW   = $btn.data('in-wish') === true || $btn.data('in-wish') === 'true';
     var method = inW ? 'DELETE' : 'POST';
-    $.ajax({ url: '${ctx}/mypage/wishlist/${book.bookId}', type: method })
+$.ajax({
+  url: '${ctx}/mypage/wishlist/${book.bookId}',
+  type: 'POST'
+})
       .done(function () {
         var next = !inW;
         $btn.data('in-wish', next);
@@ -278,6 +281,41 @@ $(function () {
       .fail(function () { Toast.error('처리에 실패했습니다.'); });
   });
 });
+</script>
+
+<div style="margin-top:2rem; border-top:1px solid #eee; padding-top:1.5rem;">
+  <h3 style="margin-bottom:.75rem;">서가 부재 신고</h3>
+
+  <button type="button" id="reportBtn" style="padding:.65rem 1rem;">서가 부재 신고</button>
+
+  <c:if test="${not empty latestReport}">
+    <div style="margin-top:1rem; padding:1rem; border:1px solid #ddd; border-radius:12px;">
+      <p style="margin:0 0 .5rem 0;">처리 상태: <strong>${latestReport.status}</strong></p>
+
+      <c:if test="${not empty latestReport.approveNote}">
+        <p style="margin:0 0 .5rem 0;">승인 메모: ${fn:escapeXml(latestReport.approveNote)}</p>
+      </c:if>
+
+      <c:if test="${not empty latestReport.rejectReason}">
+        <p style="margin:0;">반려 사유: ${fn:escapeXml(latestReport.rejectReason)}</p>
+      </c:if>
+    </div>
+  </c:if>
+</div>
+
+<script>
+  $('#reportBtn').on('click', function () {
+    const memo = prompt('서가에서 찾지 못한 상황을 간단히 적어주세요.');
+
+    $.post('${ctx}/book/${book.bookId}/report', { memo: memo })
+      .done(function (res) {
+        alert(res.message || '신고가 접수되었습니다.');
+        location.reload();
+      })
+      .fail(function () {
+        alert('신고 접수에 실패했습니다.');
+      });
+  });
 </script>
 
 <%@ include file="/WEB-INF/views/layout/footer.jsp" %>
