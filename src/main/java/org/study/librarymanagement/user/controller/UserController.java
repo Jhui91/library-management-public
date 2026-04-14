@@ -86,7 +86,7 @@ public class UserController {
         try{
             String code = request.getParameter("code");
             String state = request.getParameter("state");
-            //log.info("code={}, state={}", code, state);
+            log.info("code={}, state={}", code, state);
 
             // 인가코드를 가지고 AccessToken 요청하는 메서드 호출
             String accessToken = NaverUtil.getAccessToken(code,state);

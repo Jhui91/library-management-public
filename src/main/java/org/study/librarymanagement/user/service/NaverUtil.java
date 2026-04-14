@@ -28,7 +28,7 @@ public class NaverUtil {
             conn.setRequestMethod("POST");
             conn.setDoOutput(true);
             // 필요 파라미터
-            String param = "grant_type=client_credentials"
+            String param = "grant_type=authorization_code"
                     +"&client_id="+CLIENT_ID
                     +"&client_secret="+CLIENT_SECRET
                     +"&code="+code
