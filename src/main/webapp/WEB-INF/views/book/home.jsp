@@ -176,11 +176,11 @@
             <c:when test="${not empty noticeList}">
               <c:forEach var="notice" items="${noticeList}" begin="0" end="3">
                 <li>
-                  <a href="${ctx}/notice/${notice.noticeId}" class="notice-item">
+                  <a href="${ctx}/notices/${notice.noticeId}" class="notice-item">
                     <div>
                       <p class="notice-title">${fn:escapeXml(notice.title)}</p>
                       <p class="notice-date">
-                        <fmt:formatDate value="${notice.createdAt}" pattern="yyyy-MM-dd"/>
+                        <${fn:substring(notice.createdAt, 0, 10)}
                       </p>
                     </div>
                     <svg class="notice-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
@@ -198,8 +198,10 @@
           </c:choose>
         </ul>
         <a href="${ctx}/notices" class="notice-more-btn">
-          더보기
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+    더보기
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"/>
+    </svg>
         </a>
       </div>
 

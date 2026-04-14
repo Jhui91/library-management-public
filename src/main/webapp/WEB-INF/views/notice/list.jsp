@@ -68,7 +68,8 @@
   <c:choose>
     <c:when test="${not empty noticeList}">
       <c:forEach var="n" items="${noticeList}">
-        <a href="${ctx}/notice/${n.eventId}" class="notice-row">
+        <a href="${ctx}/notice/${n.noticeId}" class="notice-row">
+        <a href="${ctx}/notices/${n.noticeId}" class="notice-row">
           <div class="notice-row-category">
             <%-- events.category --%>
             <c:choose>
@@ -78,12 +79,12 @@
             </c:choose>
           </div>
           <div class="notice-row-title-wrap">
-            <c:if test="${n.isFeatured}"><span class="badge badge-primary" style="flex-shrink:0">공지</span></c:if>
+            <c:if test="${n.isFeatured == 1}"><span class="badge badge-primary" style="flex-shrink:0">공지</span></c:if>
             <span class="notice-row-title">${fn:escapeXml(n.title)}</span>
           </div>
           <div class="notice-row-meta">
             <%-- createdAt: events.created_at --%>
-            <span><fmt:formatDate value="${n.createdAt}" pattern="yyyy-MM-dd"/></span>
+            <span>${fn:substring(n.createdAt, 0, 10)}</span>
             <%-- viewCount: events.view_count --%>
             <span>조회 : ${n.viewCount}</span>
           </div>

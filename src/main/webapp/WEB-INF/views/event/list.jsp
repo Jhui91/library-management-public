@@ -40,7 +40,7 @@
   <c:when test="${not empty eventList}">
     <div class="event-grid">
       <c:forEach var="ev" items="${eventList}">
-        <a href="${ctx}/events/${ev.eventId}" class="event-card">
+        <a href="${ctx}/events-list/${ev.eventId}" class="event-card">
           <div class="event-card-thumb">
             <c:choose>
               <c:when test="${not empty ev.posterImage}">

@@ -36,44 +36,45 @@
     <h1 class="notice-detail-title">${fn:escapeXml(notice.title)}</h1>
     <div class="notice-detail-meta">
       <%-- events.created_at --%>
-      <span><fmt:formatDate value="${notice.createdAt}" pattern="yyyy-MM-dd"/></span>
+      <span>${fn:substring(notice.createdAt, 0, 10)}</span>
       <%-- events.view_count --%>
       <span>조회 ${notice.viewCount}</span>
     </div>
   </div>
 
   <%-- 본문 --%>
-  <div class="notice-detail-body">
-    <c:choose>
-      <c:when test="${not empty notice.description}">
-        ${notice.description}
-      </c:when>
-      <c:otherwise>
-        <p style="color:var(--muted-fg)">내용이 없습니다.</p>
-      </c:otherwise>
-    </c:choose>
-  </div>
+  <div class="notice-detail-body" style="white-space:pre-wrap">
+  <c:choose>
+    <c:when test="${not empty notice.description}">
+      ${fn:escapeXml(notice.description)}
+    </c:when>
+    <c:otherwise>
+      <p style="color:var(--muted-fg)">내용이 없습니다.</p>
+    </c:otherwise>
+  </c:choose>
+</div>
 
   <%-- 이전글 / 다음글 (eventId 기준) --%>
   <div class="notice-detail-nav">
     <c:if test="${not empty prevNotice}">
-      <a href="${ctx}/notice/${prevNotice.eventId}" class="notice-nav-item">
+      <a href="${ctx}/notices/${prevNotice.noticeId}" class="notice-nav-item">
         <span class="notice-nav-label">이전글</span>
         <span class="notice-nav-title">${fn:escapeXml(prevNotice.title)}</span>
         <span style="font-size:.8125rem;color:var(--muted-fg);flex-shrink:0">
-          <fmt:formatDate value="${prevNotice.createdAt}" pattern="yyyy-MM-dd"/>
+          <${fn:substring(prevNotice.createdAt, 0, 10)}>
         </span>
       </a>
     </c:if>
     <c:if test="${not empty nextNotice}">
-      <a href="${ctx}/notice/${nextNotice.eventId}" class="notice-nav-item">
-        <span class="notice-nav-label">다음글</span>
-        <span class="notice-nav-title">${fn:escapeXml(nextNotice.title)}</span>
-        <span style="font-size:.8125rem;color:var(--muted-fg);flex-shrink:0">
-          <fmt:formatDate value="${nextNotice.createdAt}" pattern="yyyy-MM-dd"/>
-        </span>
-      </a>
-    </c:if>
+  <a href="${ctx}/notices/${nextNotice.noticeId}" class="notice-nav-item">
+    <span class="notice-nav-label">다음글</span>
+    <span class="notice-nav-title">${fn:escapeXml(nextNotice.title)}</span>
+    <span style="font-size:.8125rem;color:var(--muted-fg);flex-shrink:0">
+      ${fn:substring(nextNotice.createdAt, 0, 10)}
+    </span>
+  </a>
+</c:if>
+<%--날짜 <span> 안에 > 혼자 남은 부분을 지워주시면 됩니다.--%>
   </div>
 </div>
 

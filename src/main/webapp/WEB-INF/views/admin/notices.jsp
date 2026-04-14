@@ -1,4 +1,4 @@
-<%-- /WEB-INF/views/admin/events.jsp — 행사 관리 --%>
+
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
@@ -25,10 +25,12 @@
           <c:when test="${not empty noticeList}">
             <c:forEach var="no" items="${noticeList}">
               <tr>
-                <td><a href="${ctx}/notices/${no.noticeId}" style="color:var(--primary)" target="_blank">${fn:escapeXml(no.title)}</a></td>
+                <td><a href="${ctx}/notices/${no.noticeId}" style="color:var(--primary)">
+    ${fn:escapeXml(no.title)}
+</a></td>
                 <td><span class="badge badge-blue">${fn:escapeXml(no.category)}</span></td>
                 <td>${no.viewCount}</td>
-                <td style="color:var(--muted-fg)">${no.createAt}</td>
+                <td style="color:var(--muted-fg)">${no.createdAt}</td>
                 <td>
                   <div style="display:flex;gap:.375rem">
                     <button class="btn btn-outline btn-xs" onclick="location.href='${ctx}/admin/notices/${no.noticeId}/edit'">수정</button>
@@ -57,6 +59,7 @@
           <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
             <div style="display: flex; align-items: center; ">
               <label class="form-label" style="width: 80px; margin: 0;">상단 고정</label>
+              <input type="hidden" name="isFeatured" value="0">
               <input type="checkbox" name="isFeatured" value="1" style="width: fit-content; margin: 0;">
             </div>
             <span class="form-hint" style="font-size: 0.85em; color: #666;">(체크 시 목록 최상단에 노출됩니다)</span>
@@ -67,6 +70,8 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" data-modal-close>취소</button>
         <button type="submit" class="btn btn-primary">등록</button>
+<%--        <input type="text" name="title" />--%>
+
       </div>
     </form>
   </div>

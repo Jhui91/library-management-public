@@ -39,15 +39,32 @@
 <div class="event-detail-layout">
 
   <%-- 본문 --%>
+<%--  <div class="event-detail-main">--%>
+<%--    <c:if test="${not empty event.category}">--%>
+<%--      <span class="badge badge-blue" style="margin-bottom:.75rem">${fn:escapeXml(event.category)}</span>--%>
+<%--    </c:if>--%>
+<%--    <h1 style="font-size:1.5rem;font-weight:var(--fw-bold);margin-bottom:.75rem;line-height:1.35">--%>
+<%--      ${fn:escapeXml(event.title)}--%>
+<%--    </h1>--%>
+<%--    <div class="card">--%>
+<%--      <div style="padding:1.5rem;font-size:.9375rem;line-height:1.9">--%>
+<%--        <c:choose>--%>
+<%--          <c:when test="${not empty event.content}">${event.content}</c:when>--%>
+<%--          <c:otherwise><p style="color:var(--muted-fg)">${fn:escapeXml(event.description)}</p></c:otherwise>--%>
+<%--        </c:choose>--%>
+<%--      </div>--%>
+<%--    </div>--%>
+<%--  </div>--%>
+
   <div class="event-detail-main">
-    <c:if test="${not empty event.category}">
-      <span class="badge badge-blue" style="margin-bottom:.75rem">${fn:escapeXml(event.category)}</span>
-    </c:if>
+    <span class="badge badge-blue" style="margin-bottom:.75rem">카테고리${fn:escapeXml(event.category)}</span>
     <h1 style="font-size:1.5rem;font-weight:var(--fw-bold);margin-bottom:.75rem;line-height:1.35">
+    제목
       ${fn:escapeXml(event.title)}
     </h1>
     <div class="card">
       <div style="padding:1.5rem;font-size:.9375rem;line-height:1.9">
+      설명
         <c:choose>
           <c:when test="${not empty event.content}">${event.content}</c:when>
           <c:otherwise><p style="color:var(--muted-fg)">${fn:escapeXml(event.description)}</p></c:otherwise>
@@ -104,6 +121,7 @@
     </c:if>
 
     <a href="${ctx}/events-list" class="btn btn-outline btn-full">목록으로</a>
+
   </div>
 
 </div>

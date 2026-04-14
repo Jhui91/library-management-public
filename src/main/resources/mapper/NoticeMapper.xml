@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.study.librarymanagement.notice.mapper.AdminNoticeMapper">
+
+    <resultMap id="noticeResultMap" type="org.study.librarymanagement.notice.vo.AdminNoticeVO">
+        <id     property="noticeId"    column="notice_id"/>
+        <result property="title"       column="title"/>
+        <result property="description" column="description"/>
+        <result property="category"    column="category"/>
+        <result property="isFeatured"  column="is_featured"/>
+        <result property="viewCount"   column="view_count"/>
+        <result property="isActive"    column="is_active"/>
+        <result property="createdBy"   column="created_by"/>
+        <result property="createdAt"   column="created_at"/>
+    </resultMap>
+
+    <!-- 등록 -->
+    <insert id="insertNotice" parameterType="org.study.librarymanagement.notice.vo.AdminNoticeVO">
+        INSERT INTO notices (
+            title,
+            description,
+            category,
+            is_featured,
+            view_count,
+            is_active,
+            created_at
+        ) VALUES (
+                     #{title},
+                     #{description},
+                     #{category},
+                     #{isFeatured},
+                     0,
+                     1,
+                     NOW()
+                 )
+    </insert>
+
+    <!-- 목록 조회 -->
+    <select id="selectAllNotices" resultMap="noticeResultMap">
+        SELECT
+            notice_id,
+            title,
+            category,
+            description,
+            is_featured,
+            is_active,
+            view_count,
+            created_by,
+            created_at
+        FROM notices
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 단건 조회 (수정 폼용) -->
+    <select id="selectNoticeById" parameterType="long" resultMap="noticeResultMap">
+        SELECT
+            notice_id,
+            title,
+            category,
+            description,
+            is_featured,
+            is_active,
+            view_count,
+            created_by,
+            created_at
+        FROM notices
+        WHERE notice_id = #{noticeId}
+    </select>
+
+    <!-- 수정 -->
+    <update id="updateNotice" parameterType="org.study.librarymanagement.notice.vo.AdminNoticeVO">
+        UPDATE notices
+        SET title       = #{title},
+            category    = #{category},
+            description = #{description},
+            is_featured = #{isFeatured},
+        is_active   = COALESCE(#{isActive}, 1)  <!-- null이면 기본값 1 사용 -->
+        WHERE notice_id = #{noticeId}
+    </update>
+
+    <!-- 삭제 -->
+    <delete id="deleteNotice" parameterType="long">
+        DELETE FROM notices WHERE notice_id = #{noticeId}
+    </delete>
+
+    <!-- 이전글 -->
+    <select id="selectPrevNotice" parameterType="long" resultMap="noticeResultMap">
+        SELECT notice_id, title, created_at
+        FROM notices
+        WHERE notice_id &lt; #{noticeId}
+        ORDER BY notice_id DESC
+            LIMIT 1
+    </select>
+
+    <!-- 다음글 -->
+    <select id="selectNextNotice" parameterType="long" resultMap="noticeResultMap">
+        SELECT notice_id, title, created_at
+        FROM notices
+        WHERE notice_id &gt; #{noticeId}
+        ORDER BY notice_id ASC
+            LIMIT 1
+    </select>
+    <select id="searchNotices" resultMap="noticeResultMap">
+        SELECT notice_id, title, category, description,
+        is_featured, is_active, view_count, created_by, created_at
+        FROM notices
+        <where>
+            <if test="q != null and q != ''">
+                title LIKE CONCAT('%', #{q}, '%')
+            </if>
+            <if test="category != null and category != 'all'">
+                AND category = #{category}
+            </if>
+        </where>
+        <choose>
+            <when test="sort == 'views'">ORDER BY view_count DESC</when>
+            <otherwise>ORDER BY created_at DESC</otherwise>
+        </choose>
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countNotices" resultType="int">
+        SELECT COUNT(*) FROM notices
+        <where>
+            <if test="q != null and q != ''">
+                title LIKE CONCAT('%', #{q}, '%')
+            </if>
+            <if test="category != null and category != 'all'">
+                AND category = #{category}
+            </if>
+        </where>
+    </select>
+    <select id="selectRecentNotices" resultMap="noticeResultMap">
+        SELECT notice_id, title, category, description,
+               is_featured, is_active, view_count, created_by, created_at
+        FROM notices
+        ORDER BY created_at DESC
+            LIMIT 4
+    </select>
+    <update id="incrementViewCount" parameterType="long">
+        UPDATE notices
+        SET view_count = view_count + 1
+        WHERE notice_id = #{noticeId}
+    </update>
+</mapper>

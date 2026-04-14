@@ -13,7 +13,8 @@
 
   <div class="admin-toolbar">
     <input type="text" class="form-input admin-search-input" id="searchInput"
-           placeholder="행사명 검색" value="${fn:escapeXml(param.q)}">
+           placeholder="행사명 검색"  name="q"
+       value="${keyword}">
     <button class="btn btn-secondary btn-sm" onclick="applyFilter()">검색</button>
   </div>
 
@@ -39,7 +40,8 @@
                 <td>${not empty ev.currentApply ? ev.currentApply : 0} / ${not empty ev.capacity ? ev.capacity : '무제한'}</td>
                 <td>
                   <div style="display:flex;gap:.375rem">
-                    <button class="btn btn-outline btn-xs" onclick="location.href='${ctx}/admin/events/${ev.eventId}/edit'">수정</button>
+                    <button class="btn btn-outline btn-xs"
+        onclick="location.href='${ctx}/admin/events/<c:out value="${ev.eventId}"/>/edit'">수정</button>
                     <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="deleteEvent('${ev.eventId}')">삭제</button>
                   </div>
                 </td>
@@ -70,7 +72,7 @@
         </div>
         <div class="form-group" style="margin:0"><label class="form-label">장소</label><input type="text" name="location" class="form-input"></div>
         <div class="form-group" style="margin:0"><label class="form-label">내용</label><textarea name="description" class="form-textarea" rows="3"></textarea></div>
-        <div class="form-group" style="margin:0"><label class="form-label">썸네일 이미지 URL</label><input type="url" name="posterImage" class="form-input" placeholder="https://..."></div>
+        <div class="form-group" style="margin:0"><label class="form-label">썸네일 이미지 URL</label><input type="text" name="posterImage" class="form-input" placeholder="https://..."></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" data-modal-close>취소</button>
@@ -81,8 +83,45 @@
 </div>
 
 <script>
-function applyFilter(){var u=new URL(location.href);u.searchParams.set('q',$('#searchInput').val());location.href=u;}
-function deleteEvent(id){if(!confirm('정말 삭제하시겠습니까?'))return;$.ajax({url:'${ctx}/admin/events/'+id,type:'DELETE'}).done(function(){Toast.success('삭제되었습니다.');location.reload();}).fail(function(){Toast.error('실패했습니다.');});}
+function submitNotice() {
+  const payload = {
+    title:       $('#noticeTitle').val(),
+    description: $('#noticeContent').val(),
+    category:    $('#noticeCategory').val(),
+    isFeatured:  $('#isFeatured').is(':checked') ? 1 : 0
+  };
+
+  $.ajax({
+    url:         '${ctx}/admin/notices',
+    type:        'POST',
+    contentType: 'application/json',
+    data:        JSON.stringify(payload),
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="_csrf"]').attr('content')
+    }
+  })
+  .done(function() {
+    Toast.success('등록되었습니다.');
+    location.reload();
+  })
+  .fail(function(xhr) {
+    console.error(xhr.status, xhr.responseText);
+    Toast.error('등록에 실패했습니다.');
+  });
+}
+  function applyFilter(){
+    var u=new URL(location.href);
+    u.searchParams.set('q',$('#searchInput').val());
+    location.href=u;
+  }
+  function deleteEvent(id){
+    if(!confirm('정말 삭제하시겠습니까?'))
+      return;
+    $.ajax({url:'${ctx}/admin/events/'+id,type:'DELETE'})
+    .done(function(){Toast.success('삭제되었습니다.');
+      location.reload();})
+    .fail(function(){Toast.error('실패했습니다.');});}
 $('#searchInput').on('keydown',function(e){if(e.key==='Enter')applyFilter();});
+
 </script>
 <%@ include file="/WEB-INF/views/admin/layout/footer.jsp" %>
