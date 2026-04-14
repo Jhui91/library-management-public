@@ -53,7 +53,7 @@
           <div class="form-group">
             <label class="form-label" for="password">비밀번호</label>
             <div class="pw-input-wrap">
-              <input type="password" id="password" name="password" class="form-input login-input"
+              <input type="password" id="password" name="password_hash" class="form-input login-input"
                      placeholder="비밀번호를 입력하세요"
                      autocomplete="current-password" required>
               <button type="button" class="pw-toggle-btn" id="pwToggle" title="비밀번호 표시">

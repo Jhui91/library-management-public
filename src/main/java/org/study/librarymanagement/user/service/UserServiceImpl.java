@@ -27,11 +27,16 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void updateSnsInfo(UserVO userVO) {
-        userMapper.updateUserInfo(userVO);
+        userMapper.updateSnsInfo(userVO);
     }
 
     @Override
     public void getUserSnsJoinOK(UserVO userVO) {
         userMapper.getUserSnsJoinOK(userVO);
+    }
+
+    @Override
+    public boolean checkEmail(String email) {
+        return !userMapper.checkEmail(email);
     }
 }

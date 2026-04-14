@@ -48,21 +48,25 @@
                    value="${fn:escapeXml(param.name)}">
           </div>
 
-          <%-- 주소 --%>
+          <%-- 주소 — input-group으로 버튼과 묶기 --%>
           <div class="form-group">
             <label class="form-label" for="address">주소 <span class="form-required">*</span></label>
-            <input type="text" id="address" name="address" class="form-input"
-                   placeholder="주소를 입력하세요" maxlength="30" required
-                   value="${fn:escapeXml(param.adress)}">
-            <input type="text" id="address2" name="address2" class="form-input" placeholder="상세주소" value="${fn:escapeXml(param.adress2)}">
-            <input type="button" class="btn btn-secondary btn-sm" style="white-space:nowrap;flex-shrink:0"
-            value="주소찾기" onclick="execDaumPostcode()">
+            <div class="input-group">
+              <input type="text" id="address" name="address" class="form-input"
+                     placeholder="주소 검색 버튼을 눌러주세요" readonly required
+                     value="${fn:escapeXml(param.address)}">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="execDaumPostcode()"
+                      style="white-space:nowrap;flex-shrink:0">주소찾기</button>
+            </div>
+            <input type="text" id="address2" name="address2" class="form-input"
+                   placeholder="상세주소 (동/호수 등)" style="margin-top:.5rem"
+                   value="${fn:escapeXml(param.address2)}">
           </div>
 
           <%-- 이메일 --%>
           <div class="form-group">
             <label class="form-label" for="email">이메일 <span class="form-required">*</span></label>
-            <div class="email-check-row">
+            <div class="input-group">
               <input type="email" id="email" name="email" class="form-input"
                      placeholder="example@library.com" required autocomplete="email"
                      value="${fn:escapeXml(param.email)}">
@@ -76,7 +80,7 @@
           <div class="form-group">
             <label class="form-label" for="password">비밀번호 <span class="form-required">*</span></label>
             <div class="pw-input-wrap">
-              <input type="password" id="password" name="password" class="form-input"
+              <input type="password" id="password" name="password_hash" class="form-input"
                      placeholder="8자 이상, 영문+숫자+특수문자 조합"
                      minlength="8" required autocomplete="new-password">
               <button type="button" class="pw-toggle-btn" data-target="password">
@@ -89,11 +93,11 @@
             </div>
           </div>
 
-          <%-- 비밀번호 확인 --%>
+          <%-- 비밀번호 확인 — name 없음: 서버로 전송 안 됨 --%>
           <div class="form-group">
             <label class="form-label" for="confirmPassword">비밀번호 확인 <span class="form-required">*</span></label>
             <div class="pw-input-wrap">
-              <input type="password" id="confirmPassword" name="confirmPassword" class="form-input"
+              <input type="password" id="confirmPassword" class="form-input"
                      placeholder="비밀번호를 다시 입력하세요"
                      required autocomplete="new-password">
               <button type="button" class="pw-toggle-btn" data-target="confirmPassword">
@@ -109,6 +113,7 @@
             <input type="tel" id="phone" name="phone" class="form-input"
                    placeholder="010-0000-0000" maxlength="13"
                    value="${fn:escapeXml(param.phone)}">
+            <span class="form-hint">카카오·네이버 로그인 연동 시 기존 회원 확인에 사용됩니다.</span>
           </div>
 
           <%-- 이용약관 --%>
@@ -129,7 +134,13 @@
           </div>
 
           <button type="submit" class="btn btn-primary login-submit-btn" id="joinBtn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.375rem"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" style="margin-right:.375rem">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="8.5" cy="7" r="4"/>
+              <line x1="20" y1="8" x2="20" y2="14"/>
+              <line x1="23" y1="11" x2="17" y2="11"/>
+            </svg>
             회원가입
           </button>
 
@@ -137,30 +148,31 @@
 
         <div class="auth-links">
           이미 계정이 있으신가요?
-          <a href="${ctx}/login">로그인</a>
+          <a href="${ctx}/user/login">로그인</a>
         </div>
       </div>
     </div>
 
   </div>
 </div>
-<%-- ajax--%>
+
 <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
-<%-- kakao 주소록   --%>
+<%-- 카카오 우편번호 --%>
 <script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
-/* 주소찾기 */
- function execDaumPostcode() {
-			 new kakao.Postcode({
-				 oncomplete: function(data) {
-					 $("#address").val(data.address);
-					 // 상세주소는 직접 입력
-				 }
-			 }).open();
-		 }
+/* ── 카카오 주소찾기 ── */
+function execDaumPostcode() {
+  new kakao.Postcode({
+    oncomplete: function (data) {
+      $('#address').val(data.address);
+      $('#address2').focus(); // 상세주소로 포커스 이동
+    }
+  }).open();
+}
 
 $(function () {
-  /* 비밀번호 토글 */
+
+  /* ── 비밀번호 표시/숨김 토글 ── */
   $(document).on('click', '.pw-toggle-btn', function () {
     var target = $(this).data('target');
     var $input = target ? $('#' + target) : $(this).siblings('input');
@@ -168,63 +180,86 @@ $(function () {
     $input.attr('type', isText ? 'password' : 'text');
   });
 
-  /* 비밀번호 강도 */
+  /* ── 비밀번호 강도 ── */
   $('#password').on('input', function () {
     var pw = $(this).val();
     var score = 0;
-    if (pw.length >= 8) score++;
-    if (/[A-Za-z]/.test(pw)) score++;
-    if (/[0-9]/.test(pw)) score++;
+    if (pw.length >= 8)          score++;
+    if (/[A-Za-z]/.test(pw))    score++;
+    if (/[0-9]/.test(pw))       score++;
     if (/[^A-Za-z0-9]/.test(pw)) score++;
     var labels = ['', '약함', '보통', '강함', '매우 강함'];
     var classes = ['', 'weak', 'fair', 'good', 'strong'];
     var widths  = ['0%', '25%', '50%', '75%', '100%'];
-    $('#pwStrengthFill').css('width', widths[score]).removeClass('weak fair good strong').addClass(classes[score]);
+    $('#pwStrengthFill').css('width', widths[score])
+                        .removeClass('weak fair good strong')
+                        .addClass(classes[score]);
     $('#pwStrengthLabel').text(pw.length ? labels[score] : '');
   });
 
-  /* 비밀번호 일치 확인 */
+  /* ── 비밀번호 일치 확인 ── */
   $('#confirmPassword').on('input', function () {
     var match = $('#password').val() === $(this).val();
     $('#pwMatchMsg').toggle(!match && $(this).val().length > 0);
   });
 
-  /* 이메일 중복 확인 */
+  /* ── 이메일 중복 확인 ── */
   var emailVerified = false;
   $('#checkEmailBtn').on('click', function () {
-    var email = $.trim($('#email').val());
-    if (!email || !email.includes('@')) { Toast.error('올바른 이메일을 입력해 주세요.'); return; }
-    $.get('${ctx}/api/users/check-email', { email: email })
+    var email = ($('#email').val() || '').trim();
+    if (!email || !email.includes('@')) {
+      alert('올바른 이메일을 입력해 주세요.');
+      return;
+    }
+    $.get('${ctx}/user/check-email', { email: email })
       .done(function (r) {
         emailVerified = r.available;
-        $('#emailCheckResult').removeClass('email-check-badge ok err').show();
+        var $result = $('#emailCheckResult').show()
+                        .removeClass('email-check-badge ok err');
         if (r.available) {
-          $('#emailCheckResult').addClass('email-check-badge ok').html('✓ 사용 가능한 이메일입니다.');
+          $result.addClass('email-check-badge ok').html('✓ 사용 가능한 이메일입니다.');
         } else {
-          $('#emailCheckResult').addClass('email-check-badge err').html('✗ 이미 사용 중인 이메일입니다.');
+          $result.addClass('email-check-badge err').html('✗ 이미 사용 중인 이메일입니다.');
         }
       })
-      .fail(function () { Toast.error('중복 확인 중 오류가 발생했습니다.'); });
+      .fail(function () {
+        alert('중복 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+      });
   });
 
-  /* 전화번호 하이픈 */
+  /* ── 이메일 변경 시 인증 초기화 ── */
+  $('#email').on('input', function () {
+    emailVerified = false;
+    $('#emailCheckResult').hide().removeClass('email-check-badge ok err').html('');
+  });
+
+  /* ── 전화번호 하이픈 자동 입력 ── */
   $('#phone').on('input', function () {
     var v = $(this).val().replace(/[^0-9]/g, '');
-    if (v.length <= 3) $(this).val(v);
-    else if (v.length <= 7) $(this).val(v.slice(0,3)+'-'+v.slice(3));
-    else $(this).val(v.slice(0,3)+'-'+v.slice(3,7)+'-'+v.slice(7,11));
+    if (v.length <= 3)      $(this).val(v);
+    else if (v.length <= 7) $(this).val(v.slice(0,3) + '-' + v.slice(3));
+    else                    $(this).val(v.slice(0,3) + '-' + v.slice(3,7) + '-' + v.slice(7,11));
   });
 
-  /* 폼 제출 */
+  /* ── 폼 제출 유효성 검사 ── */
   $('#joinForm').on('submit', function (e) {
+    // 비밀번호 일치
     if ($('#password').val() !== $('#confirmPassword').val()) {
-      e.preventDefault(); Toast.error('비밀번호가 일치하지 않습니다.'); return;
+      e.preventDefault();
+      alert('비밀번호가 일치하지 않습니다.');
+      $('#confirmPassword').focus();
+      return;
     }
+    // 약관 동의
     if (!$('#agreed').is(':checked')) {
-      e.preventDefault(); Toast.error('이용약관에 동의해 주세요.'); return;
+      e.preventDefault();
+      alert('이용약관에 동의해 주세요.');
+      return;
     }
-    $('#joinBtn').text('가입 중...').prop('disabled', true);
+    // 제출 중 버튼 비활성화 (중복 제출 방지)
+    $('#joinBtn').html('가입 중...').prop('disabled', true);
   });
+
 });
 </script>
 

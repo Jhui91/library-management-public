@@ -8,6 +8,7 @@
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -34,7 +35,7 @@
 <body>
 
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
-<c:set var="user" value="${sessionScope.loginUser}"/>
+<c:set var="user" value="${sessionScope.uvo}"/>
 <c:set var="uri"  value="${pageContext.request.requestURI}"/>
 
 <%-- ═══════════════════════════════════════════════
@@ -50,8 +51,8 @@
     </div>
     <div class="topbar-actions">
       <c:choose>
-        <c:when test="${logInChk == 'ok'}">
-          <span style="font-size:.8125rem;color:var(--fg)">${uvo.name}님</span>
+        <c:when test="${not empty user}">
+          <span>${user.name}님</span>
           <a href="${ctx}/user/logout" class="btn btn-ghost btn-xs">로그아웃</a>
         </c:when>
         <c:otherwise>
@@ -179,7 +180,7 @@
         </c:if>
 
         <%-- 로그아웃 --%>
-        <a href="${ctx}/logout" class="btn btn-ghost btn-sm" id="logoutBtn">로그아웃</a>
+        <a href="${ctx}/user/logout" class="btn btn-ghost btn-sm" id="logoutBtn">로그아웃</a>
       </c:if>
 
       <c:if test="${empty user}">
@@ -224,10 +225,10 @@
   <c:choose>
     <c:when test="${not empty user}">
       <div class="drawer-user">
-        <div class="drawer-avatar">${fn:substring(uvo.name, 0, 1)}</div>
+        <div class="drawer-avatar">${fn:substring(user.name, 0, 1)}</div>
         <div>
-          <div class="drawer-user-name">${fn:escapeXml(uvo.name)}님</div>
-          <div class="drawer-user-email">${fn:escapeXml(uvo.email)}</div>
+          <div class="drawer-user-name">${fn:escapeXml(user.name)}님</div>
+          <div class="drawer-user-email">${fn:escapeXml(user.email)}</div>
         </div>
       </div>
     </c:when>
