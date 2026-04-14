@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.study.librarymanagement.admin.mapper.AdminReportMapper">
+
+    <!-- 신고 목록 조회 -->
+    <select id="selectReportList" resultType="org.study.librarymanagement.admin.dto.ReportDto">
+        SELECT
+        ar.report_id AS reportId,
+        ar.user_id AS userId,
+        ar.book_id AS bookId,
+        u.name AS reporterName,
+        b.title AS bookTitle,
+        ar.memo AS memo,
+        ar.status AS status,
+        ar.approve_note AS approveNote,
+        ar.reject_reason AS rejectReason,
+        ar.processed_by AS processedBy,
+        ar.created_at AS createdAt,
+        ar.processed_at AS processedAt
+        FROM absence_reports ar
+        JOIN users u ON ar.user_id = u.user_id
+        JOIN books b ON ar.book_id = b.book_id
+        <where>
+            ar.is_deleted = 0
+            <if test="status != null and status != ''">
+                AND ar.status = #{status}
+            </if>
+        </where>
+        ORDER BY ar.report_id DESC
+    </select>
+
+    <!-- 신고 승인 -->
+    <update id="updateApproved">
+        UPDATE absence_reports
+        SET status = 'approved',
+        approve_note = #{approveNote},
+        processed_by = #{adminUserId},
+        processed_at = NOW()
+        WHERE report_id = #{reportId}
+    </update>
+
+    <!-- 신고 반려 -->
+    <update id="updateRejected">
+        UPDATE absence_reports
+        SET status = 'rejected',
+        reject_reason = #{rejectReason},
+        processed_by = #{adminUserId},
+        processed_at = NOW()
+        WHERE report_id = #{reportId}
+    </update>
+
+    <!-- 승인 시 도서 상태 분실 처리 -->
+    <update id="updateBookLost">
+        UPDATE books
+        SET status = 'lost'
+        WHERE book_id = (
+        SELECT book_id
+        FROM absence_reports
+        WHERE report_id = #{reportId}
+        )
+    </update>
+
+</mapper>
