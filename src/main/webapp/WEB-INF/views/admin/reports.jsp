@@ -12,9 +12,9 @@
   <div class="admin-toolbar">
     <select class="form-select" style="width:7rem" id="statusFilter" onchange="applyFilter()">
       <option value="">전체 상태</option>
-      <option value="PENDING"  ${param.status eq 'PENDING'  ? 'selected':''}>처리 대기</option>
-      <option value="APPROVED" ${param.status eq 'APPROVED' ? 'selected':''}>승인</option>
-      <option value="REJECTED" ${param.status eq 'REJECTED' ? 'selected':''}>반려</option>
+      <option value="pending"  ${param.status eq 'pending'  ? 'selected':''}>처리 대기</option>
+      <option value="approved" ${param.status eq 'approved' ? 'selected':''}>승인</option>
+      <option value="rejected" ${param.status eq 'rejected' ? 'selected':''}>반려</option>
     </select>
   </div>
   <div class="table-wrap">
@@ -30,18 +30,35 @@
                 <td style="max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fn:escapeXml(r.memo)}</td>
                 <td>
                   <c:choose>
-                    <c:when test="${r.status eq 'PENDING'}"> <span class="badge badge-pending">처리 대기</span></c:when>
-                    <c:when test="${r.status eq 'APPROVED'}"><span class="badge badge-approved">승인</span></c:when>
-                    <c:when test="${r.status eq 'REJECTED'}"><span class="badge badge-rejected">반려</span></c:when>
+                    <c:when test="${r.status eq 'pending'}"> <span class="badge badge-pending">처리 대기</span></c:when>
+                    <c:when test="${r.status eq 'approved'}"><span class="badge badge-approved">승인</span></c:when>
+                    <c:when test="${r.status eq 'rejected'}"><span class="badge badge-rejected">반려</span></c:when>
                   </c:choose>
                 </td>
                 <td style="color:var(--muted-fg)">${r.createdAt}</td>
                 <td>
-                  <c:if test="${r.status eq 'PENDING'}">
+                  <c:if test="${r.status eq 'pending'}">
                     <div style="display:flex;gap:.375rem">
-                      <button class="btn btn-primary btn-xs" onclick="updateReport('${r.reportId}','APPROVED')">승인</button>
-                      <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="updateReport('${r.reportId}','REJECTED')">반려</button>
+                           <input type="text"
+                                  id="note-${r.reportId}"
+                                  placeholder="사유 입력"
+                                  class="form-input"
+                                  style="width:9rem;">
+                      <button class="btn btn-primary btn-xs" onclick="updateReport('${r.reportId}','approved')">승인</button>
+                      <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="updateReport('${r.reportId}','rejected')">반려</button>
                     </div>
+                  </c:if>
+
+                  <c:if test="${r.status eq 'approved'}">
+                    <span style="color: var(--muted-fg)">
+                      ${empty r.approveNote ? '승인 완료' : r.approveNote}
+                    </span>
+                  </c:if>
+
+                  <c:if test="${r.status eq 'rejected'}">
+                    <span style="color:var(--destructive)">
+                      ${empty r.rejectReason ? '반려 완료' : r.rejectReason}
+                    </span>
                   </c:if>
                 </td>
               </tr>
@@ -58,7 +75,13 @@
 <script>
 function applyFilter(){var u=new URL(location.href);u.searchParams.set('status',$('#statusFilter').val());location.href=u;}
 function updateReport(id,status){
-  $.post('${ctx}/admin/reports/'+id+'/status',{status:status})
+  const note = $('#note-' + id).val();
+
+  if (status === 'rejected' && !note.trim()) {
+    Toast.error("반려 사유를 입력해주세요.");
+    return;
+  }
+  $.post('${ctx}/admin/reports/'+id+'/status',{status:status, note:note})
     .done(function(){Toast.success('처리되었습니다.');location.reload();})
     .fail(function(){Toast.error('처리에 실패했습니다.');});
 }
