@@ -2,6 +2,7 @@ package org.study.librarymanagement.book.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.study.librarymanagement.admin.dto.AdminBookSearchRequest;
 import org.study.librarymanagement.book.entity.Book;
 
 import java.util.List;
@@ -12,6 +13,17 @@ public interface BookMapper {
     Book findByIsbn(String isbn);
     void insert(Book book);
     List<Book> searchTop5(String keyword);
+
+    // 관리자용
+    List<Book> findAdminBooks(AdminBookSearchRequest req);
+
+    int countAdminBooks(AdminBookSearchRequest req);
+
+    void insertAdminBook(Book book);
+
+    void updateAdminBook(Book book);
+
+    void softDeleteBook(Long bookId);
 
     int updateBookStatus(@Param("bookId") Long bookId, @Param("status") String status);
 }

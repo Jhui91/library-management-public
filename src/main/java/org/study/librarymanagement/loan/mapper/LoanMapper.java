@@ -5,6 +5,7 @@ import org.apache.ibatis.annotations.Param;
 import org.study.librarymanagement.loan.entity.Loan;
 
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface LoanMapper {
@@ -20,4 +21,14 @@ public interface LoanMapper {
     int extendLoan(@Param("loanId") Long loanId);
 
     int existsActiveOrPendingLoan(@Param("userId") Long userId, @Param("bookId") Long bookId);
+
+    List<Loan> findPendingLoansForAdmin();
+
+    int approveLoan(@Param("loanId") Long loanId);
+
+    int rejectLoan(@Param("loanId") Long loanId);
+
+    List<Loan> findAdminLoanList();
+
+    Map<String, Integer> countAdminLoanStatus();
 }

@@ -56,4 +56,42 @@
           AND status IN ('pending', 'active', 'overdue')
     </select>
 
+    <select id="findPendingLoansForAdmin" resultType="org.study.librarymanagement.loan.entity.Loan">
+        SELECT l.*, b.title, b.author, b.image, b.location, b.call_number AS callNumber
+        FROM loans l
+                 JOIN books b ON l.book_id = b.book_id
+        WHERE l.status = 'pending'
+        ORDER BY l.created_at ASC
+    </select>
+
+    <update id="approveLoan">
+        UPDATE loans
+        SET status = 'active',
+            loan_date = NOW(),
+            due_date = DATE_ADD(NOW(), INTERVAL 14 DAY)
+        WHERE loan_id = #{loanId}
+          AND status = 'pending'
+    </update>
+
+    <delete id="rejectLoan">
+        DELETE FROM loans
+        WHERE loan_id = #{loanId}
+          AND status = 'pending'
+    </delete>
+
+    <select id="findAdminLoanList" resultType="org.study.librarymanagement.loan.entity.Loan">
+        SELECT l.*,
+               u.name AS userName,
+               b.title AS bookTitle,
+               b.author,
+               b.isbn,
+               b.image,
+               b.location,
+               b.call_number AS callNumber
+        FROM loans l
+                 JOIN users u ON l.user_id = u.user_id
+                 JOIN books b ON l.book_id = b.book_id
+        ORDER BY l.created_at DESC
+    </select>
+
 </mapper>

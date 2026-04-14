@@ -55,4 +55,31 @@ public class ReservationService {
         }
         return list;
     }
+
+    public List<Reservation> getWaitingReservationsForAdmin() {
+        return reservationMapper.findWaitingReservationsForAdmin();
+    }
+
+    public void markReady(Long reserveId) {
+        Reservation reservation = reservationMapper.findByReserveId(reserveId);
+        if (reservation == null) {
+            throw new RuntimeException("예약 정보를 찾을 수 없습니다.");
+        }
+        if (!"waiting".equals(reservation.getStatus())) {
+            throw new RuntimeException("ready 처리 가능한 상태가 아닙니다.");
+        }
+
+        int updated = reservationMapper.markReady(reserveId, 3); // 3일 보관
+        if (updated == 0) {
+            throw new RuntimeException("예약 ready 처리에 실패했습니다.");
+        }
+    }
+
+    public void completeReservation(Long reserveId) {
+        int updated = reservationMapper.completeReservation(reserveId);
+        if (updated == 0) {
+            throw new RuntimeException("예약 완료 처리에 실패했습니다.");
+        }
+    }
+
 }

@@ -46,4 +46,78 @@
         WHERE book_id = #{bookId}
     </update>
 
+    <select id="findAdminBooks" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT *
+        FROM books
+        WHERE is_deleted = 0
+
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+
+        <if test="q != null and q != ''">
+            AND (
+            title LIKE CONCAT('%', #{q}, '%')
+            OR author LIKE CONCAT('%', #{q}, '%')
+            OR isbn LIKE CONCAT('%', #{q}, '%')
+            )
+        </if>
+
+        ORDER BY book_id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countAdminBooks" resultType="int">
+        SELECT COUNT(*)
+        FROM books
+        WHERE is_deleted = 0
+
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+
+        <if test="q != null and q != ''">
+            AND (
+            title LIKE CONCAT('%', #{q}, '%')
+            OR author LIKE CONCAT('%', #{q}, '%')
+            OR isbn LIKE CONCAT('%', #{q}, '%')
+            )
+        </if>
+    </select>
+
+    <insert id="insertAdminBook">
+        INSERT INTO books (
+            title, author, publisher, isbn, pubdate,
+            call_number, location, category, image, description,
+            total_copies, available_copies, status,
+            material_type, loan_count, is_deleted, created_at
+        ) VALUES (
+                     #{title}, #{author}, #{publisher}, #{isbn}, #{pubdate},
+                     #{callNumber}, #{location}, #{category}, #{image}, #{description},
+                     1, 1, 'available',
+                     'book', 0, 0, NOW()
+                 )
+    </insert>
+
+    <update id="updateAdminBook">
+        UPDATE books
+        SET title = #{title},
+            author = #{author},
+            publisher = #{publisher},
+            isbn = #{isbn},
+            pubdate = #{pubdate},
+            call_number = #{callNumber},
+            location = #{location},
+            category = #{category},
+            image = #{image},
+            description = #{description}
+        WHERE book_id = #{bookId}
+    </update>
+
+    <update id="softDeleteBook">
+        UPDATE books
+        SET is_deleted = 1
+        WHERE book_id = #{bookId}
+    </update>
+
 </mapper>

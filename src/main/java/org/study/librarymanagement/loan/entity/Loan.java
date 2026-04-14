@@ -19,6 +19,10 @@ public class Loan {
     private String status;
     private LocalDateTime createdAt;
 
+    private String userName;
+    private String bookTitle;
+    private String isbn;
+
     // 화면용
     private String title;
     private String author;

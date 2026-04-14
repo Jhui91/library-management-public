@@ -12,7 +12,6 @@ public class Book {
     private String publisher;
     private String pubdate;
     private String isbn;
-    private String materialType;
 
     private String category;
     private String callNumber;
@@ -22,8 +21,12 @@ public class Book {
     private Integer availableCopies;
     private Integer loanCount;
 
+    private String materialType;
     private String status;
+
     private String image;
     private String link;
     private String description;
+
+    private Integer isDeleted;
 }

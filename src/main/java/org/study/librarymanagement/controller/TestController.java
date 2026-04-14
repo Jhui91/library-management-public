@@ -163,43 +163,43 @@ public class TestController {
        관리자
        ═══════════════════════════════════════ */
 
-    @GetMapping("/admin")
-    public String adminDashboard() {
-        return "admin/dashboard";
-    }
-
-    @GetMapping("/admin/books")
-    public String adminBooks() {
-        return "admin/books";
-    }
-
-    @GetMapping("/admin/users")
-    public String adminUsers() {
-        return "admin/users";
-    }
-
-    @GetMapping("/admin/loans")
-    public String adminLoans() {
-        return "admin/loans";
-    }
-
-    @GetMapping("/admin/events")
-    public String adminEvents() {
-        return "admin/events";
-    }
-
-    @GetMapping("/admin/notices")
-    public String adminNotices() {
-        return "admin/notices";
-    }
-
-    @GetMapping("/admin/reports")
-    public String adminReports() {
-        return "admin/reports";
-    }
-
-    @GetMapping("/admin/requests")
-    public String adminRequests() {
-        return "admin/requests";
-    }
+//    @GetMapping("/admin")
+//    public String adminDashboard() {
+//        return "admin/dashboard";
+//    }
+//
+//    @GetMapping("/admin/books")
+//    public String adminBooks() {
+//        return "admin/books";
+//    }
+//ㄴㄴ
+//    @GetMapping("/admin/users")
+//    public String adminUsers() {
+//        return "admin/users";
+//    }
+//
+//    @GetMapping("/admin/loans")
+//    public String adminLoans() {
+//        return "admin/loans";
+//    }
+//
+//    @GetMapping("/admin/events")
+//    public String adminEvents() {
+//        return "admin/events";
+//    }
+//
+//    @GetMapping("/admin/notices")
+//    public String adminNotices() {
+//        return "admin/notices";
+//    }
+//
+//    @GetMapping("/admin/reports")
+//    public String adminReports() {
+//        return "admin/reports";
+//    }
+//
+//    @GetMapping("/admin/requests")
+//    public String adminRequests() {
+//        return "admin/requests";
+//    }
 }

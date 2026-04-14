@@ -10,6 +10,7 @@ import org.study.librarymanagement.reservation.entity.Reservation;
 import org.study.librarymanagement.reservation.mapper.ReservationMapper;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -70,5 +71,49 @@ public class LoanService {
 
     public List<Loan> getMyBorrowingLoans(Long userId) {
         return loanMapper.findMyActiveAndOverdueLoans(userId);
+    }
+
+    public List<Loan> getPendingLoansForAdmin() {
+        return loanMapper.findPendingLoansForAdmin();
+    }
+
+    public void approveLoan(Long loanId) {
+        Loan loan = loanMapper.findByLoanId(loanId);
+        if (loan == null) {
+            throw new RuntimeException("대출 정보를 찾을 수 없습니다.");
+        }
+        if (!"pending".equals(loan.getStatus())) {
+            throw new RuntimeException("승인 가능한 상태가 아닙니다.");
+        }
+
+        int updated = loanMapper.approveLoan(loanId);
+        if (updated == 0) {
+            throw new RuntimeException("대출 승인에 실패했습니다.");
+        }
+
+        bookMapper.updateBookStatus(loan.getBookId(), "borrowed");
+    }
+
+    public void rejectLoan(Long loanId) {
+        Loan loan = loanMapper.findByLoanId(loanId);
+        if (loan == null) {
+            throw new RuntimeException("대출 정보를 찾을 수 없습니다.");
+        }
+        if (!"pending".equals(loan.getStatus())) {
+            throw new RuntimeException("반려 가능한 상태가 아닙니다.");
+        }
+
+        int deleted = loanMapper.rejectLoan(loanId);
+        if (deleted == 0) {
+            throw new RuntimeException("대출 반려에 실패했습니다.");
+        }
+    }
+
+    public List<Loan> getAdminLoanList() {
+        return loanMapper.findAdminLoanList();
+    }
+
+    public Map<String, Integer> getAdminLoanStatus() {
+        return loanMapper.countAdminLoanStatus();
     }
 }
