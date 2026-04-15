@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.study.librarymanagement.event.mapper.EventMapper">
+
+    <sql id="cols">
+        event_id AS eventId,
+        title,
+        description,
+        poster_image AS posterImage,
+        location,
+        DATE_FORMAT(start_at, '%Y-%m-%d') AS startAt,
+        DATE_FORMAT(end_at, '%Y-%m-%d') AS endAt,
+        capacity,
+        view_count AS viewCount,
+        is_active AS isActive,
+        created_by AS createdBy,
+        DATE_FORMAT(created_at, '%Y-%m-%d') AS createdAt,
+        DATEDIFF(start_at, CURDATE()) AS dday
+    </sql>
+
+    <!-- 사용자: 목록 -->
+    <select id="selectEventList" parameterType="map" resultType="EventVO">
+        SELECT <include refid="cols"/>
+        FROM events
+        WHERE is_active = 1
+            <if test="status == 'upcoming'">AND end_at >= NOW()</if>
+            <if test="status == 'past'">AND end_at &lt; NOW()</if>
+            <if test="q != null and q != ''">
+                AND (title LIKE CONCAT('%',#{q},'%')
+                OR description LIKE CONCAT('%',#{q},'%'))
+            </if>
+        ORDER BY
+            <choose>
+                <when test="status == 'past'">start_at DESC</when>
+                <otherwise>start_at ASC</otherwise>
+            </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectEventCount" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM events
+        WHERE is_active = 1
+            <if test="status == 'upcoming'">AND end_at >= NOW()</if>
+            <if test="status == 'past'">AND end_at &lt; NOW()</if>
+            <if test="q != null and q != ''">
+                AND (title LIKE CONCAT('%',#{q},'%')
+                OR description LIKE CONCAT('%',#{q},'%'))
+            </if>
+    </select>
+
+    <!-- 사용자: 상세 -->
+    <select id="selectEventDetail" resultType="EventVO">
+        SELECT <include refid="cols"/>
+        FROM events
+        WHERE event_id = #{eventId} AND is_active = 1
+    </select>
+
+    <!-- 조회수 +1 -->
+    <update id="updateViewCount">
+        UPDATE events SET view_count = view_count + 1
+        WHERE event_id = #{eventId}
+    </update>
+
+    <!-- 관리자: 목록 -->
+    <select id="selectAdminEventList" parameterType="map" resultType="EventVO">
+        SELECT <include refid="cols"/>
+        FROM events
+        WHERE 1=1
+        <if test="q != null and q != ''">
+            AND title LIKE CONCAT('%',#{q},'%')
+        </if>
+        <if test="isActive != null and isActive != ''">
+            AND is_active = #{isActive}
+        </if>
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectAdminEventCount" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM events
+        WHERE 1=1
+        <if test="q != null and q != ''">
+            AND title LIKE CONCAT('%',#{q},'%')
+        </if>
+        <if test="isActive != null and isActive != ''">
+            AND is_active = #{isActive}
+        </if>
+    </select>
+
+    <!-- 관리자: 수정용 단건 -->
+    <select id="selectEventForEdit" resultType="EventVO">
+        SELECT event_id AS eventId, title, description, poster_image AS posterImage,
+            location, DATE_FORMAT(start_at, '%Y-%m-%d') AS startAt, DATE_FORMAT(end_at,   '%Y-%m-%d') AS endAt,
+            capacity, view_count AS viewCount, is_active AS isActive
+        FROM events
+        WHERE event_id = #{eventId}
+    </select>
+
+    <!-- 등록 -->
+    <insert id="insertEvent" parameterType="EventVO" useGeneratedKeys="true" keyProperty="eventId">
+        INSERT INTO events (title, description, poster_image, location,
+            start_at, end_at, capacity, is_active, created_by)
+        VALUES (#{title}, #{description}, #{posterImage}, #{location},
+            #{startAt}, #{endAt}, #{capacity}, 1, #{createdBy})
+    </insert>
+
+    <!-- 수정: 파일이 있을 때만 poster_image 업데이트 -->
+    <update id="updateEvent" parameterType="EventVO">
+        UPDATE events
+        SET title = #{title}, description = #{description}, location = #{location},
+            start_at = #{startAt}, end_at = #{endAt}, capacity = #{capacity}
+            <if test="posterImage != null and posterImage != ''">
+                , poster_image = #{posterImage}
+            </if>
+        WHERE event_id = #{eventId}
+    </update>
+
+    <!-- 삭제 (소프트 삭제) -->
+    <update id="deleteEvent">
+        UPDATE events SET is_active = 0 WHERE event_id = #{eventId}
+    </update>
+
+</mapper>
