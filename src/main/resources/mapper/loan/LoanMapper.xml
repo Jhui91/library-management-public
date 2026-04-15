@@ -93,5 +93,4 @@
                  JOIN books b ON l.book_id = b.book_id
         ORDER BY l.created_at DESC
     </select>
-
 </mapper>

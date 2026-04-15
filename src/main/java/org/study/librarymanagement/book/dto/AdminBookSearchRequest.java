@@ -1,4 +1,4 @@
-package org.study.librarymanagement.admin.dto;
+package org.study.librarymanagement.book.dto;
 
 import lombok.Data;
 

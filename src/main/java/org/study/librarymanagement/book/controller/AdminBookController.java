@@ -1,11 +1,11 @@
-package org.study.librarymanagement.admin.controller;
+package org.study.librarymanagement.book.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.study.librarymanagement.admin.dto.AdminBookSearchRequest;
-import org.study.librarymanagement.admin.service.AdminBookService;
+import org.study.librarymanagement.book.dto.AdminBookSearchRequest;
+import org.study.librarymanagement.book.service.AdminBookService;
 import org.study.librarymanagement.book.entity.Book;
 
 import java.util.Map;

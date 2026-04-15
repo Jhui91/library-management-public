@@ -30,5 +30,5 @@ public interface LoanMapper {
 
     List<Loan> findAdminLoanList();
 
-    Map<String, Integer> countAdminLoanStatus();
+    // Map<String, Integer> countAdminLoanStatus();
 }

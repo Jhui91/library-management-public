@@ -2,7 +2,7 @@ package org.study.librarymanagement.book.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.study.librarymanagement.admin.dto.AdminBookSearchRequest;
+import org.study.librarymanagement.book.dto.AdminBookSearchRequest;
 import org.study.librarymanagement.book.entity.Book;
 
 import java.util.List;

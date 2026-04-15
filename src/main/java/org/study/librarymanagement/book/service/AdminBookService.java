@@ -1,8 +1,8 @@
-package org.study.librarymanagement.admin.service;
+package org.study.librarymanagement.book.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.study.librarymanagement.admin.dto.AdminBookSearchRequest;
+import org.study.librarymanagement.book.dto.AdminBookSearchRequest;
 import org.study.librarymanagement.book.entity.Book;
 import org.study.librarymanagement.book.mapper.BookMapper;
 

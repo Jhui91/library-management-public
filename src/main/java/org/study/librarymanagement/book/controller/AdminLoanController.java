@@ -1,4 +1,4 @@
-package org.study.librarymanagement.admin.controller;
+package org.study.librarymanagement.book.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;

@@ -114,6 +114,7 @@ public class LoanService {
     }
 
     public Map<String, Integer> getAdminLoanStatus() {
-        return loanMapper.countAdminLoanStatus();
+        return null;
+        // return loanMapper.countAdminLoanStatus();
     }
 }
