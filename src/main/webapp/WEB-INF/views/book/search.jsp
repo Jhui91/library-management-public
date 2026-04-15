@@ -10,7 +10,7 @@
 <%-- 검색 히어로 --%>
 <div class="search-hero" style="margin:-1.5rem calc(var(--container-px)*-1) 0;padding:3rem var(--container-px)">
   <h1>검색어를 입력해 주세요</h1>
-  <form action="${ctx}/search-results" method="get" class="search-input-wrap">
+ <form action="${ctx}/search-results" method="get" class="search-input-wrap">
     <input type="text" name="q" class="search-input-xl"
            placeholder="검색어를 입력해 주세요"
            value="${fn:escapeXml(param.q)}" autofocus autocomplete="off">
@@ -29,7 +29,7 @@
     <span style="color:var(--border)">|</span>
     <a href="${ctx}/search-results?field=publisher&q=" style="font-size:.875rem;color:var(--muted-fg)">발행처</a>
     <span style="color:var(--border)">|</span>
-    <a href="${ctx}/search-results?field=isbn&q="    style="font-size:.875rem;color:var(--muted-fg)">ISBN</a>
+    <a href="${ctx}/api/search-results?field=isbn&q="    style="font-size:.875rem;color:var(--muted-fg)">ISBN</a>
   </div>
 </div>
 

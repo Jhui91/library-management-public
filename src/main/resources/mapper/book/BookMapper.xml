@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.study.librarymanagement.book.mapper.BookMapper">
+
+    <select id="findById" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT *
+        FROM books
+        WHERE book_id = #{bookId}
+    </select>
+
+    <select id="findByIsbn" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT *
+        FROM books
+        WHERE isbn = #{isbn}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO books (
+            title, author, publisher, pubdate, isbn,
+            category, call_number, location,
+            image, link, description,
+            material_type, status,
+            total_copies, available_copies, loan_count
+        ) VALUES (
+                     #{title}, #{author}, #{publisher}, #{pubdate}, #{isbn},
+                     #{category}, #{callNumber}, #{location},
+                     #{image}, #{link}, #{description},
+                     'book', 'available',
+                     1, 1, 0
+                 )
+    </insert>
+
+    <select id="searchTop5" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT *
+        FROM books
+        WHERE title LIKE CONCAT('%', #{keyword}, '%')
+            LIMIT 5
+    </select>
+
+    <update id="updateBookStatus">
+        UPDATE books
+        SET status = #{status}
+        WHERE book_id = #{bookId}
+    </update>
+
+    <select id="findAdminBooks" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT *
+        FROM books
+        WHERE is_deleted = 0
+
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+
+        <if test="q != null and q != ''">
+            AND (
+            title LIKE CONCAT('%', #{q}, '%')
+            OR author LIKE CONCAT('%', #{q}, '%')
+            OR isbn LIKE CONCAT('%', #{q}, '%')
+            )
+        </if>
+
+        ORDER BY book_id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countAdminBooks" resultType="int">
+        SELECT COUNT(*)
+        FROM books
+        WHERE is_deleted = 0
+
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+
+        <if test="q != null and q != ''">
+            AND (
+            title LIKE CONCAT('%', #{q}, '%')
+            OR author LIKE CONCAT('%', #{q}, '%')
+            OR isbn LIKE CONCAT('%', #{q}, '%')
+            )
+        </if>
+    </select>
+
+    <insert id="insertAdminBook">
+        INSERT INTO books (
+            title, author, publisher, isbn, pubdate,
+            call_number, location, category, image, description,
+            total_copies, available_copies, status,
+            material_type, loan_count, is_deleted, created_at
+        ) VALUES (
+                     #{title}, #{author}, #{publisher}, #{isbn}, #{pubdate},
+                     #{callNumber}, #{location}, #{category}, #{image}, #{description},
+                     1, 1, 'available',
+                     'book', 0, 0, NOW()
+                 )
+    </insert>
+
+    <update id="updateAdminBook">
+        UPDATE books
+        SET title = #{title},
+            author = #{author},
+            publisher = #{publisher},
+            isbn = #{isbn},
+            pubdate = #{pubdate},
+            call_number = #{callNumber},
+            location = #{location},
+            category = #{category},
+            image = #{image},
+            description = #{description}
+        WHERE book_id = #{bookId}
+    </update>
+
+    <update id="softDeleteBook">
+        UPDATE books
+        SET is_deleted = 1
+        WHERE book_id = #{bookId}
+    </update>
+
+</mapper>

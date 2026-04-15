@@ -52,7 +52,7 @@
             <tr>
               <td style="white-space:nowrap;color:var(--muted-fg)">${loan.createdAt}</td>
               <td style="font-weight:var(--fw-medium)">${fn:escapeXml(loan.userName)}</td>
-              <td><a href="${ctx}/book/${loan.bookId}" style="color:var(--primary)" target="_blank">${fn:escapeXml(loan.bookTitle)}</a></td>
+              <td><a href="${ctx}/book/${loan.bookId}/view" style="color:var(--primary)" target="_blank">${fn:escapeXml(loan.bookTitle)}</a></td>
               <td style="color:var(--muted-fg)">${fn:escapeXml(loan.author)}</td>
               <td><code style="font-size:.8125rem">${fn:escapeXml(loan.isbn)}</code></td>
               <td>
@@ -90,7 +90,7 @@
             <c:forEach var="loan" items="${loanList}">
               <tr>
                 <td>${fn:escapeXml(loan.userName)}</td>
-                <td><a href="${ctx}/book/${loan.bookId}" style="color:var(--primary)" target="_blank">${fn:escapeXml(loan.bookTitle)}</a></td>
+                <td><a href="${ctx}/book/${loan.bookId}/view" style="color:var(--primary)" target="_blank">${fn:escapeXml(loan.bookTitle)}</a></td>
                 <td style="color:var(--muted-fg)">${loan.loanDate}</td>
                 <td><span style="${loan.status eq 'overdue' ? 'color:var(--destructive);font-weight:var(--fw-semibold)' : ''}">${loan.dueDate}</span></td>
                 <td>

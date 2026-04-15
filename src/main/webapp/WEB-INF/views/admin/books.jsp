@@ -14,9 +14,11 @@
   <div class="admin-toolbar">
     <select class="form-select" style="width:7rem" id="statusFilter" onchange="applyFilter()">
       <option value="">전체 상태</option>
-      <option value="AVAILABLE" ${param.status eq 'AVAILABLE' ? 'selected':''}>대출 가능</option>
-      <option value="BORROWED"  ${param.status eq 'BORROWED'  ? 'selected':''}>대출 중</option>
-      <option value="LOST"      ${param.status eq 'LOST'      ? 'selected':''}>분실</option>
+    <option value="available" ${param.status eq 'available' ? 'selected':''}>대출 가능</option>
+<option value="borrowed"  ${param.status eq 'borrowed'  ? 'selected':''}>대출 중</option>
+<option value="lost"      ${param.status eq 'lost'      ? 'selected':''}>분실</option>
+<option value="reserved"  ${param.status eq 'reserved'  ? 'selected':''}>예약 중</option>
+<option value="damaged"   ${param.status eq 'damaged'   ? 'selected':''}>파손</option>
     </select>
     <input type="text" class="form-input admin-search-input" id="searchInput"
            placeholder="제목·저자·ISBN 검색" value="${fn:escapeXml(param.q)}">
@@ -39,14 +41,16 @@
                     <c:otherwise><div class="img-ph img-ph-cover" style="width:2.5rem;height:3.25rem;border-radius:var(--radius-sm)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div></c:otherwise>
                   </c:choose>
                 </td>
-                <td><a href="${ctx}/book/${b.bookId}" style="color:var(--primary)" target="_blank">${fn:escapeXml(b.title)}</a></td>
+                <td><a href="${ctx}/book/${b.bookId}/view" style="color:var(--primary)" target="_blank">${fn:escapeXml(b.title)}</a></td>
                 <td>${fn:escapeXml(b.author)}</td>
                 <td style="color:var(--muted-fg)">${fn:escapeXml(b.publisher)}</td>
                 <td>
                   <c:choose>
-                    <c:when test="${b.status eq 'AVAILABLE'}"><span class="badge badge-available">대출 가능</span></c:when>
-                    <c:when test="${b.status eq 'BORROWED'}"> <span class="badge badge-borrowed" >대출 중</span></c:when>
-                    <c:when test="${b.status eq 'LOST'}">     <span class="badge badge-danger"   >분실</span></c:when>
+                   <c:when test="${b.status eq 'available'}"><span class="badge badge-available">대출 가능</span></c:when>
+<c:when test="${b.status eq 'borrowed'}"><span class="badge badge-borrowed">대출 중</span></c:when>
+<c:when test="${b.status eq 'reserved'}"><span class="badge badge-secondary">예약 중</span></c:when>
+<c:when test="${b.status eq 'lost'}"><span class="badge badge-danger">분실</span></c:when>
+<c:when test="${b.status eq 'damaged'}"><span class="badge badge-danger">파손</span></c:when>
                     <c:otherwise><span class="badge badge-secondary">${b.status}</span></c:otherwise>
                   </c:choose>
                 </td>
@@ -97,6 +101,20 @@
         </div>
         <div class="form-group" style="margin:0"><label class="form-label">표지 이미지 URL</label><input type="url" name="image" class="form-input" placeholder="https://..."></div>
       </div>
+      <div class="form-group" style="margin:0">
+  <label class="form-label">소장처</label>
+  <input type="text" name="location" class="form-input">
+</div>
+
+<div class="form-group" style="margin:0">
+  <label class="form-label">카테고리</label>
+  <input type="text" name="category" class="form-input">
+</div>
+
+<div class="form-group" style="margin:0">
+  <label class="form-label">설명</label>
+  <textarea name="description" class="form-input" rows="4"></textarea>
+</div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" data-modal-close>취소</button>
         <button type="submit" class="btn btn-primary">등록</button>
