@@ -99,8 +99,7 @@
           <div class="form-group" style="margin:0"><label class="form-label">발행년도</label><input type="number" name="pubdate" class="form-input" min="1900" max="2099"></div>
           <div class="form-group" style="margin:0"><label class="form-label">청구기호</label><input type="text" name="callNumber" class="form-input"></div>
         </div>
-        <div class="form-group" style="margin:0"><label class="form-label">표지 이미지 URL</label><input type="url" name="image" class="form-input" placeholder="https://..."></div>
-      </div>
+          <div class="form-group" style="margin:0"><label class="form-label">표지 이미지 URL</label><input type="url" name="image" class="form-input" placeholder="https://..."></div>
       <div class="form-group" style="margin:0">
   <label class="form-label">소장처</label>
   <input type="text" name="location" class="form-input">
@@ -118,6 +117,7 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" data-modal-close>취소</button>
         <button type="submit" class="btn btn-primary">등록</button>
+      </div>
       </div>
     </form>
   </div>
