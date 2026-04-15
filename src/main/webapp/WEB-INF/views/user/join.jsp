@@ -80,7 +80,7 @@
           <div class="form-group">
             <label class="form-label" for="password">비밀번호 <span class="form-required">*</span></label>
             <div class="pw-input-wrap">
-              <input type="password" id="password" name="password_hash" class="form-input"
+              <input type="password" id="password" name="passwordHash" class="form-input"
                      placeholder="8자 이상, 영문+숫자+특수문자 조합"
                      minlength="8" required autocomplete="new-password">
               <button type="button" class="pw-toggle-btn" data-target="password">

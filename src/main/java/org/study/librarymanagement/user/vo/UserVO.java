@@ -10,23 +10,23 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserVO {
-    private String user_id,
+    private String userId,
     name,
     email ,
-    password_hash,
+    passwordHash,
     phone,
     address ,
     role,
     status,
     grade,
-    sns_provider,
-    sns_id ,
-    sns_email ,
-    email_verified,
-    terms_agreed,
-    privacy_agreed,
-    last_login_at,
-    is_deleted,
-    created_at ,
-    updated_at;
+    snsProvider,
+    snsId ,
+    snsEmail ,
+    emailVerified,
+    termsAgreed,
+    privacyAgreed,
+    lastLoginAt,
+    isDeleted,
+    createdAt ,
+    updatedAt;
 }
