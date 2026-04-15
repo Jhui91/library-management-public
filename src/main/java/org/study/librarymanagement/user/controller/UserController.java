@@ -141,7 +141,7 @@ public class UserController {
         log.info("비밀번호 일치 여부: {}", match);
 
         if (match) {
-            session.setAttribute("logInChk", "success");
+            session.setAttribute("logInChk", "ok");
             session.setAttribute("uvo", uvo);
             return "redirect:/";
         }
@@ -149,8 +149,9 @@ public class UserController {
         return "user/login";
     }
 
-    @GetMapping("/logout")
+    @RequestMapping("/logout")
     public String logout(HttpSession session) {
+        System.out.println("logout 진입");
         UserVO uvo = (UserVO) session.getAttribute("uvo");
         if (uvo != null) {
             if ("kakao".equals(uvo.getSnsProvider())) {
@@ -161,7 +162,7 @@ public class UserController {
                 NaverLogoutUtil.logoutByAccessToken(accessToken);
             }
         }
-        session.invalidate();
+        session.invalidate();  // 로그인 정보, 소셜 로그인 토큰, 세션 초기화
         return "redirect:/";
     }
 
