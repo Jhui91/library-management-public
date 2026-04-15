@@ -2,8 +2,8 @@ package org.study.librarymanagement.admin.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.study.librarymanagement.admin.dto.BookDto;
 import org.study.librarymanagement.admin.mapper.AdminBookMapper;
-import org.study.librarymanagement.admin.vo.booksVO;
 
 import java.util.List;
 
@@ -24,7 +24,7 @@ public class AdminBookServiceImpl implements AdminBookService {
     }
 
     @Override
-    public List<booksVO> getRecentBooks(int limit) {
+    public List<BookDto> getRecentBooks(int limit) {
         return adminBookMapper.getRecentBooks(limit);
     }
 }

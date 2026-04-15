@@ -111,11 +111,13 @@
       </c:if>
     </div>
 
+  </div>
+</div>
+
+<div style="margin-top:1.25rem;text-align:center">
     <a href="${ctx}/events-list" class="btn btn-outline btn-full" style="margin-top:1rem">
       목록으로
     </a>
-  </div>
-
 </div>
 
 <%@ include file="/WEB-INF/views/layout/footer.jsp" %>

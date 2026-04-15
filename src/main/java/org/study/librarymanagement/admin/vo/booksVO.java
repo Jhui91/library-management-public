@@ -11,7 +11,7 @@ import lombok.Setter;
 @AllArgsConstructor
 
 public class booksVO {
-    private String 	book_id,
+    private String book_id,
     title,
     author ,
     publisher,
@@ -31,5 +31,4 @@ public class booksVO {
     loan_count,
     is_deleted ,
     created_at;
-
 }

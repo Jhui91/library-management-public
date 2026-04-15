@@ -20,7 +20,7 @@
   </span>
 </nav>
 
-<div class="card" style="max-width:52rem;margin:0 auto">
+<div class="card">
 
   <%-- 헤더 --%>
   <div class="notice-detail-header">
@@ -79,7 +79,7 @@
 </div>
 
 <div style="margin-top:1.25rem;text-align:center">
-  <a href="${ctx}/notices" class="btn btn-outline">목록으로</a>
+  <a href="${ctx}/notices" class="btn btn-outline btn-full">목록으로</a>
 </div>
 
 <%@ include file="/WEB-INF/views/layout/footer.jsp" %>

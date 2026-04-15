@@ -10,6 +10,7 @@ public interface EventService {
     List<EventVO> selectEventList(Map<String, Object> params);
     int selectEventCount(Map<String, Object> params);
     EventVO selectEventDetail(Long eventId);
+    List<EventVO> selectRecentEvents();
 
     List<EventVO> selectAdminEventList(Map<String, Object> params);
     int selectAdminEventCount(Map<String, Object> params);
