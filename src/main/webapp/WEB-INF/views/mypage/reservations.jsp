@@ -7,7 +7,9 @@
 <%@ include file="/WEB-INF/views/layout/header.jsp" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<div class="mypage-wrap">
+<div class="my-layout">
+<%@ include file="/WEB-INF/views/mypage/_sidebar.jsp" %>
+<div class="my-content">
   <h1 style="margin-bottom:1.5rem;">내 예약 목록</h1>
 
   <c:choose>
@@ -83,6 +85,7 @@
       </div>
     </c:otherwise>
   </c:choose>
+  </div>
 </div>
 
 <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
