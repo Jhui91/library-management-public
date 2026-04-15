@@ -5,6 +5,47 @@
 <c:set var="pageTitle" value="대시보드" scope="request"/>
 <%@ include file="/WEB-INF/views/admin/layout/header.jsp" %>
 
+<style>
+.bar-chart{
+  height: 220px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px 0 0;
+}
+
+.bar-wrap{
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.bar-value{
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.bar-fill{
+  width: 100%;
+  max-width: 82px;
+  border-radius: 8px 8px 0 0;
+  transition: height .6s ease;
+
+  height: 0;
+}
+
+.bar-label{
+  margin-top: 8px;
+  font-size: 13px;
+  color: #64748b;
+  text-align: center;
+}
+</style>
 <div style="margin-bottom:1.5rem">
   <h1 style="font-size:1.5rem;font-weight:var(--fw-bold);margin-bottom:.25rem">대시보드</h1>
   <p style="font-size:.875rem;color:var(--muted-fg)">도서관 운영 현황을 한눈에 확인하세요</p>
