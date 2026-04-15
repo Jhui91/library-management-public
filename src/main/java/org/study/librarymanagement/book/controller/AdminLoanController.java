@@ -17,13 +17,13 @@ public class AdminLoanController {
     private final LoanService loanService;
     private final ReservationService reservationService;
 
-    @GetMapping("/loans")
-    public String loanManage(Model model) {
-        model.addAttribute("pendingList", loanService.getPendingLoansForAdmin());
-        model.addAttribute("loanList", loanService.getAdminLoanList());
-        model.addAttribute("stats", loanService.getAdminLoanStatus());
-        return "admin/loans";
-    }
+//    @GetMapping("/loans")
+//    public String loanManage(Model model) {
+//        model.addAttribute("pendingList", loanService.getPendingLoansForAdmin());
+//        model.addAttribute("loanList", loanService.getAdminLoanList());
+//        model.addAttribute("stats", loanService.getAdminLoanStatus());
+//        return "admin/loans";
+//    }
 
     @PostMapping("/loans/{id}/approve")
     @ResponseBody
