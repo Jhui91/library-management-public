@@ -7,7 +7,9 @@
 <%@ include file="/WEB-INF/views/layout/header.jsp" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<div class="mypage-wrap">
+<div class="my-layout">
+<%@ include file="/WEB-INF/views/mypage/_sidebar.jsp" %>
+<div class="my-content">
   <h1 style="margin-bottom:1.5rem;">내 대출 목록</h1>
 
   <%-- 승인 대기 섹션 --%>
@@ -99,13 +101,13 @@
                         </span>
                       </p>
                     </c:when>
-                    <otherwise>
+                    <c:otherwise>
                       <p style="margin:0 0 .5rem 0;">
                         <span style="display:inline-block; padding:.25rem .5rem; background:#d1e7dd; color:#0f5132; border-radius:999px; font-size:.875rem;">
                           대출 중
                         </span>
                       </p>
-                    </otherwise>
+                    </c:otherwise>
                   </c:choose>
 
                   <div style="display:flex; gap:.5rem; align-items:center;">
@@ -139,6 +141,7 @@
       </c:otherwise>
     </c:choose>
   </section>
+  </div>
 </div>
 
 <script src="https://code.jquery.com/jquery-4.0.0.js"></script>

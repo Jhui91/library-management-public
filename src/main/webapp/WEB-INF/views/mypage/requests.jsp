@@ -2,10 +2,13 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="pageTitle" value="희망도서 신청" scope="request"/>
+<c:set var="pageCss" value="mypage.css" scope="request"/>
 <%@ include file="/WEB-INF/views/layout/header.jsp" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<div class="mypage-wrap">
+<div class="my-layout">
+<%@ include file="/WEB-INF/views/mypage/_sidebar.jsp" %>
+<div class="my-content">
   <h1 style="margin-bottom:1rem;">희망도서 신청</h1>
 
   <div style="border:1px solid #ddd; border-radius:12px; padding:1rem; margin-bottom:2rem;">
@@ -70,6 +73,7 @@
       </div>
     </c:otherwise>
   </c:choose>
+  </div>
 </div>
 
 <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
