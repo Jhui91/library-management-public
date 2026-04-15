@@ -9,7 +9,7 @@
 <c:set var="user" value="${sessionScope.loginUser}"/>
 
 <%--<c:if test="${empty user}">--%>
-<%--  <c:redirect url="login"/>--%>
+<%--  <c:redirect url="/user/login"/>--%>
 <%--</c:if>--%>
 
 <div class="my-layout">

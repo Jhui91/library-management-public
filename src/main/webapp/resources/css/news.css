@@ -231,7 +231,7 @@
    행사 상세 (EventDetail)
    ══════════════════════════════════════════════════ */
 .event-detail-hero {
-  aspect-ratio: 16 / 9;
+  width: 100%;
   border-radius: var(--radius-lg);
   overflow: hidden;
   position: relative;

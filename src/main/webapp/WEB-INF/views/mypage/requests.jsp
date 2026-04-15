@@ -100,7 +100,14 @@
                    data-link="${book.link || ''}"
                    data-discount="${book.discount || 0}">
                 <div style="margin-bottom:.75rem;">
-                  ${book.image ? `<img src="${book.image}" style="width:100%; height:220px; object-fit:cover; border-radius:8px;">` : `<div style="width:100%; height:220px; background:#f3f3f3; border-radius:8px; display:flex; align-items:center; justify-content:center;">표지 없음</div>`}
+                  <c:choose>
+                    <c:when test="${not empty book.image}">
+                      <img src="${book.image}" style="width:100%; height:220px; object-fit:cover; border-radius:8px;">
+                    </c:when>
+                    <c:otherwise>
+                      <div style="width:100%; height:220px; background:#f3f3f3; border-radius:8px; display:flex; align-items:center; justify-content:center;">표지 없음</div>
+                    </c:otherwise>
+                  </c:choose>
                 </div>
                 <h4 style="margin:0 0 .5rem 0;">${book.title || ''}</h4>
                 <p style="margin:0 0 .25rem 0;">${book.author || ''}</p>

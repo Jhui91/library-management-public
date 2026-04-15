@@ -37,6 +37,10 @@ public class EventServiceImpl implements EventService {
         return event;
     }
 
+    @Override
+    public List<EventVO> selectRecentEvents() {
+        return eventMapper.selectRecentEvents();
+    }
 
     @Override
     public List<EventVO> selectAdminEventList(Map<String, Object> params) {

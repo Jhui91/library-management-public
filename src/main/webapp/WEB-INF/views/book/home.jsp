@@ -180,7 +180,7 @@
                     <div>
                       <p class="notice-title">${fn:escapeXml(notice.title)}</p>
                       <p class="notice-date">
-                        <${fn:substring(notice.createdAt, 0, 10)}
+                        ${fn:substring(notice.createdAt, 0, 10)}
                       </p>
                     </div>
                     <svg class="notice-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
@@ -214,7 +214,7 @@
                 <div class="event-thumb-wrap">
                   <c:choose>
                     <c:when test="${not empty ev.posterImage}">
-                      <img src="${fn:escapeXml(ev.posterImage)}" alt="${fn:escapeXml(ev.title)}" loading="lazy">
+                      <img src="${ctx}/upload/${fn:escapeXml(ev.posterImage)}" alt="${fn:escapeXml(ev.title)}">
                     </c:when>
                     <c:otherwise>
                       <%-- 이미지 없어도 동일한 크기 공간 유지 --%>
@@ -226,7 +226,13 @@
                   </c:choose>
                 </div>
                 <div class="event-info">
-                  <div class="event-category">${fn:escapeXml(ev.category)}</div>
+                  <div class="event-date">
+                  <c:choose>
+                    <c:when test="${ev.dday eq 0}"> <span class="badge badge-danger"   style="font-size:.875rem;padding:.25rem .875rem">오늘</span></c:when>
+                    <c:when test="${ev.dday gt 0}"> <span class="badge badge-primary"  style="font-size:.875rem;padding:.25rem .875rem">D-${ev.dday}</span></c:when>
+                    <c:otherwise> <span class="badge badge-secondary" style="font-size:.875rem;padding:.25rem .875rem">종료</span></c:otherwise>
+                  </c:choose>
+                  </div>
                   <p class="event-title-sm">${fn:escapeXml(ev.title)}</p>
                   <p class="event-more-link">자세히보기 →</p>
                 </div>
@@ -313,7 +319,7 @@
     <c:choose>
       <c:when test="${not empty newBookList}">
         <c:forEach var="book" items="${newBookList}" begin="0" end="3">
-          <a href="${ctx}/book/${book.bookId}" class="book-grid-item">
+          <a href="${ctx}/book/${book.bookId}/view" class="book-grid-item">
             <div class="book-cover">
               <div class="book-cover-inner">
                 <c:choose>

@@ -13,6 +13,7 @@ public interface EventMapper {
     int selectEventCount(Map<String, Object> params);
     EventVO selectEventDetail(@Param("eventId") Long eventId);
     void updateViewCount(@Param("eventId") Long eventId);
+    List<EventVO> selectRecentEvents();
 
     /* 관리자 */
     List<EventVO> selectAdminEventList(Map<String, Object> params);
