@@ -4,13 +4,35 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="org.study.librarymanagement.user.mapper.UserMapper">
+    <sql id="cols">
+        user_id AS userId,
+        name,
+        email,
+        password_hash AS passwordHash,
+        phone,
+        address,
+        role,
+        status,
+        grade,
+        current_loan_count AS currentLoanCount,
+        sns_provider AS snsProvider,
+        sns_id AS snsId,
+        sns_email AS snsEmail,
+        email_verified AS emailVerified,
+        terms_agreed AS termsAgreed,
+        privacy_agreed AS privacyAgreed,
+        last_login_at AS lastLoginAt,
+        is_deleted AS isDeleted,
+        created_at AS createdAt
+    </sql>
+
     <select id="getUserDetail" parameterType="UserVO" resultType="UserVO">
         select * from users where email = #{email}
     </select>
     <!-- 회원가입 -->
     <insert id="getUserJoinOK" parameterType="UserVO">
         insert into users (name, email, password_hash, phone, address, created_at)
-        values(#{name}, #{email}, #{password_hash}, #{phone}, #{address}, now())
+        values(#{name}, #{email}, #{passwordHash}, #{phone}, #{address}, now())
     </insert>
     <select id="findByPhoneNumber" parameterType="String" resultType="UserVO">
         select * from users where phone = #{phone}
@@ -18,13 +40,13 @@
     <!-- sns기존회원   -->
     <update id="updateSnsInfo" parameterType="UserVO">
         update users
-        set sns_provider=#{sns_provider}, email = #{email}, sns_email = #{sns_email}
+        set sns_provider=#{snsProvider}, email = #{email}, sns_email = #{snsEmail}
         where phone = #{phone}
     </update>
     <!--  sns신규회원  -->
     <insert id="getUserSnsJoinOK" parameterType="UserVO">
         insert into users (name, email, sns_provider, password_hash, phone, address, created_at)
-        values(#{name}, #{email}, #{sns_provider}, #{password_hash}, #{phone}, #{address}, now())
+        values(#{name}, #{email}, #{snsProvider}, #{passwordHash}, #{phone}, #{address}, now())
     </insert>
     <!-- email 중복확인 -->
     <select id="checkEmail" parameterType="String" resultType="int">

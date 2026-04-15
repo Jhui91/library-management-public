@@ -59,17 +59,17 @@ public class UserController {
             if (userVO != null) {
                 // 일반 기존 회원이면 수정
                 // kakao로 로그인
-                userVO.setSns_provider("kakao");
-                userVO.setSns_email(kakaoUserVO.getKakao_account().getEmail());
+                userVO.setSnsProvider("kakao");
+                userVO.setSnsEmail(kakaoUserVO.getKakao_account().getEmail());
                 userService.updateSnsInfo(userVO);
             }else{
                 // 신규 회원 삽입
                 userVO = new UserVO();
-                userVO.setUser_id(kakaoUserVO.getId());
+                userVO.setUserId(kakaoUserVO.getId());
                 userVO.setName(kakaoUserVO.getKakao_account().getName());
                 userVO.setPhone(phone);
                 userVO.setEmail(kakaoUserVO.getKakao_account().getEmail());
-                userVO.setSns_provider("kakao");
+                userVO.setSnsProvider("kakao");
                 userService.getUserSnsJoinOK(userVO);
             }
             session.setAttribute("logInChk", "ok");
@@ -103,15 +103,15 @@ public class UserController {
             // 전화번호로 기존회원 조회
             UserVO userVO = userService.findByPhoneNumber(phone);
             if (userVO != null) {
-                userVO.setSns_provider("naver");
-                userVO.setSns_email(naverUserVO.getResponse().getEmail());
+                userVO.setSnsProvider("naver");
+                userVO.setSnsEmail(naverUserVO.getResponse().getEmail());
                 userService.updateSnsInfo(userVO);
             }else {
                 userVO = new UserVO();
                 userVO.setName(naverUserVO.getResponse().getName());
                 userVO.setPhone(phone);
                 userVO.setEmail(naverUserVO.getResponse().getEmail());
-                userVO.setSns_provider("naver");
+                userVO.setSnsProvider("naver");
                 userService.getUserSnsJoinOK(userVO);
             }
             session.setAttribute("logInChk", "ok");
@@ -126,7 +126,7 @@ public class UserController {
     @PostMapping("/loginok")
     public String loginok(UserVO userVO, HttpSession session, Model model) {
         log.info("email: {}", userVO.getEmail());
-        log.info("password_hash 입력값: {}", userVO.getPassword_hash());
+        log.info("password_hash 입력값: {}", userVO.getPasswordHash());
 
         UserVO uvo = userService.getUserDetail(userVO);
         log.info("DB 조회 결과: {}", uvo);
@@ -136,8 +136,8 @@ public class UserController {
             return "user/login";
         }
 
-        log.info("DB password_hash: {}", uvo.getPassword_hash());
-        boolean match = passwordEncoder.matches(userVO.getPassword_hash(), uvo.getPassword_hash());
+        log.info("DB password_hash: {}", uvo.getPasswordHash());
+        boolean match = passwordEncoder.matches(userVO.getPasswordHash(), uvo.getPasswordHash());
         log.info("비밀번호 일치 여부: {}", match);
 
         if (match) {
@@ -153,16 +153,16 @@ public class UserController {
     public String logout(HttpSession session) {
         UserVO uvo = (UserVO) session.getAttribute("uvo");
         if (uvo != null) {
-            if ("kakao".equals(uvo.getSns_provider())) {
+            if ("kakao".equals(uvo.getSnsProvider())) {
                 String accessToken = (String) session.getAttribute("kakaoAccessToken");
                 KakaologoutUtil.logoutByAccessToken(accessToken);
-            } else if ("naver".equals(uvo.getSns_provider())) {
+            } else if ("naver".equals(uvo.getSnsProvider())) {
                 String accessToken = (String) session.getAttribute("naverAccessToken");
                 NaverLogoutUtil.logoutByAccessToken(accessToken);
             }
         }
-    session.invalidate();
-    return "redirect:/";
+        session.invalidate();
+        return "redirect:/";
     }
 
     @GetMapping("/check-email")
@@ -177,7 +177,7 @@ public class UserController {
     @PostMapping("/joinok")
     public String joinok(UserVO userVO, Model model) {
         try{
-            userVO.setPassword_hash(passwordEncoder.encode(userVO.getPassword_hash()));
+            userVO.setPasswordHash(passwordEncoder.encode(userVO.getPasswordHash()));
             int result = userService.getUserJoinOK(userVO);
                 if (result > 0) {
                     return "redirect:/user/login";
@@ -201,7 +201,7 @@ public class UserController {
         }
         boolean match = passwordEncoder.matches(
                 // 입력한 비밀번호, 암호화된 비밀번호 확인
-                password,loginUser.getPassword_hash()
+                password,loginUser.getPasswordHash()
         );
         if (match) {
             return ResponseEntity.ok().build();
