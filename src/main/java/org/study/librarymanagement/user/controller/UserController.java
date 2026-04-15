@@ -125,18 +125,18 @@ public class UserController {
 
     @PostMapping("/loginok")
     public String loginok(UserVO userVO, HttpSession session, Model model) {
-        log.info("email: {}", userVO.getEmail());
-        log.info("password_hash 입력값: {}", userVO.getPasswordHash());
+        //log.info("email: {}", userVO.getEmail());
+        //log.info("password_hash 입력값: {}", userVO.getPasswordHash());
 
         UserVO uvo = userService.getUserDetail(userVO);
-        log.info("DB 조회 결과: {}", uvo);
+        //log.info("DB 조회 결과: {}", uvo);
 
         if (uvo == null) {
             model.addAttribute("errorMsg", "이메일 또는 비밀번호가 올바르지 않습니다.");
             return "user/login";
         }
 
-        log.info("DB password_hash: {}", uvo.getPasswordHash());
+        //log.info("DB password_hash: {}", uvo.getPasswordHash());
         boolean match = passwordEncoder.matches(userVO.getPasswordHash(), uvo.getPasswordHash());
         log.info("비밀번호 일치 여부: {}", match);
 

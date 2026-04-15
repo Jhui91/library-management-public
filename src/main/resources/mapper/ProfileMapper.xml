@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="oorg.study.librarymanagement.mypage.mapper.ProfileMapper">
+    <sql id="cols">
+        user_id AS userId,
+        name,
+        email,
+        password_hash AS passwordHash,
+        phone,
+        address,
+        role,
+        status,
+        grade,
+        current_loan_count AS currentLoanCount,
+        sns_provider AS snsProvider,
+        sns_id AS snsId,
+        sns_email AS snsEmail,
+        email_verified AS emailVerified,
+        terms_agreed AS termsAgreed,
+        privacy_agreed AS privacyAgreed,
+        last_login_at AS lastLoginAt,
+        is_deleted AS isDeleted,
+        created_at AS createdAt
+    </sql>
+
+    <select id="getProfileList" parameterType="String" resultType="ProfileVO">
+        select * from users where email = #{email}
+    </select>
+</mapper>

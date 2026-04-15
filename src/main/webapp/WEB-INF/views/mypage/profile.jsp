@@ -6,7 +6,7 @@
 <c:set var="pageCss"   value="mypage.css" scope="request"/>
 <%@ include file="/WEB-INF/views/layout/header.jsp" %>
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
-<c:set var="user" value="${sessionScope.loginUser}"/>
+<c:set var="user" value="${sessionScope.uvo}"/>
 <%--<c:if test="${empty sessionScope.loginUser}"><c:redirect url="/login"/></c:if>--%>
 
 <div class="my-layout">
