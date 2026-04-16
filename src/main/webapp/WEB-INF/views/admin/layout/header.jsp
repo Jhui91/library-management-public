@@ -18,7 +18,7 @@
 </head>
 <body>
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
-<c:set var="user" value="${sessionScope.loginUser}"/>
+<c:set var="user" value="${sessionScope.uvo}"/>
 <c:set var="uri"  value="${pageContext.request.requestURI}"/>
 
 <%-- 권한 체크 --%>

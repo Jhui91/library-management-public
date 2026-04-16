@@ -41,17 +41,17 @@
           <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem">
             <span class="badge badge-primary" style="font-size:.75rem;padding:.1875rem .75rem">${user.role eq 'admin' ? '관리자' : '일반회원'}</span>
             <span style="font-size:.875rem;color:var(--muted-fg)">
-              가입일: ${not empty user.joinDate ? user.joinDate : '2024-01-15'}
+              가입일: ${not empty user.createdAt ? user.createdAt : '2024-01-15'}
             </span>
           </div>
           <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;font-size:.875rem;color:var(--muted-fg)">
             <span style="display:flex;align-items:center;gap:.375rem">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              대출 가능: <strong style="color:var(--fg)">5권 / 5권</strong>
+              대출 가능: <strong style="color:var(--fg)">5권 / ${user.grade eq 'regular' ? '5' : '3'}권</strong>
             </span>
             <span style="display:flex;align-items:center;gap:.375rem">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              대출 기간: <strong style="color:var(--fg)">14일</strong>
+              대출 기간: <strong style="color:var(--fg)">${user.grade eq 'regular' ? '14' : '7'}일</strong>
             </span>
           </div>
         </div>

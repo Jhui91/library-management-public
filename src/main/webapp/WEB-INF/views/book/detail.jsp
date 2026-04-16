@@ -7,7 +7,7 @@
 <c:set var="pageCss"   value="book.css" scope="request"/>
 <%@ include file="/WEB-INF/views/layout/header.jsp" %>
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
-<c:set var="user" value="${sessionScope.loginUser}"/>
+<c:set var="user" value="${sessionScope.uvo}"/>
 
 <%-- 뒤로가기 --%>
 <div style="margin-bottom:1.25rem">

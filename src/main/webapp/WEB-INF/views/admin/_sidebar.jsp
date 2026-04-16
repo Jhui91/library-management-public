@@ -63,9 +63,9 @@
 
   <div class="admin-sidebar-footer">
     <div class="admin-user-row">
-      <div class="admin-user-avatar">${fn:substring(sessionScope.loginUser.name,0,1)}</div>
+      <div class="admin-user-avatar">${fn:substring(sessionScope.uvo.name,0,1)}</div>
       <div>
-        <div class="admin-user-name">${fn:escapeXml(sessionScope.loginUser.name)}</div>
+        <div class="admin-user-name">${fn:escapeXml(sessionScope.uvo.name)}</div>
         <div class="admin-user-role">관리자</div>
       </div>
     </div>
