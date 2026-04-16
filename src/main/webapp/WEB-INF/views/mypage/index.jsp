@@ -67,34 +67,43 @@
         <h3 class="card-title">최근 대출 도서</h3>
         <a href="${ctx}/mypage/loans" class="btn btn-ghost btn-sm">전체보기</a>
       </div>
-      <div class="card-body">
         <c:choose>
           <c:when test="${not empty recentLoans}">
-            <c:forEach var="loan" items="${recentLoans}" begin="0" end="2">
-              <div style="display:flex;align-items:center;gap:.875rem;padding:.625rem 0;border-bottom:1px solid var(--border)">
-                <div style="width:2.5rem;height:3.5rem;flex-shrink:0;border-radius:var(--radius-sm);overflow:hidden;background:var(--secondary)">
-                  <c:choose>
-                    <c:when test="${not empty loan.image}"><img src="${fn:escapeXml(loan.image)}" alt="" style="width:100%;height:100%;object-fit:cover"></c:when>
-                    <c:otherwise><div class="img-ph img-ph-cover" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div></c:otherwise>
-                  </c:choose>
+            <div class="book-grid">
+            <c:forEach var="book" items="${recentLoans}" begin="0" end="3">
+              <a href="${ctx}/book/${book.bookId}" class="book-grid-item">
+                <div class="book-cover">
+                  <div class="book-cover-inner">
+                    <c:choose>
+                      <c:when test="${not empty book.image}">
+                        <img src="${fn:escapeXml(book.image)}" alt="${fn:escapeXml(book.title)}" loading="lazy">
+                      </c:when>
+                      <c:otherwise>
+                        <div class="img-ph img-ph-cover img-ph-lg" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                          <span>표지 없음</span>
+                        </div>
+                      </c:otherwise>
+                    </c:choose>
+                  </div>
                 </div>
-                <div style="flex:1;min-width:0">
-                  <p style="font-size:.9375rem;font-weight:var(--fw-medium);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fn:escapeXml(loan.bookTitle)}</p>
-                  <p style="font-size:.8125rem;color:var(--muted-fg)">반납일: ${loan.dueDate}</p>
-                </div>
-              </div>
+                <p class="book-grid-title">${fn:escapeXml(book.title)}</p>
+                <p class="book-grid-author">${fn:escapeXml(book.author)}</p>
+              </a>
             </c:forEach>
+            </div>
           </c:when>
           <c:otherwise>
+          <div class="card-body">
             <div class="empty-state" style="padding:2rem 1rem">
               <p class="empty-desc">대출 중인 도서가 없습니다.</p>
               <a href="${ctx}/search" class="btn btn-primary btn-sm">도서 검색하기</a>
             </div>
+          </div>
           </c:otherwise>
         </c:choose>
-      </div>
-    </div>
 
+    </div>
   </div>
 </div>
 
