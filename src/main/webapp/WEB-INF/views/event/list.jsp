@@ -18,7 +18,7 @@
   <button class="tab-box-btn ${empty param.status or param.status eq 'all' ? 'active':''}"
           onclick="setFilter('status','all')">전체</button>
   <button class="tab-box-btn ${param.status eq 'upcoming' ? 'active':''}"
-          onclick="setFilter('status','upcoming')">진행 예정</button>
+          onclick="setFilter('status','upcoming')">진행중</button>
   <button class="tab-box-btn ${param.status eq 'past' ? 'active':''}"
           onclick="setFilter('status','past')">종료</button>
 </div>
@@ -65,9 +65,9 @@
           <%-- D-Day 배지 (공지사항의 category 위치) --%>
           <div class="notice-row-category">
             <c:choose>
-              <c:when test="${ev.dday eq 0}"> <span class="badge badge-danger" >오늘</span></c:when>
-              <c:when test="${ev.dday gt 0}"> <span class="badge badge-primary">D-${ev.dday}</span></c:when>
-              <c:otherwise>                   <span class="badge badge-secondary">종료</span></c:otherwise>
+              <c:when test="${ev.dday eq -1}"> <span class="badge badge-secondary">종료</span></c:when>
+              <c:when test="${ev.dday eq 0}">  <span class="badge badge-success" >진행중</span></c:when>
+              <c:otherwise>                    <span class="badge badge-primary"  >D-${ev.dday}</span></c:otherwise>
             </c:choose>
           </div>
 

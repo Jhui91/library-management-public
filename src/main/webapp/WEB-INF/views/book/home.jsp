@@ -228,9 +228,9 @@
                 <div class="event-info">
                   <div class="event-date">
                   <c:choose>
-                    <c:when test="${ev.dday eq 0}"> <span class="badge badge-danger"   style="font-size:.875rem;padding:.25rem .875rem">오늘</span></c:when>
-                    <c:when test="${ev.dday gt 0}"> <span class="badge badge-primary"  style="font-size:.875rem;padding:.25rem .875rem">D-${ev.dday}</span></c:when>
-                    <c:otherwise> <span class="badge badge-secondary" style="font-size:.875rem;padding:.25rem .875rem">종료</span></c:otherwise>
+                    <c:when test="${ev.dday eq -1}"> <span class="badge badge-secondary">종료</span></c:when>
+                    <c:when test="${ev.dday eq 0}">  <span class="badge badge-success" >진행중</span></c:when>
+                    <c:otherwise>                    <span class="badge badge-primary"  >D-${ev.dday}</span></c:otherwise>
                   </c:choose>
                   </div>
                   <p class="event-title-sm">${fn:escapeXml(ev.title)}</p>

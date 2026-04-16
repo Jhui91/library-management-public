@@ -28,7 +28,13 @@
                 <td><a href="${ctx}/notices/${no.noticeId}" style="color:var(--primary)">
                     ${fn:escapeXml(no.title)}
                 </a></td>
-                <td><span class="badge badge-blue">${fn:escapeXml(no.category)}</span></td>
+                <td>
+                <c:choose>
+                  <c:when test="${no.category eq 'notice'}">      <span class="badge badge-outline">공지사항</span></c:when>
+                  <c:when test="${no.category eq 'announcement'}"><span class="badge badge-outline">공고공모</span></c:when>
+                  <c:otherwise><span class="badge badge-outline">${fn:escapeXml(no.category)}</span></c:otherwise>
+                </c:choose>
+                </td>
                 <td>${no.viewCount}</td>
                 <td style="color:var(--muted-fg)">${no.createdAt}</td>
                 <td>

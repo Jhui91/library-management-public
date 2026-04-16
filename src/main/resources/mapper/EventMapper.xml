@@ -18,7 +18,11 @@
         is_active AS isActive,
         created_by AS createdBy,
         DATE_FORMAT(created_at, '%Y-%m-%d') AS createdAt,
-        DATEDIFF(start_at, CURDATE()) AS dday
+        CASE
+            WHEN CURDATE() > end_at    THEN -1
+            WHEN CURDATE() >= start_at THEN 0
+            ELSE DATEDIFF(start_at, CURDATE())
+        END AS dday
     </sql>
 
     <!-- 사용자: 목록 -->
