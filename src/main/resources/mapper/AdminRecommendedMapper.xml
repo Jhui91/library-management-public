@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.study.librarymanagement.admin.mapper.AdminRecommendedMapper">
+
+<!--    목록조회-->
+    <select id="selectRecommendedList" resultType="org.study.librarymanagement.admin.dto.RecommendedDto">
+        SELECT
+        rb.rec_id AS recId,
+        rb.book_id AS bookId,
+        rb.rec_type AS recType,
+        rb.display_order AS displayOrder,
+        rb.is_active AS isActive,
+        b.title AS title,
+        b.author AS author,
+        b.isbn AS isbn
+    FROM recommended_books rb
+    JOIN books b ON rb.book_id =b.book_id
+    ORDER BY rb.display_order ASC, rb.rec_id DESC
+    </select>
+
+<!--    등록-->
+    <insert id="insertRecommended">
+        INSERT INTO recommended_books (
+        book_id,
+        rec_type,
+        display_order,
+        is_active,
+        added_by
+        )
+        VALUES (
+        #{bookId},
+        #{recType},
+        #{displayOrder},
+        1,
+<!--        #{adminId}-->NULL
+        )
+    </insert>
+
+<!--    순서/ 상태 수정-->
+    <update id="updateRecommended">
+        UPDATE recommended_books
+        SET display_order = #{displayOrder},
+        is_active = #{isActive}
+        WHERE rec_id = #{recId}
+    </update>
+
+    <delete id="deleteByRecType">
+        DELETE FROM recommended_books
+        WHERE rec_type = NULL
+    </delete>
+
+    <insert id="insertLatestBooksAsRecommended">
+        INSERT INTO recommended_books (
+        book_id,
+        rec_type,
+        display_order,
+        is_active,
+        added_by
+        )
+        SELECT
+        b.book_id,
+        #{recType},
+        ROW_NUMBER() OVER (ORDER BY b.created_at DESC),
+        1,
+<!--#{adminId}  -->NULL
+        FROM books b
+        WHERE b.is_deleted = 0
+        ORDER BY b.created_at DESC
+        LIMIT 5
+    </insert>
+
+    <select id="searchBooks" resultType="org.study.librarymanagement.admin.dto.RecommendedDto">
+        SELECT
+        b.book_id AS bookId,
+        b.title AS title,
+        b.author AS author,
+        b.isbn AS isbn,
+        b.image AS image
+        FROM books b
+        WHERE b.is_deleted = 0
+        AND (
+        b.title LIKE CONCAT('%', #{keyword}, '%')
+        OR b.author LIKE CONCAT('%', #{keyword}, '%')
+        OR b.isbn LIKE CONCAT('%', #{keyword}, '%')
+        )
+        ORDER BY b.created_at DESC
+        LIMIT 10
+    </select>
+
+</mapper>
+
