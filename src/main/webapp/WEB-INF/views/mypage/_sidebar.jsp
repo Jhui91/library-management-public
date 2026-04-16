@@ -6,7 +6,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
-<c:set var="user" value="${sessionScope.loginUser}"/>
+<c:set var="user" value="${sessionScope.uvo}"/>
 <%-- 현재 URI --%>
 <c:set var="uri"  value="${pageContext.request.requestURI}"/>
 

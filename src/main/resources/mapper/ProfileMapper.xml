@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="oorg.study.librarymanagement.mypage.mapper.ProfileMapper">
+<mapper namespace="org.study.librarymanagement.mypage.mapper.ProfileMapper">
     <sql id="cols">
         user_id AS userId,
         name,
@@ -26,7 +26,7 @@
         created_at AS createdAt
     </sql>
 
-    <select id="getProfileList" parameterType="String" resultType="ProfileVO">
+    <select id="getProfileList" parameterType="String" resultType="UserVO">
         select * from users where email = #{email}
     </select>
 </mapper>

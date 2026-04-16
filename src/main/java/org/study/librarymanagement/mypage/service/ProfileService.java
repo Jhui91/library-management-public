@@ -1,9 +1,7 @@
 package org.study.librarymanagement.mypage.service;
 
-import org.study.librarymanagement.mypage.vo.ProfileVO;
-
-import java.util.List;
+import org.study.librarymanagement.user.vo.UserVO;
 
 public interface ProfileService {
-    List<ProfileVO> getProfileList(String user_id);
+    UserVO getProfileList(String user_id);
 }
