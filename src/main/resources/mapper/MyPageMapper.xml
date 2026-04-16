@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.study.librarymanagement.mypage.mapper.MyPageMapper">
+    <sql id="cols">
+        user_id AS userId,
+        name,
+        email,
+        password_hash AS passwordHash,
+        phone,
+        address,
+        role,
+        status,
+        grade,
+        current_loan_count AS currentLoanCount,
+        sns_provider AS snsProvider,
+        sns_id AS snsId,
+        sns_email AS snsEmail,
+        email_verified AS emailVerified,
+        terms_agreed AS termsAgreed,
+        privacy_agreed AS privacyAgreed,
+        last_login_at AS lastLoginAt,
+        is_deleted AS isDeleted,
+        created_at AS createdAt
+    </sql>
+
+    <select id="getCountLoan" parameterType="UserVO" resultType="int">
+        SELECT count(*)
+        FROM loans
+        WHERE user_id = #{userId}
+        AND status IN ('active')
+    </select>
+
+    <select id="getCountReserve" parameterType="UserVO" resultType="int">
+        SELECT count(*)
+        FROM reservations
+        WHERE user_id = #{userId}
+        AND status IN ('waiting', 'ready')
+    </select>
+
+    <select id="getCountWish" parameterType="UserVO" resultType="int">
+        SELECT count(*)
+        FROM wish_books
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="getCountRequest" parameterType="UserVO" resultType="int">
+        SELECT count(*)
+        FROM book_requests
+        WHERE user_id = #{userId}
+        AND status IN ('pending')
+    </select>
+
+    <select id="getRecentLoans" parameterType="UserVO" resultType="org.study.librarymanagement.admin.dto.BookDto">
+        SELECT b.*
+        FROM loans l
+        JOIN books b ON b.book_id = l.book_id
+        WHERE l.user_id = #{userId}
+        ORDER BY l.created_at DESC
+        LIMIT 4;
+    </select>
+</mapper>
