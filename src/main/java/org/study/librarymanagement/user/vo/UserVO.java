@@ -19,6 +19,7 @@ public class UserVO {
     role,
     status,
     grade,
+    currentLoanCount,
     snsProvider,
     snsId ,
     snsEmail ,
