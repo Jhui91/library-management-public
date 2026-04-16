@@ -56,7 +56,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class TestController {
-    @GetMapping("/admin/recommended")
+    @GetMapping("/admin/recommended/test")
     public String adminRecommended() {
         return "admin/recommended";
     }
