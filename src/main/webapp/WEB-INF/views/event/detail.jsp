@@ -36,9 +36,9 @@
   <%-- D-Day 배지 --%>
   <div style="position:absolute;top:1rem;left:1rem;z-index:2">
     <c:choose>
-      <c:when test="${event.dday eq 0}"> <span class="badge badge-danger"   style="font-size:.875rem;padding:.25rem .875rem">오늘</span></c:when>
-      <c:when test="${event.dday gt 0}"> <span class="badge badge-primary"  style="font-size:.875rem;padding:.25rem .875rem">D-${event.dday}</span></c:when>
-      <c:otherwise>                      <span class="badge badge-secondary" style="font-size:.875rem;padding:.25rem .875rem">종료</span></c:otherwise>
+      <c:when test="${event.dday eq -1}"> <span class="badge badge-secondary" style="font-size:.875rem;padding:.25rem .875rem">종료</span></c:when>
+      <c:when test="${event.dday eq 0}">  <span class="badge badge-success"   style="font-size:.875rem;padding:.25rem .875rem">진행중</span></c:when>
+      <c:otherwise>                       <span class="badge badge-primary"   style="font-size:.875rem;padding:.25rem .875rem">D-${event.dday}</span></c:otherwise>
     </c:choose>
   </div>
 </div>
