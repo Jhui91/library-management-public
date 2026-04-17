@@ -64,8 +64,8 @@ public class ChatbotServiceImpl implements ChatbotService {
     @Override
     public List<ChatMessageVO> getChatList(String userId, String conversationId) {
         ChatMessageVO param = new ChatMessageVO();
-        param.setUser_id(userId);
-        param.setConversation_id(conversationId);
+        param.setUserId(userId);
+        param.setConversationId(conversationId);
         return chatbotMapper.getChatList(param);
     }
 
@@ -74,8 +74,8 @@ public class ChatbotServiceImpl implements ChatbotService {
 
         // 1. 사용자 메시지 DB 저장
         ChatMessageVO userVO = new ChatMessageVO();
-        userVO.setUser_id(userId);
-        userVO.setConversation_id(conversationId);
+        userVO.setUserId(userId);
+        userVO.setConversationId(conversationId);
         userVO.setRole("user");
         userVO.setContent(userMessage);
         chatbotMapper.insertChat(userVO);
@@ -93,8 +93,8 @@ public class ChatbotServiceImpl implements ChatbotService {
 
         // 4. 대화 이력 조회
         ChatMessageVO param = new ChatMessageVO();
-        param.setUser_id(userId);
-        param.setConversation_id(conversationId);
+        param.setUserId(userId);
+        param.setConversationId(conversationId);
         List<ChatMessageVO> history = chatbotMapper.getChatList(param);
 
         // 5. GPT messages 구성
@@ -312,8 +312,8 @@ public class ChatbotServiceImpl implements ChatbotService {
     // private
     private void saveAssistantAnswer(String userId, String conversationId, String content) {
         ChatMessageVO answerVO = new ChatMessageVO();
-        answerVO.setUser_id(userId);
-        answerVO.setConversation_id(conversationId);
+        answerVO.setUserId(userId);
+        answerVO.setConversationId(conversationId);
         answerVO.setRole("assistant");
         answerVO.setContent(content);
         chatbotMapper.insertChat(answerVO);

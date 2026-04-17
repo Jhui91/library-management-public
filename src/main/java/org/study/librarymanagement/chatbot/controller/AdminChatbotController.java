@@ -25,12 +25,12 @@ public class AdminChatbotController {
     @GetMapping("/faq")
     public String faqList(@RequestParam(required = false) String q,
                           @RequestParam(required = false) String category,
-                          @RequestParam(required = false) String is_active,
+                          @RequestParam(required = false) String isActive,
                           Model model) {
         Map<String, Object> params = new HashMap<>();
         params.put("q", q);
         params.put("category", category);
-        params.put("is_active", is_active);
+        params.put("isActive", isActive);
 
         List<ChatbotFaqVO> faqList = chatbotMapper.getAdminFaqList(params);
         model.addAttribute("faqList", faqList);
@@ -49,7 +49,7 @@ public class AdminChatbotController {
     // FAQ 등록
     @PostMapping("/faq")
     public String insertFaq(ChatbotFaqVO faqVO) {
-        faqVO.setIs_active(1);
+        faqVO.setIsActive(1);
         chatbotMapper.insertFaq(faqVO);
         return "redirect:/admin/chatbot/faq";
     }
@@ -59,7 +59,7 @@ public class AdminChatbotController {
     public String updateFaq(@PathVariable("id") Long id,
                             ChatbotFaqVO faqVO,
                             @RequestParam(required = false) String _method) {
-        faqVO.setFaq_id(id);
+        faqVO.setFaqId(id);
         chatbotMapper.updateFaq(faqVO);
         return "redirect:/admin/chatbot/faq";
     }
@@ -69,7 +69,7 @@ public class AdminChatbotController {
     @ResponseBody
     public ResponseEntity<Map<String, String>> toggleFaqActive(
             @PathVariable("id") Long id,
-            @RequestParam("is_active") int isActive) {
+            @RequestParam("isActive") int isActive) {
         chatbotMapper.updateFaqActive(id, isActive);
         return ResponseEntity.ok(Map.of("message", "처리되었습니다."));
     }
@@ -77,11 +77,11 @@ public class AdminChatbotController {
     // 미응답 목록 화면
     @GetMapping("/unanswered")
     public String unansweredList(@RequestParam(required = false) String q,
-                                 @RequestParam(required = false) String is_resolved,
+                                 @RequestParam(required = false) String isResolved,
                                  Model model) {
         Map<String, Object> params = new HashMap<>();
         params.put("q", q);
-        params.put("is_resolved", is_resolved);
+        params.put("isResolved", isResolved);
 
         List<Map<String, Object>> logList = chatbotMapper.getAdminUnansweredList(params);
         Map<String, Object> stats = chatbotMapper.getUnansweredStats();
@@ -104,15 +104,15 @@ public class AdminChatbotController {
 
     // 미응답 → FAQ 등록 + 매핑
     @PostMapping("/unanswered/map")
-    public String mapToFaq(@RequestParam Long log_id,
+    public String mapToFaq(@RequestParam Long logId,
                            ChatbotFaqVO faqVO) {
         // 1. FAQ 등록
-        faqVO.setIs_active(1);
+        faqVO.setIsActive(1);
         chatbotMapper.insertFaq(faqVO);
-        Long newFaqId = faqVO.getFaq_id();
+        Long newFaqId = faqVO.getFaqId();
 
         // 2. 미응답 로그에 FAQ 연결 + 처리 완료
-        chatbotMapper.mapUnansweredToFaq(log_id, newFaqId);
+        chatbotMapper.mapUnansweredToFaq(logId, newFaqId);
 
         return "redirect:/admin/chatbot/unanswered";
     }
@@ -137,7 +137,7 @@ public class AdminChatbotController {
     // 퀵메뉴 등록
     @PostMapping("/quickmenu")
     public String insertQuickMenu(ChatbotQuickMenuVO menuVO) {
-        menuVO.setIs_active(1);
+        menuVO.setIsActive(1);
         chatbotMapper.insertQuickMenu(menuVO);
         return "redirect:/admin/chatbot/quickmenu";
     }
@@ -146,7 +146,7 @@ public class AdminChatbotController {
     @PostMapping("/quickmenu/{id}")
     public String updateQuickMenu(@PathVariable("id") Long id,
                                   ChatbotQuickMenuVO menuVO) {
-        menuVO.setMenu_id(id);
+        menuVO.setMenuId(id);
         chatbotMapper.updateQuickMenu(menuVO);
         return "redirect:/admin/chatbot/quickmenu";
     }

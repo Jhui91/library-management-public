@@ -38,9 +38,9 @@
   </div>
   <div class="admin-toolbar">
     <select class="form-select" style="width:8rem" id="resolvedFilter" onchange="applyFilter()">
-      <option value="" ${empty param.is_resolved ? 'selected':''}>전체</option>
-      <option value="0" ${param.is_resolved eq '0' ? 'selected':''}>미처리</option>
-      <option value="1" ${param.is_resolved eq '1' ? 'selected':''}>처리 완료</option>
+      <option value="" ${empty param.isResolved ? 'selected':''}>전체</option>
+      <option value="0" ${param.isResolved eq '0' ? 'selected':''}>미처리</option>
+      <option value="1" ${param.isResolved eq '1' ? 'selected':''}>처리 완료</option>
     </select>
     <input type="text" class="form-input admin-search-input" id="searchInput"
            placeholder="질문 키워드 검색" value="${fn:escapeXml(param.q)}">
@@ -63,24 +63,24 @@
         <c:choose>
           <c:when test="${not empty logList}">
             <c:forEach var="log" items="${logList}" varStatus="st">
-              <tr id="log-row-${log.log_id}">
-                <td style="text-align:center;color:var(--muted-fg)">${log.log_id}</td>
+              <tr id="log-row-${log.logId}">
+                <td style="text-align:center;color:var(--muted-fg)">${log.logId}</td>
                 <td style="max-width:20rem">
                   <p style="font-size:.9375rem;line-height:1.6;word-break:break-all">
                     ${fn:escapeXml(log.question)}
                   </p>
-                  <c:if test="${not empty log.mapped_faq_id}">
+                  <c:if test="${not empty log.mappedFaqId}">
                     <span class="badge badge-blue" style="font-size:.75rem;margin-top:.25rem">
-                      FAQ #${log.mapped_faq_id} 연결됨
+                      FAQ #${log.mappedFaqId} 연결됨
                     </span>
                   </c:if>
                 </td>
                 <td style="color:var(--muted-fg);font-size:.875rem">
-                  ${not empty log.user_id ? fn:escapeXml(log.user_id) : '비로그인'}
+                  ${not empty log.userId ? fn:escapeXml(log.userId) : '비로그인'}
                 </td>
                 <td>
                   <c:choose>
-                    <c:when test="${log.is_resolved == true}">
+                    <c:when test="${log.isResolved == true}">
                       <span class="badge badge-available">완료</span>
                     </c:when>
                     <c:otherwise>
@@ -89,18 +89,18 @@
                   </c:choose>
                 </td>
                 <td style="color:var(--muted-fg);font-size:.8125rem;white-space:nowrap">
-                  ${fn:substring(log.created_at,0,16)}
+                  ${fn:substring(log.createdAt,0,16)}
                 </td>
                 <td>
                   <div style="display:flex;gap:.375rem;flex-wrap:wrap">
-                    <c:if test="${log.is_resolved == false}">
+                    <c:if test="${log.isResolved == false}">
                       <%-- 이 질문으로 FAQ 바로 등록 --%>
                       <button class="btn btn-primary btn-xs"
-                              onclick="openMapModal(${log.log_id},'${fn:escapeXml(log.question)}')">
+                              onclick="openMapModal(${log.logId},'${fn:escapeXml(log.question)}')">
                         FAQ 등록
                       </button>
                       <button class="btn btn-outline btn-xs"
-                              onclick="markResolved(${log.log_id})">
+                              onclick="markResolved(${log.logId})">
                         무시
                       </button>
                     </c:if>
@@ -130,7 +130,7 @@
       <button class="modal-close" data-modal-close>✕</button>
     </div>
     <form id="mapForm" action="${ctx}/admin/chatbot/unanswered/map" method="post">
-      <input type="hidden" name="log_id" id="mapLogId">
+      <input type="hidden" name="logId" id="mapLogId">
       <div class="modal-body" style="display:flex;flex-direction:column;gap:.875rem">
         <div class="form-group" style="margin:0">
           <label class="form-label">원본 질문</label>
@@ -159,7 +159,7 @@
           </div>
           <div class="form-group" style="margin:0">
             <label class="form-label">노출 순서</label>
-            <input type="number" name="display_order" class="form-input" value="99" min="0">
+            <input type="number" name="displayOrder" class="form-input" value="99" min="0">
           </div>
         </div>
       </div>
@@ -176,7 +176,7 @@
 function applyFilter() {
   var url = new URL(location.href);
   url.searchParams.set('q', $('#searchInput').val());
-  url.searchParams.set('is_resolved', $('#resolvedFilter').val());
+  url.searchParams.set('isResolved', $('#resolvedFilter').val());
   url.searchParams.set('page', '1');
   location.href = url;
 }

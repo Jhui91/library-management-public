@@ -10,10 +10,10 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChatMessageVO {
-    private Long chat_idx;
-    private String user_id;
-    private String conversation_id;
+    private Long chatIdx;
+    private String userId;
+    private String conversationId;
     private String role;
     private String content;
-    private String created_at;
+    private String createdAt;
 }

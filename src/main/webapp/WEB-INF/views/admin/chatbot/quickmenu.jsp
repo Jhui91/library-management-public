@@ -12,7 +12,7 @@
     <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
   </svg>
   <div>퀵메뉴는 챗봇 하단 [퀵메뉴] 버튼 클릭 시 나타나는 서비스 바로가기 모달입니다.<br>
-       최대 6개까지 노출되며 노출 순서(display_order) 오름차순으로 표시됩니다.</div>
+       최대 6개까지 노출되며 노출 순서(displayOrder) 오름차순으로 표시됩니다.</div>
 </div>
 
 <div class="admin-table-card">
@@ -37,9 +37,9 @@
         <c:choose>
           <c:when test="${not empty menuList}">
             <c:forEach var="m" items="${menuList}">
-              <tr id="qm-row-${m.menu_id}">
+              <tr id="qm-row-${m.menuId}">
                 <td style="text-align:center">
-                  <span class="qm-order-badge">${m.display_order}</span>
+                  <span class="qm-order-badge">${m.displayOrder}</span>
                 </td>
                 <td style="text-align:center">
                   <%-- 아이콘 미리보기 --%>
@@ -75,12 +75,12 @@
                 <td style="font-weight:var(--fw-medium)">${fn:escapeXml(m.label)}</td>
                 <td>
                   <code style="font-size:.8125rem;color:var(--primary)">
-                    ${fn:escapeXml(m.link_url)}
+                    ${fn:escapeXml(m.linkUrl)}
                   </code>
                 </td>
                 <td>
                   <c:choose>
-                    <c:when test="${m.is_active eq 1}">
+                    <c:when test="${m.isActive eq 1}">
                       <span class="badge badge-available">노출</span>
                     </c:when>
                     <c:otherwise>
@@ -91,9 +91,9 @@
                 <td>
                   <div style="display:flex;gap:.375rem">
                     <button class="btn btn-outline btn-xs"
-                            onclick="openEditModal(${m.menu_id})">수정</button>
+                            onclick="openEditModal(${m.menuId})">수정</button>
                     <button class="btn btn-ghost btn-xs" style="color:var(--destructive)"
-                            onclick="deleteMenu(${m.menu_id})">삭제</button>
+                            onclick="deleteMenu(${m.menuId})">삭제</button>
                   </div>
                 </td>
               </tr>
@@ -159,7 +159,7 @@
         </div>
         <div class="form-group" style="margin:0">
           <label class="form-label">링크 URL <span class="form-required">*</span></label>
-          <input type="text" name="link_url" class="form-input" required
+          <input type="text" name="linkUrl" class="form-input" required
                  placeholder="예: /search  (컨텍스트 패스 제외)">
           <span class="form-hint">도메인 없이 경로만 입력 (예: /mypage/loans)</span>
         </div>
@@ -171,13 +171,13 @@
           </div>
           <div class="form-group" style="margin:0">
             <label class="form-label">노출 순서</label>
-            <input type="number" name="display_order" class="form-input"
+            <input type="number" name="displayOrder" class="form-input"
                    value="99" min="1" max="99">
           </div>
         </div>
         <div class="form-group" style="margin:0">
           <label class="form-label">노출 여부</label>
-          <select name="is_active" class="form-select">
+          <select name="isActive" class="form-select">
             <option value="1">노출</option>
             <option value="0">숨김</option>
           </select>
@@ -206,7 +206,7 @@
         </div>
         <div class="form-group" style="margin:0">
           <label class="form-label">링크 URL <span class="form-required">*</span></label>
-          <input type="text" name="link_url" id="editLinkUrl" class="form-input" required>
+          <input type="text" name="linkUrl" id="editLinkUrl" class="form-input" required>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.625rem">
           <div class="form-group" style="margin:0;grid-column:1/3">
@@ -215,12 +215,12 @@
           </div>
           <div class="form-group" style="margin:0">
             <label class="form-label">노출 순서</label>
-            <input type="number" name="display_order" id="editOrder" class="form-input" min="1">
+            <input type="number" name="displayOrder" id="editOrder" class="form-input" min="1">
           </div>
         </div>
         <div class="form-group" style="margin:0">
           <label class="form-label">노출 여부</label>
-          <select name="is_active" id="editActive" class="form-select">
+          <select name="isActive" id="editActive" class="form-select">
             <option value="1">노출</option>
             <option value="0">숨김</option>
           </select>
@@ -262,10 +262,10 @@ function openEditModal(id) {
     .done(function(m) {
       $('#qmEditForm').attr('action', '${ctx}/admin/chatbot/quickmenu/' + id);
       $('#editLabel').val(m.label);
-      $('#editLinkUrl').val(m.link_url);
+      $('#editLinkUrl').val(m.linkUrl);
       $('#editIcon').val(m.icon);
-      $('#editOrder').val(m.display_order);
-      $('#editActive').val(m.is_active);
+      $('#editOrder').val(m.displayOrder);
+      $('#editActive').val(m.isActive);
       Modal.open('qmEditModal');
     })
     .fail(function(){ Toast.error('정보를 불러올 수 없습니다.'); });
