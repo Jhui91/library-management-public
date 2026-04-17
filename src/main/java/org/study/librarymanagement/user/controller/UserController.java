@@ -33,6 +33,8 @@ public class UserController {
 
     @GetMapping("/kakaologin")
     public String kakaologin(HttpServletRequest request, HttpSession session) {
+        session.removeAttribute("uvo");
+        session.removeAttribute("kakaoAccessToken");
         try{
             // 인증코드 요청 성공 -> request 에
             String code = request.getParameter("code");
@@ -83,6 +85,8 @@ public class UserController {
 
     @GetMapping("/naverlogin")
     public String naverlogin(HttpServletRequest request, HttpSession session) {
+        session.removeAttribute("uvo");
+        session.removeAttribute("naverAccessToken");
         try{
             String code = request.getParameter("code");
             String state = request.getParameter("state");
