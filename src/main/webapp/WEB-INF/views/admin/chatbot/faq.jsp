@@ -69,10 +69,8 @@
                             onclick="openEditModal(${faq.faqId},'${fn:escapeXml(faq.question)}','${fn:escapeXml(faq.category)}',${faq.displayOrder},${faq.isActive})">
                       수정
                     </button>
-                    <button class="btn btn-ghost btn-xs" style="color:var(--destructive)"
-                            onclick="toggleActive(${faq.faqId}, ${faq.isActive})">
-                      ${faq.isActive eq 1 ? '비활성화' : '활성화'}
-                    </button>
+                    <button class="btn btn-outline btn-xs" style="color:var(--destructive)"
+                            onclick="deleteMenu(${faq.faqId})">삭제</button>
                   </div>
                 </td>
               </tr>
@@ -227,14 +225,14 @@ function openEditModal(id, question, category, order, isActive) {
     });
 }
 
-function toggleActive(id, current) {
-  var next = current == 1 ? 0 : 1;
-  $.post('${ctx}/admin/chatbot/faq/' + id + '/status', { isActive: next })
+function deleteMenu(id) {
+  if (!confirm('이 퀵메뉴를 삭제하시겠습니까?')) return;
+  $.post('${ctx}/admin/chatbot/faq/' + id + '/delete')
     .done(function() {
-      Toast.success(next == 1 ? '활성화되었습니다.' : '비활성화되었습니다.');
-      setTimeout(function(){ location.reload(); }, 800);
+      Toast.success('삭제되었습니다.');
+      $('#qm-row-' + id).fadeOut(300, function(){ $(this).remove(); });
     })
-    .fail(function() { Toast.error('처리에 실패했습니다.'); });
+    .fail(function(){ Toast.error('삭제에 실패했습니다.'); });
 }
 </script>
 

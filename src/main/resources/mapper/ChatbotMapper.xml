@@ -17,7 +17,7 @@
 
     <!-- 메시지 저장 -->
     <insert id="insertChat" parameterType="ChatMessageVO">
-        INSERT INTO chat_messages (userId, conversationId, role, content)
+        INSERT INTO chat_messages (use_id, conversation_id, role, content)
         VALUES (#{userId}, #{conversationId}, #{role}, #{content})
     </insert>
 
@@ -69,7 +69,7 @@
         <if test="category != null and category != ''">
             AND category = #{category}
         </if>
-        <if test="is_active != null and is_active != ''">
+        <if test="isActive != null and isActive != ''">
             AND is_active = #{isActive}
         </if>
         <if test="q != null and q != ''">
@@ -84,7 +84,7 @@
     </select>
 
     <!-- FAQ 등록 -->
-    <insert id="insertFaq" parameterType="ChatbotFaqVO" useGeneratedKeys="true" keyProperty="faq_id">
+    <insert id="insertFaq" parameterType="ChatbotFaqVO" useGeneratedKeys="true" keyProperty="faqId">
         INSERT INTO chatbot_faq (question, description, answer, category, display_order, is_active)
         VALUES (#{question}, #{description}, #{answer}, #{category}, #{displayOrder}, #{isActive})
     </insert>
@@ -97,12 +97,10 @@
         WHERE faq_id = #{faqId}
     </update>
 
-    <!-- FAQ 활성/비활성 토글 -->
-    <update id="updateFaqActive">
-        UPDATE chatbotFaq
-        SET is_active = #{isActive}
-        WHERE faq_id = #{faqId}
-    </update>
+    <!-- FAQ 삭제 -->
+    <delete id="deleteFaq">
+        DELETE FROM chatbot_faq WHERE faq_id = #{faqId}
+    </delete>
 
     <!-- ── 관리자 미응답 로그 목록 ─────────────────── -->
     <select id="getAdminUnansweredList" parameterType="map" resultType="map">
@@ -110,7 +108,7 @@
             DATE_FORMAT(l.created_at, '%Y-%m-%d %H:%i') AS created_at
         FROM chatbot_unanswered_logs l
         WHERE 1=1
-            <if test="is_resolved != null and is_resolved != ''">
+            <if test="isResolved != null and isResolved != ''">
                 AND l.is_resolved = #{isResolved}
             </if>
             <if test="q != null and q != ''">
