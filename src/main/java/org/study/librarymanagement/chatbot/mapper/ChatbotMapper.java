@@ -33,8 +33,7 @@ public interface ChatbotMapper {
     ChatbotFaqVO getFaqById(@Param("faqId") Long faqId);
     void insertFaq(ChatbotFaqVO faqVO);
     void updateFaq(ChatbotFaqVO faqVO);
-    void updateFaqActive(@Param("faqId") Long faqId,
-                         @Param("isActive") int isActive);
+    void deleteFaq(@Param("faqId") Long faqId);
 
     /* 관리자 미응답 로그 */
     List<Map<String, Object>> getAdminUnansweredList(Map<String, Object> params);

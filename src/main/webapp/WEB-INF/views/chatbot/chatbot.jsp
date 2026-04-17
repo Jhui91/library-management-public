@@ -363,7 +363,7 @@
 
           btn.addEventListener('click', function() {
             // 4번째 버튼 "처음 방문하셨나요?" → 퀵메뉴 모달 열기
-            if (faq._quickmenu || idx === 3) {
+            if (faq._quickmenu) {
               openQm();
               return;
             }

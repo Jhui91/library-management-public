@@ -64,14 +64,13 @@ public class AdminChatbotController {
         return "redirect:/admin/chatbot/faq";
     }
 
-    // FAQ 활성/비활성 토글
-    @PostMapping("/faq/{id}/status")
+    // 퀵메뉴 삭제
+    @PostMapping("/faq/{id}/delete")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> toggleFaqActive(
-            @PathVariable("id") Long id,
-            @RequestParam("isActive") int isActive) {
-        chatbotMapper.updateFaqActive(id, isActive);
-        return ResponseEntity.ok(Map.of("message", "처리되었습니다."));
+    public ResponseEntity<Map<String, String>> deleteFaq(
+            @PathVariable("id") Long id) {
+        chatbotMapper.deleteFaq(id);
+        return ResponseEntity.ok(Map.of("message", "삭제되었습니다."));
     }
 
     // 미응답 목록 화면

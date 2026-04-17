@@ -92,7 +92,7 @@
                   <div style="display:flex;gap:.375rem">
                     <button class="btn btn-outline btn-xs"
                             onclick="openEditModal(${m.menuId})">수정</button>
-                    <button class="btn btn-ghost btn-xs" style="color:var(--destructive)"
+                    <button class="btn btn-outline btn-xs" style="color:var(--destructive)"
                             onclick="deleteMenu(${m.menuId})">삭제</button>
                   </div>
                 </td>
