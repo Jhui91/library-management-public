@@ -71,7 +71,8 @@
                   </a>
                   <c:if test="${not empty ev.location}">
                     <p style="font-size:.75rem;color:var(--muted-fg);margin-top:.125rem">
-                      📍 ${fn:escapeXml(ev.location)}
+                      <svg style="width:.8125rem;height:.8125rem;vertical-align:-.125em;margin-right:.2rem" viewBox="0 0 24 24"fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                       ${fn:escapeXml(ev.location)}
                     </p>
                   </c:if>
                 </td>

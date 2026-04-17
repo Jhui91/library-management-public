@@ -30,17 +30,27 @@
         SELECT <include refid="cols"/>
         FROM events
         WHERE is_active = 1
-            <if test="status == 'upcoming'">AND end_at >= NOW()</if>
-            <if test="status == 'past'">AND end_at &lt; NOW()</if>
-            <if test="q != null and q != ''">
-                AND (title LIKE CONCAT('%',#{q},'%')
-                OR description LIKE CONCAT('%',#{q},'%'))
-            </if>
+        <choose>
+            <when test="status == 'ongoing'">
+                AND start_at &lt;= NOW() AND end_at >= NOW()
+            </when>
+            <when test="status == 'upcoming'">
+                AND start_at &gt; NOW()
+            </when>
+            <when test="status == 'past'">
+                AND end_at &lt; NOW()
+            </when>
+            <!-- 'all' 또는 null: 조건 없음 -->
+        </choose>
+        <if test="q != null and q != ''">
+            AND (title LIKE CONCAT('%',#{q},'%')
+            OR description LIKE CONCAT('%',#{q},'%'))
+        </if>
         ORDER BY
-            <choose>
-                <when test="status == 'past'">start_at DESC</when>
-                <otherwise>start_at ASC</otherwise>
-            </choose>
+        <choose>
+            <when test="status == 'past'">end_at DESC</when>
+            <otherwise>start_at ASC</otherwise>
+        </choose>
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
@@ -48,12 +58,21 @@
         SELECT COUNT(*)
         FROM events
         WHERE is_active = 1
-            <if test="status == 'upcoming'">AND end_at >= NOW()</if>
-            <if test="status == 'past'">AND end_at &lt; NOW()</if>
-            <if test="q != null and q != ''">
-                AND (title LIKE CONCAT('%',#{q},'%')
-                OR description LIKE CONCAT('%',#{q},'%'))
-            </if>
+        <choose>
+            <when test="status == 'ongoing'">
+                AND start_at &lt;= NOW() AND end_at >= NOW()
+            </when>
+            <when test="status == 'upcoming'">
+                AND start_at &gt; NOW()
+            </when>
+            <when test="status == 'past'">
+                AND end_at &lt; NOW()
+            </when>
+        </choose>
+        <if test="q != null and q != ''">
+            AND (title LIKE CONCAT('%',#{q},'%')
+            OR description LIKE CONCAT('%',#{q},'%'))
+        </if>
     </select>
 
     <!-- 사용자: 상세 -->
@@ -118,14 +137,18 @@
         INSERT INTO events (title, description, poster_image, location,
             start_at, end_at, capacity, is_active, created_by)
         VALUES (#{title}, #{description}, #{posterImage}, #{location},
-            #{startAt}, #{endAt}, #{capacity}, 1, #{createdBy})
+            #{startAt},
+            DATE_FORMAT(#{endAt}, '%Y-%m-%d 23:59:59'),
+            #{capacity}, 1, #{createdBy})
     </insert>
 
     <!-- 수정: 파일이 있을 때만 poster_image 업데이트 -->
     <update id="updateEvent" parameterType="EventVO">
         UPDATE events
         SET title = #{title}, description = #{description}, location = #{location},
-            start_at = #{startAt}, end_at = #{endAt}, capacity = #{capacity}
+            start_at = #{startAt},
+            end_at = DATE_FORMAT(#{endAt}, '%Y-%m-%d 23:59:59'),
+            capacity = #{capacity}
             <if test="posterImage != null and posterImage != ''">
                 , poster_image = #{posterImage}
             </if>
