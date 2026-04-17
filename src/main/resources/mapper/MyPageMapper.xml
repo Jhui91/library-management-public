@@ -59,6 +59,28 @@
         JOIN books b ON b.book_id = l.book_id
         WHERE l.user_id = #{userId}
         ORDER BY l.created_at DESC
-        LIMIT 4;
+        LIMIT 4
     </select>
+    <select id="findById" resultType="org.study.librarymanagement.user.vo.UserVO">
+        SELECT
+        <include refid="cols"/>
+        FROM users
+        WHERE user_id = #{userId}
+    </select>
+    <update id="updateUser">
+        UPDATE users
+        <set>
+
+            name = #{name},
+            phone = #{phone},
+            address = #{address}
+
+            <if test="passwordHash != null and passwordHash != ''">
+                , password_hash = #{passwordHash}
+            </if>
+
+        </set>
+        WHERE user_id = #{userId}
+    </update>
+
 </mapper>

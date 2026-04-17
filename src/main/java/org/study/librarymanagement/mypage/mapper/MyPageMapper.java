@@ -13,4 +13,6 @@ public interface MyPageMapper {
     int getCountWish(UserVO uvo);
     int getCountRequest(UserVO uvo);
     List<BookDto> getRecentLoans(UserVO uvo);
+    UserVO findById(String userId);
+    int updateUser(UserVO user);
 }
