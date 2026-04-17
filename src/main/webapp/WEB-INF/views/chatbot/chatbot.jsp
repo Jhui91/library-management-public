@@ -482,7 +482,7 @@
         $qmGrid.innerHTML = '';
         list.forEach(function(item) {
           var a = document.createElement('a');
-          a.href      = CTX + item.link_url;
+          a.href      = CTX + item.linkUrl;
           a.className = 'cb-qm-item';
           a.innerHTML = qmIcon(item.icon) +
                         '<span>' + esc(item.label) + '</span>';

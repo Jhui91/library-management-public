@@ -14,16 +14,16 @@ public interface ChatbotMapper {
     /* 대화 이력 */
     List<ChatMessageVO> getChatList(ChatMessageVO param);
     void insertChat(ChatMessageVO chatVO);
-    void clearChat(@Param("user_id") String userId,
-                   @Param("conversation_id") String conversationId);
+    void clearChat(@Param("userId") String userId,
+                   @Param("conversationId") String conversationId);
 
     /* FAQ (사용자용) */
     List<ChatbotFaqVO> getFaqList();
-    ChatbotFaqVO findFaqByKeyword(@Param("org/study/librarymanagement/keyword") String keyword);
+    ChatbotFaqVO findFaqByKeyword(@Param("keyword") String keyword);
 
     /* 미응답 로그 */
     void insertUnansweredLog(@Param("question") String question,
-                             @Param("user_id") String userId);
+                             @Param("userId") String userId);
 
     /* 퀵메뉴 */
     List<ChatbotQuickMenuVO> getQuickMenuList();
@@ -33,8 +33,8 @@ public interface ChatbotMapper {
     ChatbotFaqVO getFaqById(@Param("faqId") Long faqId);
     void insertFaq(ChatbotFaqVO faqVO);
     void updateFaq(ChatbotFaqVO faqVO);
-    void updateFaqActive(@Param("faq_id") Long faqId,
-                         @Param("is_active") int isActive);
+    void updateFaqActive(@Param("faqId") Long faqId,
+                         @Param("isActive") int isActive);
 
     /* 관리자 미응답 로그 */
     List<Map<String, Object>> getAdminUnansweredList(Map<String, Object> params);

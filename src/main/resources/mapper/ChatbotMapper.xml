@@ -10,21 +10,21 @@
     <!-- 해당 사용자·세션의 최근 30개, 시간 오름차순 -->
     <select id="getChatList" parameterType="ChatMessageVO" resultType="ChatMessageVO">
         SELECT * FROM chat_messages
-        WHERE user_id = #{user_id} AND conversation_id = #{conversation_id}
+        WHERE user_id = #{userId} AND conversation_id = #{conversationId}
         ORDER BY created_at ASC, chat_idx ASC
         LIMIT 30
     </select>
 
     <!-- 메시지 저장 -->
     <insert id="insertChat" parameterType="ChatMessageVO">
-        INSERT INTO chat_messages (user_id, conversation_id, role, content)
-        VALUES (#{user_id}, #{conversation_id}, #{role}, #{content})
+        INSERT INTO chat_messages (userId, conversationId, role, content)
+        VALUES (#{userId}, #{conversationId}, #{role}, #{content})
     </insert>
 
     <!-- 대화 초기화 -->
     <delete id="clearChat">
         DELETE FROM chat_messages
-        WHERE user_id = #{user_id} AND conversation_id = #{conversation_id}
+        WHERE user_id = #{userId} AND conversation_id = #{conversationId}
     </delete>
 
     <!-- ── FAQ (사용자용) ──────────────────────────── -->
@@ -50,7 +50,7 @@
 
     <insert id="insertUnansweredLog">
         INSERT INTO chatbot_unanswered_logs (question, user_id, is_resolved)
-        VALUES (#{question}, #{user_id}, 0)
+        VALUES (#{question}, #{userId}, 0)
     </insert>
 
     <!-- ── 퀵메뉴 ──────────────────────────────────── -->
@@ -70,7 +70,7 @@
             AND category = #{category}
         </if>
         <if test="is_active != null and is_active != ''">
-            AND is_active = #{is_active}
+            AND is_active = #{isActive}
         </if>
         <if test="q != null and q != ''">
             AND question LIKE CONCAT('%', #{q}, '%')
@@ -85,23 +85,23 @@
 
     <!-- FAQ 등록 -->
     <insert id="insertFaq" parameterType="ChatbotFaqVO" useGeneratedKeys="true" keyProperty="faq_id">
-        INSERT INTO chatbot_faq (question, answer, category, display_order, is_active)
-        VALUES (#{question}, #{answer}, #{category}, #{display_order}, #{is_active})
+        INSERT INTO chatbot_faq (question, description, answer, category, display_order, is_active)
+        VALUES (#{question}, #{description}, #{answer}, #{category}, #{displayOrder}, #{isActive})
     </insert>
 
     <!-- FAQ 수정 -->
     <update id="updateFaq" parameterType="ChatbotFaqVO">
         UPDATE chatbot_faq
-        SET question = #{question}, answer = #{answer}, category = #{category},
-            display_order = #{display_order}, is_active = #{is_active}
-        WHERE faq_id = #{faq_id}
+        SET question = #{question}, description=#{description}, answer = #{answer}, category = #{category},
+            display_order = #{displayOrder}, is_active = #{isActive}
+        WHERE faq_id = #{faqId}
     </update>
 
     <!-- FAQ 활성/비활성 토글 -->
     <update id="updateFaqActive">
-        UPDATE chatbot_faq
-        SET is_active = #{is_active}
-        WHERE faq_id = #{faq_id}
+        UPDATE chatbotFaq
+        SET is_active = #{isActive}
+        WHERE faq_id = #{faqId}
     </update>
 
     <!-- ── 관리자 미응답 로그 목록 ─────────────────── -->
@@ -111,7 +111,7 @@
         FROM chatbot_unanswered_logs l
         WHERE 1=1
             <if test="is_resolved != null and is_resolved != ''">
-                AND l.is_resolved = #{is_resolved}
+                AND l.is_resolved = #{isResolved}
             </if>
             <if test="q != null and q != ''">
                 AND l.question LIKE CONCAT('%', #{q}, '%')
@@ -231,20 +231,20 @@
     </select>
 
     <!-- 퀵메뉴 등록 -->
-    <insert id="insertQuickMenu" parameterType="ChatbotQuickMenuVO" useGeneratedKeys="true" keyProperty="menu_id">
+    <insert id="insertQuickMenu" parameterType="ChatbotQuickMenuVO" useGeneratedKeys="true" keyProperty="menuId">
         INSERT INTO chatbot_quick_menus (label, link_url, icon, display_order, is_active)
-        VALUES (#{label}, #{link_url}, #{icon}, #{display_order}, #{is_active})
+        VALUES (#{label}, #{linkUrl}, #{icon}, #{displayOrder}, #{isActive})
     </insert>
 
     <!-- 퀵메뉴 수정 -->
     <update id="updateQuickMenu" parameterType="ChatbotQuickMenuVO">
         UPDATE chatbot_quick_menus
         SET label = #{label},
-            link_url = #{link_url},
+            link_url = #{linkUrl},
             icon = #{icon},
-            display_order = #{display_order},
-            is_active = #{is_active}
-        WHERE menu_id = #{menu_id}
+            display_order = #{displayOrder},
+            is_active = #{isActive}
+        WHERE menu_id = #{menuId}
     </update>
 
     <!-- 퀵메뉴 삭제 -->

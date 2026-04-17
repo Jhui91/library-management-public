@@ -10,12 +10,12 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChatbotFaqVO {
-    private Long faq_id;
+    private Long faqId;
     private String question;
     private String description;
     private String answer;
     private String category;
-    private int display_order;
-    private int is_active;
-    private String created_at;
+    private int displayOrder;
+    private int isActive;
+    private String createdAt;
 }

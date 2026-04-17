@@ -23,8 +23,8 @@
     </select>
     <select class="form-select" style="width:7rem" id="activeFilter" onchange="applyFilter()">
       <option value="">전체 상태</option>
-      <option value="1" ${param.is_active eq '1' ? 'selected':''}>활성</option>
-      <option value="0" ${param.is_active eq '0' ? 'selected':''}>비활성</option>
+      <option value="1" ${param.isActive eq '1' ? 'selected':''}>활성</option>
+      <option value="0" ${param.isActive eq '0' ? 'selected':''}>비활성</option>
     </select>
     <input type="text" class="form-input admin-search-input" id="searchInput"
            placeholder="질문 키워드 검색" value="${fn:escapeXml(param.q)}">
@@ -47,8 +47,8 @@
         <c:choose>
           <c:when test="${not empty faqList}">
             <c:forEach var="faq" items="${faqList}">
-              <tr id="faq-row-${faq.faq_id}">
-                <td style="text-align:center;color:var(--muted-fg)">${faq.display_order}</td>
+              <tr id="faq-row-${faq.faqId}">
+                <td style="text-align:center;color:var(--muted-fg)">${faq.displayOrder}</td>
                 <td>
                   <p style="font-weight:var(--fw-medium);margin-bottom:.25rem">${fn:escapeXml(faq.question)}</p>
                   <p style="font-size:.8125rem;color:var(--muted-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:28rem">
@@ -58,20 +58,20 @@
                 <td><span class="badge badge-outline">${fn:escapeXml(faq.category)}</span></td>
                 <td>
                   <c:choose>
-                    <c:when test="${faq.is_active eq 1}"><span class="badge badge-available">활성</span></c:when>
+                    <c:when test="${faq.isActive eq 1}"><span class="badge badge-available">활성</span></c:when>
                     <c:otherwise><span class="badge badge-secondary">비활성</span></c:otherwise>
                   </c:choose>
                 </td>
-                <td style="color:var(--muted-fg);font-size:.8125rem">${fn:substring(faq.created_at,0,10)}</td>
+                <td style="color:var(--muted-fg);font-size:.8125rem">${fn:substring(faq.createdAt,0,10)}</td>
                 <td>
                   <div style="display:flex;gap:.375rem">
                     <button class="btn btn-outline btn-xs"
-                            onclick="openEditModal(${faq.faq_id},'${fn:escapeXml(faq.question)}','${fn:escapeXml(faq.category)}',${faq.display_order},${faq.is_active})">
+                            onclick="openEditModal(${faq.faqId},'${fn:escapeXml(faq.question)}','${fn:escapeXml(faq.category)}',${faq.displayOrder},${faq.isActive})">
                       수정
                     </button>
                     <button class="btn btn-ghost btn-xs" style="color:var(--destructive)"
-                            onclick="toggleActive(${faq.faq_id}, ${faq.is_active})">
-                      ${faq.is_active eq 1 ? '비활성화' : '활성화'}
+                            onclick="toggleActive(${faq.faqId}, ${faq.isActive})">
+                      ${faq.isActive eq 1 ? '비활성화' : '활성화'}
                     </button>
                   </div>
                 </td>
@@ -121,11 +121,11 @@
           </div>
           <div class="form-group" style="margin:0">
             <label class="form-label">노출 순서</label>
-            <input type="number" name="display_order" class="form-input" value="0" min="0">
+            <input type="number" name="displayOrder" class="form-input" value="0" min="0">
           </div>
           <div class="form-group" style="margin:0">
             <label class="form-label">활성 여부</label>
-            <select name="is_active" class="form-select">
+            <select name="isActive" class="form-select">
               <option value="1">활성</option>
               <option value="0">비활성</option>
             </select>
@@ -173,11 +173,11 @@
           </div>
           <div class="form-group" style="margin:0">
             <label class="form-label">노출 순서</label>
-            <input type="number" name="display_order" id="editOrder" class="form-input" min="0">
+            <input type="number" name="displayOrder" id="editOrder" class="form-input" min="0">
           </div>
           <div class="form-group" style="margin:0">
             <label class="form-label">활성 여부</label>
-            <select name="is_active" id="editActive" class="form-select">
+            <select name="isActive" id="editActive" class="form-select">
               <option value="1">활성</option>
               <option value="0">비활성</option>
             </select>
@@ -198,7 +198,7 @@ function applyFilter() {
   var url = new URL(location.href);
   url.searchParams.set('q', $('#searchInput').val());
   url.searchParams.set('category', $('#categoryFilter').val());
-  url.searchParams.set('is_active', $('#activeFilter').val());
+  url.searchParams.set('isActive', $('#activeFilter').val());
   url.searchParams.set('page', '1');
   location.href = url;
 }
@@ -212,8 +212,8 @@ function openEditModal(id, question, category, order, isActive) {
       $('#editQuestion').val(faq.question);
       $('#editAnswer').val(faq.answer);
       $('#editCategory').val(faq.category);
-      $('#editOrder').val(faq.display_order);
-      $('#editActive').val(faq.is_active);
+      $('#editOrder').val(faq.displayOrder);
+      $('#editActive').val(faq.isActive);
       Modal.open('faqEditModal');
     })
     .fail(function() {
@@ -229,7 +229,7 @@ function openEditModal(id, question, category, order, isActive) {
 
 function toggleActive(id, current) {
   var next = current == 1 ? 0 : 1;
-  $.post('${ctx}/admin/chatbot/faq/' + id + '/status', { is_active: next })
+  $.post('${ctx}/admin/chatbot/faq/' + id + '/status', { isActive: next })
     .done(function() {
       Toast.success(next == 1 ? '활성화되었습니다.' : '비활성화되었습니다.');
       setTimeout(function(){ location.reload(); }, 800);

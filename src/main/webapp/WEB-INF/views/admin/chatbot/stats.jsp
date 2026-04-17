@@ -54,7 +54,7 @@
       </div>
       <div class="admin-stat-value" style="color:#d97706">${not empty chatStats.unresolvedCount ? chatStats.unresolvedCount : 0}</div>
       <div class="admin-stat-sub">
-        <a href="${ctx}/admin/chatbot/unanswered?is_resolved=0"
+        <a href="${ctx}/admin/chatbot/unanswered?isResolved=0"
            style="color:var(--primary);font-size:.75rem">처리하러 가기 →</a>
       </div>
     </div>

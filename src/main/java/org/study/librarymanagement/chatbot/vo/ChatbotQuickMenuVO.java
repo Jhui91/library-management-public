@@ -10,11 +10,11 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChatbotQuickMenuVO {
-    private Long menu_id;
+    private Long menuId;
     private String label;
-    private String link_url;
+    private String linkUrl;
     private String icon;
-    private int display_order;
-    private int is_active;
-    private String created_at;
+    private int displayOrder;
+    private int isActive;
+    private String createdAt;
 }
