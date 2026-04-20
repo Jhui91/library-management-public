@@ -70,10 +70,24 @@
               <input type="email" id="email" name="email" class="form-input"
                      placeholder="example@library.com" required autocomplete="email"
                      value="${fn:escapeXml(param.email)}">
-              <button type="button" class="btn btn-secondary btn-sm" id="checkEmailBtn"
-                      style="white-space:nowrap;flex-shrink:0">중복 확인</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="sendCodeBtn"
+                      style="white-space:nowrap;flex-shrink:0">인증코드 발송</button>
             </div>
-            <span id="emailCheckResult" style="display:none"></span>
+            <span id="sendCodeResult" style="display:none"></span>
+          </div>
+
+          <%-- 인증코드 확인 (발송 후 표시) --%>
+          <div class="form-group" id="verifyCodeGroup" style="display:none">
+            <label class="form-label" for="verifyCode">인증코드 <span class="form-required">*</span></label>
+            <div class="input-group">
+              <input type="text" id="verifyCode" class="form-input"
+                     placeholder="6자리 인증코드 입력" maxlength="6">
+              <button type="button" class="btn btn-secondary btn-sm" id="verifyCodeBtn"
+                      style="white-space:nowrap;flex-shrink:0">인증 확인</button>
+            </div>
+            <span id="verifyCodeResult" style="display:none"></span>
+            <%-- 남은 시간 표시 --%>
+            <span id="codeTimer" style="font-size:.75rem;color:var(--destructive);margin-top:.25rem;display:none"></span>
           </div>
 
           <%-- 비밀번호 --%>
@@ -160,17 +174,17 @@
 <%-- 카카오 우편번호 --%>
 <script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
-/* ── 카카오 주소찾기 ── */
-function execDaumPostcode() {
-  new kakao.Postcode({
-    oncomplete: function (data) {
-      $('#address').val(data.address);
-      $('#address2').focus(); // 상세주소로 포커스 이동
-    }
-  }).open();
-}
+  /* ── 카카오 주소찾기 ── */
+  function execDaumPostcode() {
+    new kakao.Postcode({
+      oncomplete: function (data) {
+        $('#address').val(data.address);
+        $('#address2').focus(); // 상세주소로 포커스 이동
+      }
+    }).open();
+  }
 
-$(function () {
+  $(function () {
 
   /* ── 비밀번호 표시/숨김 토글 ── */
   $(document).on('click', '.pw-toggle-btn', function () {
@@ -203,35 +217,104 @@ $(function () {
     $('#pwMatchMsg').toggle(!match && $(this).val().length > 0);
   });
 
-  /* ── 이메일 중복 확인 ── */
+  /* ── 이메일 인증코드 발송 ── */
   var emailVerified = false;
-  $('#checkEmailBtn').on('click', function () {
+  var timerInterval = null;
+
+  $('#sendCodeBtn').on('click', function () {
     var email = ($('#email').val() || '').trim();
     if (!email || !email.includes('@')) {
       alert('올바른 이메일을 입력해 주세요.');
       return;
     }
-    $.get('${ctx}/user/check-email', { email: email })
+    $('#sendCodeBtn').text('발송 중...').prop('disabled', true);
+    $.post('${ctx}/user/send-email-code', { email: email })
       .done(function (r) {
-        emailVerified = r.available;
-        var $result = $('#emailCheckResult').show()
-                        .removeClass('email-check-badge ok err');
-        if (r.available) {
-          $result.addClass('email-check-badge ok').html('✓ 사용 가능한 이메일입니다.');
+        if (r.success) {
+          $('#sendCodeResult').removeClass('email-check-badge ok err')
+            .addClass('email-check-badge ok')
+            .html('✓ 인증코드가 발송되었습니다. 이메일을 확인해 주세요.')
+            .show();
+          $('#verifyCodeGroup').show();
+          startTimer(300); // 5분 카운트다운
         } else {
-          $result.addClass('email-check-badge err').html('✗ 이미 사용 중인 이메일입니다.');
+          $('#sendCodeResult').removeClass('email-check-badge ok err')
+            .addClass('email-check-badge err')
+            .html('✗ ' + r.message).show();
         }
+        $('#sendCodeBtn').text('재발송').prop('disabled', false);
       })
       .fail(function () {
-        alert('중복 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        alert('발송 중 오류가 발생했습니다.');
+        $('#sendCodeBtn').text('인증코드 발송').prop('disabled', false);
       });
   });
 
-  /* ── 이메일 변경 시 인증 초기화 ── */
+  /* ── 인증코드 확인 ── */
+  $('#verifyCodeBtn').on('click', function () {
+    var email = ($('#email').val() || '').trim();
+    var code  = ($('#verifyCode').val() || '').trim();
+
+    if (!code || code.length !== 6) {
+      alert('6자리 인증코드를 입력해 주세요.');
+      return;
+    }
+    $('#verifyCodeBtn').text('확인 중...').prop('disabled', true);
+    $.post('${ctx}/user/verify-email-code', { email: email, code: code })
+      .done(function (r) {
+        if (r.success) {
+          emailVerified = true;
+          clearInterval(timerInterval);
+          $('#codeTimer').hide();
+          $('#verifyCodeResult').removeClass('email-check-badge ok err')
+            .addClass('email-check-badge ok')
+            .html('✓ 이메일 인증이 완료되었습니다.').show();
+          $('#verifyCodeBtn').text('인증완료').prop('disabled', true);
+          $('#sendCodeBtn').prop('disabled', true);
+          $('#email').prop('readonly', true);
+        } else {
+          $('#verifyCodeResult').removeClass('email-check-badge ok err')
+            .addClass('email-check-badge err')
+            .html('✗ ' + r.message).show();
+          $('#verifyCodeBtn').text('인증 확인').prop('disabled', false);
+        }
+      })
+      .fail(function () {
+        alert('인증 확인 중 오류가 발생했습니다.');
+        $('#verifyCodeBtn').text('인증 확인').prop('disabled', false);
+      });
+  });
+
+  /* ── 이메일 변경 시 초기화 ── */
   $('#email').on('input', function () {
     emailVerified = false;
-    $('#emailCheckResult').hide().removeClass('email-check-badge ok err').html('');
+    clearInterval(timerInterval);
+    $('#sendCodeResult, #verifyCodeResult').hide().html('');
+    $('#verifyCodeGroup').hide();
+    $('#verifyCode').val('');
+    $('#codeTimer').hide();
+    $('#sendCodeBtn').text('인증코드 발송').prop('disabled', false);
+    $('#verifyCodeBtn').text('인증 확인').prop('disabled', false);
+    $('#email').prop('readonly', false);
   });
+
+  /* ── 5분 카운트다운 타이머 ── */
+  function startTimer(seconds) {
+    clearInterval(timerInterval);
+    $('#codeTimer').show();
+    var remaining = seconds;
+    timerInterval = setInterval(function () {
+      var min = String(Math.floor(remaining / 60)).padStart(2, '0');
+      var sec = String(remaining % 60).padStart(2, '0');
+      $('#codeTimer').text('남은 시간: ' + min + ':' + sec);
+      remaining--;
+      if (remaining < 0) {
+        clearInterval(timerInterval);
+        $('#codeTimer').text('인증 시간이 만료되었습니다. 재발송해 주세요.');
+        emailVerified = false;
+      }
+    }, 1000);
+  }
 
   /* ── 전화번호 하이픈 자동 입력 ── */
   $('#phone').on('input', function () {
@@ -242,7 +325,13 @@ $(function () {
   });
 
   /* ── 폼 제출 유효성 검사 ── */
+  // 이메일 인증 확인
   $('#joinForm').on('submit', function (e) {
+    if (!emailVerified) {
+      e.preventDefault();
+      alert('이메일 인증을 완료해 주세요.');
+      return;
+    }
     // 비밀번호 일치
     if ($('#password').val() !== $('#confirmPassword').val()) {
       e.preventDefault();
