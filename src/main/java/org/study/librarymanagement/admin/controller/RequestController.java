@@ -1,6 +1,5 @@
 package org.study.librarymanagement.admin.controller;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,7 +11,6 @@ import java.util.List;
 
 @Controller
 @RequestMapping("admin/requests")
-@RequiredArgsConstructor
 public class RequestController {
 
     @Autowired
@@ -40,10 +38,10 @@ public class RequestController {
                                       @RequestParam(required = false) Long linkedBookId) {
 
         switch (status) {
-            case "approved" -> adminRequestService.approveRequest(requestId, adminNote, 1L);
-            case "rejected" -> adminRequestService.rejectRequest(requestId, adminNote, 1L);
-            case "ordered" -> adminRequestService.orderRequest(requestId, 1L);
-            case "completed" -> adminRequestService.completeRequest(requestId, linkedBookId, 1L);
+            case "approved" -> adminRequestService.approveRequest(requestId, adminNote, 89L);
+            case "rejected" -> adminRequestService.rejectRequest(requestId, adminNote, 89L);
+            case "ordered" -> adminRequestService.orderRequest(requestId, 89L);
+            case "completed" -> adminRequestService.completeRequest(requestId, linkedBookId, 89L);
             default -> throw new IllegalArgumentException("잘못된 상태값입니다.");
         }
 
