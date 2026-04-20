@@ -1,17 +1,23 @@
 package org.study.librarymanagement.admin.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.study.librarymanagement.admin.dto.RequestDto;
 import org.study.librarymanagement.admin.mapper.AdminRequestMapper;
+import org.study.librarymanagement.book.entity.Book;
+import org.study.librarymanagement.book.mapper.BookMapper;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class AdminRequestServiceImpl implements AdminRequestService {
 
     @Autowired
     private AdminRequestMapper adminRequestMapper;
+    @Autowired
+    private BookMapper bookMapper;
 
     @Override
     public int getPendingTotalCount() {
@@ -40,6 +46,9 @@ public class AdminRequestServiceImpl implements AdminRequestService {
 
     @Override
     public void completeRequest(Long requestId, Long linkedBookId, Long adminUserId) {
+        // 책 등록
+        Book book = adminRequestMapper.getBookInfo(requestId);
+        bookMapper.insertRequestBook(book);
         adminRequestMapper.updateCompleted(requestId, linkedBookId, adminUserId);
     }
 }

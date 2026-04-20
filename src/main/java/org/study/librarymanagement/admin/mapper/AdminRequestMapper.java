@@ -3,6 +3,7 @@ package org.study.librarymanagement.admin.mapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.study.librarymanagement.admin.dto.RequestDto;
+import org.study.librarymanagement.book.entity.Book;
 
 import java.util.List;
 
@@ -28,4 +29,6 @@ public interface AdminRequestMapper {
     void updateCompleted(@Param("requestId") Long requestId,
                          @Param("linkedBookId") Long linkedBookId,
                          @Param("adminUserId") Long adminUserId);
+
+    Book getBookInfo(@Param("requestId") Long requestId);
 }

@@ -93,6 +93,20 @@ public class AdminChatbotController {
         return "admin/chatbot/unanswered";
     }
 
+    @PostMapping("/unanswered/{id}/approve")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> approve(@PathVariable("id") Long id) {
+        chatbotMapper.updateUnansweredStatus(id, "approved");
+        return ResponseEntity.ok(Map.of("message", "승인 처리되었습니다."));
+    }
+
+    @PostMapping("/unanswered/{id}/reject")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> reject(@PathVariable("id") Long id) {
+        chatbotMapper.updateUnansweredStatus(id, "rejected");
+        return ResponseEntity.ok(Map.of("message", "거절 처리되었습니다."));
+    }
+
     // 미응답 → 무시(처리 완료)
     @PostMapping("/unanswered/{id}/resolve")
     @ResponseBody

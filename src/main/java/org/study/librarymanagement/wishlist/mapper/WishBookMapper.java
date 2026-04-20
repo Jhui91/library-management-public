@@ -15,7 +15,9 @@ public interface WishBookMapper {
 
     int deleteWish(@Param("userId") Long userId, @Param("bookId") Long bookId);
 
-    List<WishBook> findMyWishlist(Long userId);
+    List<WishBook> findMyWishlist(@Param("userId") Long userId);
 
-    int deleteAllByUserId(Long userId);
+    int deleteAllByUserId(@Param("userId") Long userId);
+
+
 }

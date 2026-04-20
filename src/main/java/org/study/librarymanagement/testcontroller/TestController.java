@@ -3,7 +3,7 @@ package org.study.librarymanagement.testcontroller;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/**
+/*
  * TestController — 모든 JSP 페이지 이동 확인용 (뷰 반환만)
  *
  * URL 목록
@@ -53,11 +53,3 @@ import org.springframework.web.bind.annotation.GetMapping;
  *   GET  /error/500                 → error/500
  * ──────────────────────────────────────────────
  */
-
-@Controller
-public class TestController {
-    @GetMapping("/admin/recommended/test")
-    public String adminRecommended() {
-        return "admin/recommended";
-    }
-}

@@ -47,11 +47,25 @@
     </select>
 
     <!-- ── 미응답 로그 ─────────────────────────────── -->
-
     <insert id="insertUnansweredLog">
-        INSERT INTO chatbot_unanswered_logs (question, user_id, is_resolved)
-        VALUES (#{question}, #{userId}, 0)
+        INSERT INTO chatbot_unanswered_logs
+            (question, gpt_answer, user_id, is_resolved, status)
+        VALUES (#{question}, #{gptAnswer}, #{userId}, 0, 'pending')
     </insert>
+
+    <!-- 신규: 사용자 👎 피드백 -->
+    <insert id="insertFeedbackLog">
+        INSERT INTO chatbot_unanswered_logs
+        (question, gpt_answer, user_id, is_resolved, status)
+        VALUES (#{question}, #{gptAnswer}, #{userId}, 0, 'pending')
+    </insert>
+
+    <!-- 신규: 관리자 승인/거절 -->
+    <update id="updateUnansweredStatus">
+        UPDATE chatbot_unanswered_logs
+        SET status = #{status}, is_resolved = 1
+        WHERE log_id = #{logId}
+    </update>
 
     <!-- ── 퀵메뉴 ──────────────────────────────────── -->
 
@@ -104,12 +118,21 @@
 
     <!-- ── 관리자 미응답 로그 목록 ─────────────────── -->
     <select id="getAdminUnansweredList" parameterType="map" resultType="map">
-        SELECT l.log_id, l.question, l.user_id, l.mapped_faq_id, l.is_resolved,
-            DATE_FORMAT(l.created_at, '%Y-%m-%d %H:%i') AS created_at
+        SELECT l.log_id AS logId,
+            l.question,
+            l.gpt_answer AS gptAnswer,
+            l.user_id AS userId,
+            l.mapped_faq_id AS mappedFaqId,
+            l.is_resolved AS isResolved,
+            l.status,
+            DATE_FORMAT(l.created_at, '%Y-%m-%d %H:%i') AS createdAt
         FROM chatbot_unanswered_logs l
         WHERE 1=1
             <if test="isResolved != null and isResolved != ''">
                 AND l.is_resolved = #{isResolved}
+            </if>
+            <if test="status != null and status != ''">
+                AND l.status = #{status}
             </if>
             <if test="q != null and q != ''">
                 AND l.question LIKE CONCAT('%', #{q}, '%')
@@ -121,9 +144,10 @@
     <!-- 미응답 로그 통계 -->
     <select id="getUnansweredStats" resultType="map">
         SELECT COUNT(*) AS totalCount,
-            SUM(CASE WHEN is_resolved=0 THEN 1 END) AS unresolvedCount,
-            SUM(CASE WHEN is_resolved=1 THEN 1 END) AS resolvedCount,
-            SUM(CASE WHEN DATE(created_at)=CURDATE() THEN 1 END) AS todayCount
+        SUM(CASE WHEN status = 'pending' THEN 1 END) AS pendingCount,
+        SUM(CASE WHEN status = 'approved' THEN 1 END) AS approvedCount,
+        SUM(CASE WHEN status = 'rejected' THEN 1 END) AS rejectedCount,
+        SUM(CASE WHEN DATE(created_at) = CURDATE() THEN 1 END) AS todayCount
         FROM chatbot_unanswered_logs
     </select>
 
@@ -279,7 +303,7 @@
             COUNT(DISTINCT user_id) AS totalUsers,
             SUM(CASE WHEN DATE(created_at) = CURDATE() AND role='user' THEN 1 ELSE 0 END) AS todayMessages,
             SUM(CASE WHEN role='user' THEN 1 ELSE 0 END) AS userMessages,
-            (SELECT COUNT(*) FROM chatbot_unanswered_logs WHERE is_resolved=0) AS unresolvedCount
+            (SELECT COUNT(*) FROM chatbot_unanswered_logs WHERE status = 'pending') AS unresolvedCount
         FROM chat_messages
     </select>
 </mapper>

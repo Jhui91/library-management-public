@@ -16,6 +16,7 @@ public class BookRequest {
     private String image;
     private String link;
     private Integer discount;
+    private String description;
     private String reason;
     private String status;
     private String adminNote;

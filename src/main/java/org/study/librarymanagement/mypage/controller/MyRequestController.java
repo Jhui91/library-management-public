@@ -1,11 +1,13 @@
 package org.study.librarymanagement.mypage.controller;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.request.entity.BookRequest;
 import org.study.librarymanagement.request.service.BookRequestService;
+import org.study.librarymanagement.user.vo.UserVO;
 
 import java.util.Map;
 
@@ -17,16 +19,18 @@ public class MyRequestController {
     private final BookRequestService bookRequestService;
 
     @GetMapping
-    public String requests(Model model) {
-        Long userId = 1L; // 임시
+    public String requests(Model model, HttpSession session) {
+        UserVO uvo = (UserVO) session.getAttribute("uvo");
+        Long userId = uvo != null ? Long.parseLong(uvo.getUserId()) : 1L;
         model.addAttribute("requestList", bookRequestService.getMyRequests(userId));
         return "mypage/requests";
     }
 
     @PostMapping
     @ResponseBody
-    public Map<String, String> submit(@ModelAttribute BookRequest request) {
-        Long userId = 1L; // 임시
+    public Map<String, String> submit(@ModelAttribute BookRequest request, HttpSession session) {
+        UserVO uvo = (UserVO) session.getAttribute("uvo");
+        Long userId = uvo != null ? Long.parseLong(uvo.getUserId()) : 1L;
         bookRequestService.submitRequest(request, userId);
         return Map.of("message", "희망도서 신청이 완료되었습니다.");
     }

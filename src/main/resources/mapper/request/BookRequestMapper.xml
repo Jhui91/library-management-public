@@ -8,10 +8,10 @@
     <insert id="insertRequest">
         INSERT INTO book_requests (
             user_id, title, author, publisher, pubdate, isbn,
-            image, link, discount, reason, status, created_at
+            image, link, description, discount, reason, status, created_at
         ) VALUES (
                      #{userId}, #{title}, #{author}, #{publisher}, #{pubdate}, #{isbn},
-                     #{image}, #{link}, #{discount}, #{reason}, 'pending', NOW()
+                     #{image}, #{link}, #{description}, #{discount}, #{reason}, 'pending', NOW()
                  )
     </insert>
 

@@ -80,4 +80,11 @@
         processed_at = NOW()
         WHERE request_id = #{requestId}
     </update>
+
+    <select id="getBookInfo" parameterType="Long" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT title, author, publisher, pubdate,
+            isbn, image, link, discount, description
+        FROM book_requests
+        WHERE request_id = #{requestId}
+    </select>
 </mapper>

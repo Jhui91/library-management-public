@@ -26,6 +26,7 @@ public class Book {
 
     private String image;
     private String link;
+    private Integer discount;
     private String description;
 
     private Integer isDeleted;
