@@ -1,6 +1,7 @@
 package org.study.librarymanagement.external.naver;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -12,15 +13,20 @@ import java.util.List;
 
 @Service
 public class NaverBookService {
+    @Value("${naver.client-id}")
+    private String clientId;
+
+    @Value("${naver.client-secret}")
+    private String clientSecret;
 
     public List<Book> fetchBooks(String query) {
 
         try {
-            String url = "https://openapi.naver.com/v1/search/book.json?query=" + query;
+            String url = "https://openapi.naver.com/v1/search/book.json?query=" + query + "&display=5";
 
             HttpHeaders headers = new HttpHeaders();
-            headers.set("X-Naver-Client-Id", "91FNI9gm02hsiQQrL87N");
-            headers.set("X-Naver-Client-Secret", "5kyzNKbqwr");
+            headers.set("X-Naver-Client-Id", clientId);
+            headers.set("X-Naver-Client-Secret", clientSecret);
 
             HttpEntity<String> entity = new HttpEntity<>(headers);
             RestTemplate rt = new RestTemplate();
@@ -45,6 +51,8 @@ public class NaverBookService {
                 b.setPubdate(item.getPubdate());
                 b.setDescription(item.getDescription());
                 b.setImage(item.getImage());
+                b.setLink(item.getLink());
+                b.setDiscount(item.getDiscount());
 
                 result.add(b);
             }

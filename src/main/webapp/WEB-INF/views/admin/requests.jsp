@@ -48,7 +48,7 @@
                   </c:choose>
                 </td>
                 <%-- DB: created_at 컬럼 --%>
-                <td style="color:var(--muted-fg)">${r.createdAt}</td>
+                <td style="color:var(--muted-fg)">${r.createdAt.toString().substring(1,10)}</td>
                 <td>
                   <c:if test="${r.status eq 'pending'}">
                     <div style="display:flex;gap:.375rem">
@@ -56,7 +56,7 @@
                       id="note-${r.requestId}"
                       placeholder="사유 입력"
                        class="form-input"
-                        style="width:9rem;">>
+                        style="width:9rem;">
                       <button class="btn btn-primary btn-xs" onclick="updateRequest('${r.requestId}','approved')">승인</button>
                       <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="updateRequest('${r.requestId}','rejected')">반려</button>
                     </div>

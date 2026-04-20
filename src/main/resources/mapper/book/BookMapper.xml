@@ -120,4 +120,34 @@
         WHERE book_id = #{bookId}
     </update>
 
+    <insert id="insertRequestedBook" useGeneratedKeys="true" keyProperty="requestId">
+        INSERT INTO books (
+            title, author, publisher, isbn, pubdate,
+            image, link, description,
+            material_type, status,
+            total_copies, available_copies, loan_count,
+            is_deleted, created_at
+        ) VALUES (
+                     #{title}, #{author}, #{publisher}, #{isbn}, #{pubdate},
+                     #{image}, #{link}, #{description},
+                     'book', 'available',
+                     1, 0, 0,
+                     1, NOW()
+                 )
+    </insert>
+
+    <insert id="insertRequestBook">
+        INSERT INTO books (
+            title, author, publisher, pubdate,
+            isbn, image, link, discount, description,
+            total_copies, available_copies, status,
+            material_type, loan_count, is_deleted, created_at
+        ) VALUES (
+            #{title}, #{author}, #{publisher}, #{pubdate},
+            #{isbn}, #{image}, #{link}, #{discount}, #{description},
+            1, 1, 'available',
+            'book', 0, 0, NOW()
+        )
+    </insert>
+
 </mapper>

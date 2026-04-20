@@ -21,4 +21,7 @@ public interface ChatbotService {
 
     /* 퀵메뉴 목록 */
     List<ChatbotQuickMenuVO> getQuickMenuList();
+
+    /* 미응답 저장 */
+    void saveFeedback(String userId, String question, String gptAnswer);
 }

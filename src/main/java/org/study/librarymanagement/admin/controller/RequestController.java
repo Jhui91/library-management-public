@@ -1,5 +1,6 @@
 package org.study.librarymanagement.admin.controller;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -7,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.admin.dto.RequestDto;
 import org.study.librarymanagement.admin.service.AdminRequestService;
+import org.study.librarymanagement.user.vo.UserVO;
 
 import java.util.List;
 
@@ -37,13 +39,16 @@ public class RequestController {
     public String updateRequestStatus(@PathVariable Long requestId,
                                       @RequestParam String status,
                                       @RequestParam(required = false) String adminNote,
-                                      @RequestParam(required = false) Long linkedBookId) {
+                                      @RequestParam(required = false) Long linkedBookId,
+                                      HttpSession session) {
+        UserVO uvo = (UserVO) session.getAttribute("uvo");
+        Long userId = Long.valueOf(uvo.getUserId());
 
         switch (status) {
-            case "approved" -> adminRequestService.approveRequest(requestId, adminNote, 1L);
-            case "rejected" -> adminRequestService.rejectRequest(requestId, adminNote, 1L);
-            case "ordered" -> adminRequestService.orderRequest(requestId, 1L);
-            case "completed" -> adminRequestService.completeRequest(requestId, linkedBookId, 1L);
+            case "approved" -> adminRequestService.approveRequest(requestId, adminNote, userId);
+            case "rejected" -> adminRequestService.rejectRequest(requestId, adminNote, userId);
+            case "ordered" -> adminRequestService.orderRequest(requestId, userId);
+            case "completed" -> adminRequestService.completeRequest(requestId, linkedBookId, userId);
             default -> throw new IllegalArgumentException("잘못된 상태값입니다.");
         }
 

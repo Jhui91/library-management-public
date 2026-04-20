@@ -6,46 +6,66 @@
 <%@ include file="/WEB-INF/views/layout/header.jsp" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
+<style>
+  .autocomplete-item:hover { background: #f5f5f5; }
+  .autocomplete-item:last-child { border-bottom: none !important; }
+</style>
+
 <div class="my-layout">
 <%@ include file="/WEB-INF/views/mypage/_sidebar.jsp" %>
 <div class="my-content">
-  <h1 style="margin-bottom:1rem;">희망도서 신청</h1>
+  <h1 style="margin-bottom:1.5rem;">희망도서 신청</h1>
 
-  <div style="border:1px solid #ddd; border-radius:12px; padding:1rem; margin-bottom:2rem;">
-    <div style="display:flex; gap:.5rem; margin-bottom:1rem;">
-      <input type="text" id="naverKeyword" placeholder="도서명 또는 저자 입력" style="flex:1; padding:.7rem;">
-      <button type="button" id="searchNaverBtn" style="padding:.7rem 1rem;">검색</button>
+  <div style="border:1px solid #ddd; border-radius:12px; padding:1.25rem; margin-bottom:2rem;">
+    <label style="display:block; margin-bottom:.5rem; font-weight:600;">도서 검색</label>
+    <div style="position:relative;">
+      <input type="text" id="naverKeyword" placeholder="도서명 또는 저자를 입력하세요"
+             style="width:100%; padding:.75rem 1rem; border:1px solid #ccc; border-radius:8px; font-size:1rem; box-sizing:border-box;"
+             autocomplete="off">
+      <div id="autocompleteDropdown"
+           style="display:none; position:absolute; z-index:200; width:100%;
+                  background:#fff; border:1px solid #ddd; border-radius:8px;
+                  box-shadow:0 4px 16px rgba(0,0,0,.12); top:calc(100% + 4px); left:0; overflow:hidden;">
+      </div>
     </div>
-
-    <div id="naverResultGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:1rem;"></div>
   </div>
 
   <form id="requestForm">
-    <input type="hidden" name="title" id="title">
-    <input type="hidden" name="author" id="author">
+    <input type="hidden" name="title"     id="title">
+    <input type="hidden" name="author"    id="author">
     <input type="hidden" name="publisher" id="publisher">
-    <input type="hidden" name="isbn" id="isbn">
-    <input type="hidden" name="pubdate" id="pubdate">
-    <input type="hidden" name="image" id="image">
-    <input type="hidden" name="link" id="link">
-    <input type="hidden" name="discount" id="discount">
+    <input type="hidden" name="isbn"      id="isbn">
+    <input type="hidden" name="pubdate"   id="pubdate">
+    <input type="hidden" name="image"     id="image">
+    <input type="hidden" name="link"     id="link">
+    <input type="hidden" name="discount"     id="discount">
+    <input type="hidden" name="description"     id="description">
 
-    <div style="margin-bottom:1rem;">
-      <label>선택 도서</label>
-      <div id="selectedBookBox" style="border:1px solid #ddd; border-radius:12px; padding:1rem; min-height:80px; margin-top:.5rem;">
-        아직 선택된 도서가 없습니다.
+    <div style="margin-bottom:1.25rem;">
+      <label style="font-weight:600; display:block; margin-bottom:.5rem;">선택된 도서</label>
+      <div id="selectedBookBox"
+           style="border:1px solid #ddd; border-radius:12px; padding:1rem; min-height:80px;
+                  display:flex; align-items:center; color:#999; font-size:.9rem;">
+        검색 후 도서를 선택해 주세요.
       </div>
     </div>
 
-    <div style="margin-bottom:1rem;">
-      <label for="reason">신청 사유</label>
-      <textarea name="reason" id="reason" rows="4" style="width:100%; margin-top:.5rem; padding:.75rem;"></textarea>
+    <div style="margin-bottom:1.25rem;">
+      <label for="reason" style="font-weight:600; display:block; margin-bottom:.5rem;">신청 사유 <span style="color:#e44;">*</span></label>
+      <textarea name="reason" id="reason" rows="4"
+                placeholder="이 도서가 필요한 이유를 적어주세요."
+                style="width:100%; padding:.75rem; border:1px solid #ccc; border-radius:8px;
+                       font-size:.9375rem; resize:vertical; box-sizing:border-box;"></textarea>
     </div>
 
-    <button type="submit" style="padding:.75rem 1.25rem;">희망도서 신청</button>
+    <button type="submit"
+            style="padding:.75rem 1.5rem; background:#3b5bdb; color:#fff;
+                   border:none; border-radius:8px; font-size:1rem; cursor:pointer;">
+      희망도서 신청
+    </button>
   </form>
 
-  <hr style="margin:2rem 0;">
+  <hr style="margin:2.5rem 0;">
 
   <h2 style="margin-bottom:1rem;">신청 내역</h2>
 
@@ -53,16 +73,35 @@
     <c:when test="${not empty requestList}">
       <div style="display:flex; flex-direction:column; gap:1rem;">
         <c:forEach var="r" items="${requestList}">
-          <div style="border:1px solid #ddd; border-radius:12px; padding:1rem;">
-            <h3 style="margin:0 0 .5rem 0;">${fn:escapeXml(r.title)}</h3>
-            <p style="margin:0 0 .4rem 0;">${fn:escapeXml(r.author)}</p>
-            <p style="margin:0 0 .4rem 0;">상태: ${r.status}</p>
-            <c:if test="${not empty r.adminNote}">
-              <p style="margin:0 0 .4rem 0;">사서 메모: ${fn:escapeXml(r.adminNote)}</p>
+          <div style="border:1px solid #ddd; border-radius:12px; padding:1rem; display:flex; gap:1rem; align-items:flex-start;">
+            <c:if test="${not empty r.image}">
+              <img src="${fn:escapeXml(r.image)}"
+                   style="width:60px; height:82px; object-fit:cover; border-radius:6px; flex-shrink:0;">
             </c:if>
-            <c:if test="${not empty r.processedAt}">
-              <p style="margin:0;">처리일: ${r.processedAt}</p>
-            </c:if>
+            <div>
+              <h3 style="margin:0 0 .3rem 0;">${fn:escapeXml(r.title)}</h3>
+              <p style="margin:0 0 .3rem 0; color:#555;">${fn:escapeXml(r.author)}</p>
+              <c:if test="${not empty r.reason}">
+                <p style="margin:0 0 .3rem 0; font-size:.875rem; color:#666;">사유: ${fn:escapeXml(r.reason)}</p>
+              </c:if>
+              <p style="margin:0 0 .3rem 0;">
+                <span style="display:inline-block; padding:.2rem .6rem; border-radius:999px; font-size:.8125rem;
+                             background:${r.status eq 'pending' ? '#fff3cd' : r.status eq 'approved' ? '#d1fae5' : r.status eq 'rejected' ? '#fee2e2' : '#e0e7ff'};
+                             color:${r.status eq 'pending' ? '#92400e' : r.status eq 'approved' ? '#065f46' : r.status eq 'rejected' ? '#991b1b' : '#3730a3'};">
+                  <c:choose>
+                    <c:when test="${r.status eq 'pending'}">검토 중</c:when>
+                    <c:when test="${r.status eq 'approved'}">승인됨</c:when>
+                    <c:when test="${r.status eq 'ordered'}">발주됨</c:when>
+                    <c:when test="${r.status eq 'completed'}">완료</c:when>
+                    <c:when test="${r.status eq 'rejected'}">반려됨</c:when>
+                    <c:otherwise>${r.status}</c:otherwise>
+                  </c:choose>
+                </span>
+              </p>
+              <c:if test="${not empty r.adminNote}">
+                <p style="margin:.3rem 0 0 0; font-size:.875rem; color:#444;">사서 메모: ${fn:escapeXml(r.adminNote)}</p>
+              </c:if>
+            </div>
           </div>
         </c:forEach>
       </div>
@@ -73,87 +112,109 @@
       </div>
     </c:otherwise>
   </c:choose>
-  </div>
+</div>
 </div>
 
 <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
 <script>
-  $(function () {
-    $('#searchNaverBtn').on('click', function () {
-      const keyword = $('#naverKeyword').val();
+$(function () {
+  var searchTimer = null;
+  var selectedBook = null;
 
+  $('#naverKeyword').on('input', function () {
+    clearTimeout(searchTimer);
+    var keyword = $(this).val().trim();
+    if (!keyword) {
+      $('#autocompleteDropdown').hide().empty();
+      return;
+    }
+    searchTimer = setTimeout(function () {
       $.get('${ctx}/api/books/naver', { q: keyword })
         .done(function (list) {
-          const $grid = $('#naverResultGrid');
-          $grid.empty();
+          var $drop = $('#autocompleteDropdown');
+          $drop.empty();
+          if (!list || !list.length) { $drop.hide(); return; }
 
-          list.forEach(function (book) {
-            const card = `
-              <div class="naver-book-card"
-                   style="border:1px solid #ddd; border-radius:12px; padding:1rem; cursor:pointer;"
-                   data-title="${book.title || ''}"
-                   data-author="${book.author || ''}"
-                   data-publisher="${book.publisher || ''}"
-                   data-isbn="${book.isbn || ''}"
-                   data-pubdate="${book.pubdate || ''}"
-                   data-image="${book.image || ''}"
-                   data-link="${book.link || ''}"
-                   data-discount="${book.discount || 0}">
-                <div style="margin-bottom:.75rem;">
-                  <c:choose>
-                    <c:when test="${not empty book.image}">
-                      <img src="${book.image}" style="width:100%; height:220px; object-fit:cover; border-radius:8px;">
-                    </c:when>
-                    <c:otherwise>
-                      <div style="width:100%; height:220px; background:#f3f3f3; border-radius:8px; display:flex; align-items:center; justify-content:center;">표지 없음</div>
-                    </c:otherwise>
-                  </c:choose>
-                </div>
-                <h4 style="margin:0 0 .5rem 0;">${book.title || ''}</h4>
-                <p style="margin:0 0 .25rem 0;">${book.author || ''}</p>
-                <p style="margin:0;">${book.publisher || ''}</p>
-              </div>
-            `;
-            $grid.append(card);
+          list.slice(0, 5).forEach(function (book) {
+            var imgHtml = book.image
+              ? '<img src="' + book.image + '" style="width:42px;height:56px;object-fit:cover;border-radius:4px;flex-shrink:0;">'
+              : '<div style="width:42px;height:56px;background:#eee;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#999;">없음</div>';
+
+            var $item = $('<div class="autocomplete-item">'
+              + '<div style="display:flex;align-items:center;gap:.75rem;padding:.7rem 1rem;cursor:pointer;border-bottom:1px solid #f0f0f0;">'
+              + imgHtml
+              + '<div style="flex:1;min-width:0;">'
+              + '<div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (book.title || '') + '</div>'
+              + '<div style="font-size:.8125rem;color:#666;margin-top:.15rem;">' + (book.author || '') + (book.publisher ? ' · ' + book.publisher : '') + '</div>'
+              + '</div></div></div>');
+
+            $item.data('book', book);
+            $drop.append($item);
           });
-        })
-        .fail(function () {
-          alert('네이버 도서 검색에 실패했습니다.');
+          $drop.show();
         });
-    });
-
-    $(document).on('click', '.naver-book-card', function () {
-      const $card = $(this);
-
-      $('#title').val($card.data('title'));
-      $('#author').val($card.data('author'));
-      $('#publisher').val($card.data('publisher'));
-      $('#isbn').val($card.data('isbn'));
-      $('#pubdate').val($card.data('pubdate'));
-      $('#image').val($card.data('image'));
-      $('#link').val($card.data('link'));
-      $('#discount').val($card.data('discount'));
-
-      $('#selectedBookBox').html(`
-        <strong>${$card.data('title')}</strong><br>
-        ${$card.data('author')}<br>
-        ${$card.data('publisher')}
-      `);
-    });
-
-    $('#requestForm').on('submit', function (e) {
-      e.preventDefault();
-
-      $.post('${ctx}/mypage/requests', $(this).serialize())
-        .done(function (res) {
-          alert(res.message || '희망도서 신청이 완료되었습니다.');
-          location.reload();
-        })
-        .fail(function () {
-          alert('희망도서 신청에 실패했습니다.');
-        });
-    });
+    }, 350);
   });
+
+  $(document).on('click', '.autocomplete-item', function () {
+    var book = $(this).data('book');
+    selectedBook = book;
+
+    $('#naverKeyword').val(book.title || '');
+    $('#autocompleteDropdown').hide().empty();
+
+    $('#title').val(book.title || '');
+    $('#author').val(book.author || '');
+    $('#publisher').val(book.publisher || '');
+    $('#isbn').val(book.isbn || '');
+    $('#pubdate').val(book.pubdate || '');
+    $('#image').val(book.image || '');
+    $('#link').val(book.link || '');
+    $('#description').val(book.description || '');
+    $('#discount').val(book.discount || '');
+
+    var imgHtml = book.image
+      ? '<img src="' + book.image + '" style="width:72px;height:96px;object-fit:cover;border-radius:6px;flex-shrink:0;">'
+      : '<div style="width:72px;height:96px;background:#eee;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#999;">없음</div>';
+
+    $('#selectedBookBox').html(
+      '<div style="display:flex;gap:1rem;align-items:flex-start;">'
+      + imgHtml
+      + '<div>'
+      + '<div style="font-weight:700;font-size:1rem;margin-bottom:.3rem;">' + (book.title || '') + '</div>'
+      + '<div style="color:#555;margin-bottom:.2rem;">' + (book.author || '') + '</div>'
+      + '<div style="color:#888;font-size:.875rem;">' + (book.publisher || '') + (book.pubdate ? ' · ' + book.pubdate : '') + '</div>'
+      + '</div></div>'
+    ).css('color', '#000');
+  });
+
+  $(document).on('click', function (e) {
+    if (!$(e.target).closest('#naverKeyword, #autocompleteDropdown').length) {
+      $('#autocompleteDropdown').hide();
+    }
+  });
+
+  $('#requestForm').on('submit', function (e) {
+    e.preventDefault();
+    if (!$('#title').val()) {
+      alert('도서를 먼저 선택해 주세요.');
+      return;
+    }
+    if (!$('#reason').val().trim()) {
+      alert('신청 사유를 입력해 주세요.');
+      return;
+    }
+
+    $.post('${ctx}/mypage/requests', $(this).serialize())
+      .done(function (res) {
+        alert(res.message || '희망도서 신청이 완료되었습니다.');
+        location.reload();
+      })
+      .fail(function (xhr) {
+        alert(xhr.responseJSON?.message || '희망도서 신청에 실패했습니다.');
+      });
+  });
+});
 </script>
 
 <%@ include file="/WEB-INF/views/layout/footer.jsp" %>
