@@ -25,12 +25,12 @@ public class ChatbotController {
 
     // 사용자 ID 추출
     private String getUserId(HttpSession session) {
-        Object loginUser = session.getAttribute("loginUser");
-        if (loginUser != null) {
+        Object uvo = session.getAttribute("uvo");
+        if (uvo != null) {
             try {
                 // users.user_id (Long)를 String으로
-                return loginUser.getClass().getMethod("getUserId")
-                        .invoke(loginUser).toString();
+                return uvo.getClass().getMethod("getUserId")
+                        .invoke(uvo).toString();
             } catch (Exception ignored) {}
         }
         // 비로그인: 세션ID 앞 12자리 사용
@@ -40,9 +40,7 @@ public class ChatbotController {
     // 대화 이력 조회
     @GetMapping("/history")
     public ResponseEntity<List<ChatMessageVO>> getHistory(HttpSession session) {
-        String userId = getUserId(session);
-        List<ChatMessageVO> list = chatbotService.getChatList(userId, CONV_ID);
-        return ResponseEntity.ok(list);
+        return ResponseEntity.ok(chatbotService.getChatList(getUserId(session), CONV_ID));
     }
 
     // 메시지 전송
@@ -60,9 +58,7 @@ public class ChatbotController {
         String userId = getUserId(session);
         String answer = chatbotService.sendMessage(userId, CONV_ID, message);
 
-        Map<String, String> result = new HashMap<>();
-        result.put("answer", answer);
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(Map.of("answer", answer));
     }
 
     // 대화 초기화
@@ -83,5 +79,16 @@ public class ChatbotController {
     @GetMapping("/quickmenu")
     public ResponseEntity<List<ChatbotQuickMenuVO>> getQuickMenuList() {
         return ResponseEntity.ok(chatbotService.getQuickMenuList());
+    }
+
+    @PostMapping("/feedback")
+    public ResponseEntity<Map<String, String>> feedback(
+            @RequestBody Map<String, String> body, HttpSession session) {
+        String question = body.getOrDefault("question", "").trim();
+        String answer   = body.getOrDefault("answer",   "").trim();
+        if (question.isEmpty())
+            return ResponseEntity.badRequest().body(Map.of("error", "질문이 비어있습니다."));
+        chatbotService.saveFeedback(getUserId(session), question, answer);
+        return ResponseEntity.ok(Map.of("message", "피드백이 저장되었습니다."));
     }
 }

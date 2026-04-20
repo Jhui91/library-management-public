@@ -61,10 +61,11 @@ public class AdminBookController {
     }
 
     // 4. 도서 삭제
-    @PostMapping("/{id}/delete")
-    public String delete(@PathVariable Long id) {
+    @DeleteMapping("/{id}")
+    @ResponseBody
+    public Map<String, String> delete(@PathVariable Long id) {
         adminBookService.deleteBook(id);
-        return "redirect:/admin/books";
+        return Map.of("message", "삭제되었습니다.");
     }
 
     // 5. 도서 상태 변경

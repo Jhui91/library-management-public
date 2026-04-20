@@ -26,6 +26,9 @@ public class DashboardController {
 
     @GetMapping
     public String dashboard(HttpSession session, Model model) {
+        if (session.getAttribute("uvo") == null) {
+            return "redirect:/admin/login";
+       }
         model.addAttribute("totalBooks",adminBookService.getTotalBookCount());
         model.addAttribute("newBooksThisMonth",adminBookService.getNewBookCountThisMonth());
         model.addAttribute("currentLoans",adminLoanService.getCurrentLoanCount());

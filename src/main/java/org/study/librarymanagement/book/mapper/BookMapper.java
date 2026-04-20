@@ -2,6 +2,7 @@ package org.study.librarymanagement.book.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.study.librarymanagement.admin.dto.BookDto;
 import org.study.librarymanagement.book.dto.AdminBookSearchRequest;
 import org.study.librarymanagement.book.entity.Book;
 
@@ -26,5 +27,7 @@ public interface BookMapper {
     void softDeleteBook(Long bookId);
 
     int updateBookStatus(@Param("bookId") Long bookId, @Param("status") String status);
+
+    void insertRequestBook(Book book);
 }
 

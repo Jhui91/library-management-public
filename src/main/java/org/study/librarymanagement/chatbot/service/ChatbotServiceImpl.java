@@ -106,7 +106,7 @@ public class ChatbotServiceImpl implements ChatbotService {
             systemContent += "\n\n[도서관 데이터 — 반드시 이 정보를 답변에 활용하세요]\n" + dbContext;
         }
         Map<String, String> systemMsg = new HashMap<>();
-        systemMsg.put("role",    "system");
+        systemMsg.put("role", "system");
         systemMsg.put("content", systemContent);
         messages.add(systemMsg);
 
@@ -126,13 +126,47 @@ public class ChatbotServiceImpl implements ChatbotService {
         } catch (Exception e) {
             log.error("ChatGPT API 오류: {}", e.getMessage());
             // GPT 실패 시에만 미응답 로그 저장
-            chatbotMapper.insertUnansweredLog(userMessage, userId);
-            answer = "죄송해요, 잠시 오류가 발생했어요. 잠시 후 다시 시도해 주세요. 🙏";
+            answer = "죄송해요, 잠시 오류가 발생했어요. 잠시 후 다시 시도해 주세요.";
+            chatbotMapper.insertUnansweredLog(userMessage, answer, userId);
+            saveAssistantAnswer(userId, conversationId, answer);
+            return answer;
         }
 
-        // 7. 답변 DB 저장
+        // 7. 범위 이탈 자동 감지 → 미응답 로그
+        if (isOutOfScope(answer)) {
+            chatbotMapper.insertUnansweredLog(userMessage, answer, userId);
+            log.info("[미응답 자동감지] question={}", userMessage);
+        }
+
+        // 8. 답변 DB 저장
         saveAssistantAnswer(userId, conversationId, answer);
         return answer;
+    }
+
+    @Override
+    public void saveFeedback(String userId, String question, String gptAnswer) {
+        chatbotMapper.insertFeedbackLog(question, gptAnswer, userId);
+        log.info("[사용자 피드백👎] userId={}, question={}", userId, question);
+    }
+
+    @Override
+    public void clearChat(String userId, String conversationId) {
+        chatbotMapper.clearChat(userId, conversationId);
+    }
+
+    @Override
+    public List<ChatbotFaqVO> getFaqList() {
+        return chatbotMapper.getFaqList();
+    }
+
+    @Override
+    public List<ChatbotQuickMenuVO> getQuickMenuList() {
+        return chatbotMapper.getQuickMenuList();
+    }
+
+    private boolean isOutOfScope(String answer) {
+        if (answer == null || answer.isBlank()) return true;
+        return answer.contains("도서관 관련 질문을 해주세요");
     }
 
     // 의도 분류 후 도서 DB 컨텍스트 생성
@@ -256,35 +290,24 @@ public class ChatbotServiceImpl implements ChatbotService {
         StringBuilder sb = new StringBuilder();
         sb.append("▶ ").append(label).append("\n");
         for (Map<String, Object> b : books) {
-            String title = str(b.get("title"));
-            String author = str(b.get("author"));
-            String category = str(b.get("category"));
             String status = str(b.get("status"));
-            String available = str(b.get("available_copies"));
-            String total = str(b.get("total_copies"));
-            String desc = str(b.get("description"));
-            String location = str(b.get("location"));
-
             // 대출 상태 한국어 변환
             String statusKo;
             switch (status) {
-                case "available": statusKo = "대출 가능(" + available + "/" + total + "권)"; break;
-                case "borrowed": statusKo = "대출 중"; break;
-                case "reserved": statusKo = "예약 중"; break;
-                case "lost": statusKo = "분실"; break;
-                case "damaged": statusKo = "파손"; break;
-                default: statusKo = status;
+                case "available": statusKo = "대출 가능(" + str(b.get("available_copies")) + "/" + str(b.get("total_copies")) + "권)"; break;
+                case "borrowed":  statusKo = "대출 중"; break;
+                case "reserved":  statusKo = "예약 중"; break;
+                case "lost":      statusKo = "분실"; break;
+                case "damaged":   statusKo = "파손"; break;
+                default:          statusKo = status;
             }
-
-            sb.append("  - 제목: ").append(title)
-                    .append(" | 저자: ").append(author)
-                    .append(" | 분류: ").append(category)
+            String desc = str(b.get("description"));
+            sb.append(" - 제목: ").append(str(b.get("title")))
+                    .append(" | 저자: ").append(str(b.get("author")))
+                    .append(" | 분류: ").append(str(b.get("category")))
                     .append(" | 상태: ").append(statusKo);
-            if (!location.isEmpty()) sb.append(" | 위치: ").append(location);
-            if (!desc.isEmpty()) {
-                // 설명은 100자로 자름
-                sb.append("\n    설명: ").append(desc.length() > 100 ? desc.substring(0, 100) + "..." : desc);
-            }
+            if (!str(b.get("location")).isEmpty()) sb.append(" | 위치: ").append(str(b.get("location")));
+            if (!desc.isEmpty()) sb.append("\n   설명: ").append(desc.length() > 100 ? desc.substring(0, 100) + "..." : desc);
             sb.append("\n");
         }
         return sb.toString();
@@ -292,21 +315,6 @@ public class ChatbotServiceImpl implements ChatbotService {
 
     private String str(Object obj) {
         return obj != null ? obj.toString() : "";
-    }
-
-    @Override
-    public void clearChat(String userId, String conversationId) {
-        chatbotMapper.clearChat(userId, conversationId);
-    }
-
-    @Override
-    public List<ChatbotFaqVO> getFaqList() {
-        return chatbotMapper.getFaqList();
-    }
-
-    @Override
-    public List<ChatbotQuickMenuVO> getQuickMenuList() {
-        return chatbotMapper.getQuickMenuList();
     }
 
     // private

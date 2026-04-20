@@ -12,7 +12,10 @@ public interface AdminRecommendedService {
 
     void updateRecommended(Long recId, Integer displayOrder, Integer isActive);
 
-    void refreshNewRecommended();
+    void refreshNewRecommended(Long adminId);
 
     List<RecommendedDto> searchBooks(String keyword);
+
+    void saveRecommended(String recType, List<Long> bookId, Long adminId);
 }
+

@@ -35,7 +35,7 @@
         #{recType},
         #{displayOrder},
         1,
-<!--        #{adminId}-->NULL
+        #{adminId}
         )
     </insert>
 
@@ -49,7 +49,6 @@
 
     <delete id="deleteByRecType">
         DELETE FROM recommended_books
-        WHERE rec_type = NULL
     </delete>
 
     <insert id="insertLatestBooksAsRecommended">
@@ -60,16 +59,13 @@
         is_active,
         added_by
         )
-        SELECT
-        b.book_id,
+        VALUES (
+        #{bookId},
         #{recType},
-        ROW_NUMBER() OVER (ORDER BY b.created_at DESC),
-        1,
-<!--#{adminId}  -->NULL
-        FROM books b
-        WHERE b.is_deleted = 0
-        ORDER BY b.created_at DESC
-        LIMIT 5
+        #{displayOrder},
+        #{isActive},
+        #{adminId}
+        )
     </insert>
 
     <select id="searchBooks" resultType="org.study.librarymanagement.admin.dto.RecommendedDto">

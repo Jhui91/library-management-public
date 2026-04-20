@@ -1,0 +1,86 @@
+<%-- /WEB-INF/views/admin/notifications-log.jsp — 알림 발송 로그 --%>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="pageTitle" value="알림 발송 로그" scope="request"/>
+<%@ include file="/WEB-INF/views/admin/layout/header.jsp" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+
+<div style="margin-bottom:1.5rem">
+  <h1 style="font-size:1.375rem;font-weight:var(--fw-bold);margin-bottom:.25rem">알림 발송 로그</h1>
+  <p style="font-size:.875rem;color:var(--muted-fg)">
+    관리자 화면에서 발송된 알림 기록을 확인할 수 있습니다.
+  </p>
+</div>
+
+<div class="admin-table-card">
+  <div class="admin-table-header">
+    <span class="admin-table-title">발송 이력</span>
+    <a href="${ctx}/admin/notifications" class="btn btn-ghost btn-sm">알림 발송으로 돌아가기</a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>알림 ID</th>
+          <th>회원 ID</th>
+          <th>유형</th>
+          <th>제목</th>
+          <th>내용</th>
+          <th>읽음 여부</th>
+          <th>생성일</th>
+        </tr>
+      </thead>
+      <tbody>
+        <c:choose>
+          <c:when test="${not empty notificationList}">
+            <c:forEach var="n" items="${notificationList}">
+              <tr>
+                <td>${n.noti_id}</td>
+                <td>${n.user_id}</td>
+                <td>
+                  <c:choose>
+                    <c:when test="${n.TYPE eq 'loan_overdue'}">
+                      <span class="badge badge-rejected">연체 알림</span>
+                    </c:when>
+                    <c:when test="${n.TYPE eq 'system'}">
+                      <span class="badge badge-approved">시스템 알림</span>
+                    </c:when>
+                    <c:otherwise>
+                      <span class="badge badge-outline">${n.TYPE}</span>
+                    </c:otherwise>
+                  </c:choose>
+                </td>
+                <td>${fn:escapeXml(n.title)}</td>
+                <td style="max-width:24rem;white-space:normal;word-break:break-all;">
+                  ${fn:escapeXml(n.message)}
+                </td>
+                <td>
+                  <c:choose>
+                    <c:when test="${n.is_read eq '1'}">
+                      <span style="color:#16a34a;font-weight:600;">읽음</span>
+                    </c:when>
+                    <c:otherwise>
+                      <span style="color:#f59e0b;font-weight:600;">안 읽음</span>
+                    </c:otherwise>
+                  </c:choose>
+                </td>
+                <td>${n.created_at}</td>
+              </tr>
+            </c:forEach>
+          </c:when>
+          <c:otherwise>
+            <tr>
+              <td colspan="7" style="text-align:center;padding:3rem;color:var(--muted-fg)">
+                발송된 알림 기록이 없습니다.
+              </td>
+            </tr>
+          </c:otherwise>
+        </c:choose>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%@ include file="/WEB-INF/views/admin/layout/footer.jsp" %>

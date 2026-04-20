@@ -41,7 +41,7 @@
     <div class="book-action-btns">
       <c:choose>
         <c:when test="${empty user}">
-          <a href="${ctx}/login" class="btn btn-primary btn-full">로그인 후 대출 신청</a>
+          <a href="${ctx}/user/login" class="btn btn-primary btn-full">로그인 후 대출 신청</a>
         </c:when>
         <c:when test="${book.status eq 'available'}">
           <button class="btn btn-primary btn-full" id="borrowBtn">
@@ -265,18 +265,12 @@ $(function () {
 
   /* 관심도서 토글 */
   $('#wishBtn').on('click', function () {
-    var $btn  = $(this);
-    var inW   = $btn.data('in-wish') === true || $btn.data('in-wish') === 'true';
-    var method = inW ? 'DELETE' : 'POST';
-$.ajax({
-  url: '${ctx}/mypage/wishlist/${book.bookId}',
-  type: 'POST'
-})
-      .done(function () {
-        var next = !inW;
-        $btn.data('in-wish', next);
-        $('#wishLabel').text(next ? '관심도서 취소' : '관심도서 담기');
-        Toast.success(next ? '관심도서에 추가했습니다.' : '관심도서에서 제거했습니다.');
+    var $btn = $(this);
+    $.post('${ctx}/mypage/wishlist/${book.bookId}')
+      .done(function (res) {
+        $btn.data('in-wish', res.added);
+        $('#wishLabel').text(res.added ? '관심도서 취소' : '관심도서 담기');
+        Toast.success(res.message);
       })
       .fail(function () { Toast.error('처리에 실패했습니다.'); });
   });

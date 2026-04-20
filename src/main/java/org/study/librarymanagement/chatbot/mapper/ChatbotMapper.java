@@ -23,7 +23,13 @@ public interface ChatbotMapper {
 
     /* 미응답 로그 */
     void insertUnansweredLog(@Param("question") String question,
+                             @Param("gptAnswer") String gptAnswer,
                              @Param("userId") String userId);
+    void insertFeedbackLog(@Param("question") String question,
+                           @Param("gptAnswer") String gptAnswer,
+                           @Param("userId") String userId);
+    void updateUnansweredStatus(@Param("logId") Long logId,
+                                @Param("status") String status);
 
     /* 퀵메뉴 */
     List<ChatbotQuickMenuVO> getQuickMenuList();

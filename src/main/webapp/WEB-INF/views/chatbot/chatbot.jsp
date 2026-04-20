@@ -295,6 +295,28 @@
   cursor:pointer; transition:border-color .15s; font-family:inherit;
 }
 .cb-qm-btn:hover { border-color:#2563eb; color:#2563eb; }
+
+.cb-feedback {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  margin-top: .375rem;
+  padding-left: .25rem;
+}
+.cb-fb-btn {
+  background: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  font-size: .6875rem;
+  color: #94a3b8;
+  padding: .1875rem .625rem;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: inherit;
+  line-height: 1.5;
+}
+.cb-fb-btn:hover  { border-color: #64748b; color: #475569; }
+.cb-fb-label { font-size: .6875rem; color: #94a3b8; }
 </style>
 
 <%-- ══════════════════════════════════════════════
@@ -401,10 +423,13 @@
       });
   }
 
+  var lastUserMessage = '';
   /* ── 메시지 전송 ─────────────────────────────── */
   function sendMsg(text) {
     text = (text || $input.value).trim();
     if (!text) return;
+
+    lastUserMessage = text;
 
     toChat();
     appendMsg('user', text);
@@ -495,19 +520,54 @@
   function appendMsg(role, content) {
     var $m = document.createElement('div');
     $m.className = 'cb-msg ' + role;
+
     if (role === 'assistant') {
       $m.innerHTML =
-        '<div class="cb-avatar">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">' +
-          '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
-        '</div>' +
-        '<div class="cb-bubble">' + esc(content) + '</div>';
+              '<div class="cb-avatar">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">' +
+              '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;align-items:flex-start">' +
+              '<div class="cb-bubble">' + esc(content) + '</div>' +
+              '<div class="cb-feedback">' +
+              '<span class="cb-fb-label">도움이 됐나요?</span>' +
+              '<button class="cb-fb-btn" data-type="good">👍</button>' +
+              '<button class="cb-fb-btn" data-type="bad">👎</button>' +
+              '</div>' +
+              '</div>';
+
+      var capturedQuestion = lastUserMessage;
+      $m.querySelector('[data-type="bad"]').addEventListener('click', function () {
+        sendFeedback(capturedQuestion, content, $m);
+      });
+      $m.querySelector('[data-type="good"]').addEventListener('click', function () {
+        markFeedbackDone($m, false);
+      });
     } else {
       $m.innerHTML = '<div class="cb-bubble">' + esc(content) + '</div>';
     }
+
     $messages.appendChild($m);
     scrollBot();
     return $m;
+  }
+
+  function sendFeedback(question, answer, $msgEl) {
+    fetch(BASE + '/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: question, answer: answer })
+    })
+            .then(function () { markFeedbackDone($msgEl, true); })
+            .catch(function () { markFeedbackDone($msgEl, true); });
+  }
+
+  function markFeedbackDone($msgEl, isBad) {
+    var $fb = $msgEl.querySelector('.cb-feedback');
+    if (!$fb) return;
+    $fb.innerHTML = isBad
+            ? '<span class="cb-fb-label" style="color:#2563eb">피드백 감사해요!</span>'
+            : '<span class="cb-fb-label">감사해요</span>';
   }
 
   function appendTyping() {

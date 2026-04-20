@@ -1,12 +1,14 @@
 package org.study.librarymanagement.wishlist.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.study.librarymanagement.wishlist.entity.WishBook;
 import org.study.librarymanagement.wishlist.mapper.WishBookMapper;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class WishBookService {
@@ -35,5 +37,9 @@ public class WishBookService {
 
     public void clearWishlist(Long userId) {
         wishBookMapper.deleteAllByUserId(userId);
+    }
+
+    public boolean isInWishlist(Long userId, Long bookId) {
+        return wishBookMapper.existsWish(userId, bookId) > 0;
     }
 }
