@@ -93,7 +93,7 @@ public class MyPageController {
     /* =========================
        회원정보 수정
        ========================= */
-    @PutMapping("/mypage/profile")
+    @PostMapping("/mypage/profile")
     public String update(
             @ModelAttribute UpdateProfileRequest form,
             HttpSession session,
@@ -104,30 +104,23 @@ public class MyPageController {
         if (loginUser == null) {
             return "redirect:/user/login";
         }
-
         Boolean verified = (Boolean) session.getAttribute("pwVerified");
         if (verified == null || !verified) {
             ra.addFlashAttribute("errorMsg", "비밀번호 확인이 필요합니다.");
             return "redirect:/mypage/profile";
         }
-
         try {
             myPageService.updateProfile(loginUser.getUserId(), form);
-
             // 세션 갱신
             loginUser.setName(form.getName());
             loginUser.setPhone(form.getPhone());
             loginUser.setAddress(form.getAddress());
             session.setAttribute("uvo", loginUser);
-
             session.removeAttribute("pwVerified");
-
             ra.addFlashAttribute("successMsg", "회원정보가 수정되었습니다.");
-
         } catch (Exception e) {
             ra.addFlashAttribute("errorMsg", "회원정보 수정 실패");
         }
-
         return "redirect:/mypage/profile";
     }
 }

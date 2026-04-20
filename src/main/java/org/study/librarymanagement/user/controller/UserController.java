@@ -24,6 +24,8 @@ public class UserController {
     private UserService userService;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private EmailVerificationService emailVerificationService;
 
     @GetMapping("/login")
     public String login() {return "user/login";}
@@ -179,10 +181,51 @@ public class UserController {
         return result;
     }
 
+    // 인증코드 발송
+    @PostMapping("/send-email-code")
+    @ResponseBody
+    public Map<String, Object> sendEmailCode(@RequestParam String email) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            emailVerificationService.sendCode(email);
+            result.put("success", true);
+            result.put("message", "인증 코드가 발송되었습니다.");
+        } catch (Exception e) {
+            result.put("success", false);
+            result.put("message", e.getMessage());
+        }
+        return result;
+    }
+
+    // 인증코드 확인
+    @PostMapping("/verify-email-code")
+    @ResponseBody
+    public Map<String, Object> verifyEmailCode(@RequestParam String email,
+                                               @RequestParam String code) {
+        Map<String, Object> result = new HashMap<>();
+        boolean verified = emailVerificationService.verifyCode(email, code);
+        if (verified) {
+            result.put("success", true);
+            result.put("message", "이메일 인증이 완료되었습니다.");
+        } else {
+            result.put("success", false);
+            result.put("message", "인증 코드가 올바르지 않거나 만료되었습니다.");
+        }
+        return result;
+    }
+
     @PostMapping("/joinok")
     public String joinok(UserVO userVO, Model model) {
         try{
             userVO.setPasswordHash(passwordEncoder.encode(userVO.getPasswordHash()));
+            // 주소에 '서울' 포함 여부로 등급 결정
+            String address = userVO.getAddress();
+            if (address != null && address.contains("서울")) {
+                userVO.setGrade("regular");
+            } else {
+                userVO.setGrade("associate");
+            }
+
             int result = userService.getUserJoinOK(userVO);
                 if (result > 0) {
                     return "redirect:/user/login";
