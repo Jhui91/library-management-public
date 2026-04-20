@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.study.librarymanagement.admin.mapper.AdminNotificationMapper">
+
+    <!-- 연체 회원 조회 -->
+    <select id="selectOverdueUserIds" resultType="string">
+        SELECT DISTINCT l.user_id
+        FROM loans l
+        WHERE l.status = 'overdue'
+    </select>
+
+    <!-- 전체 활성 회원 조회 -->
+    <select id="selectAllActiveUserIds" resultType="string">
+        SELECT u.user_id
+        FROM users u
+        WHERE u.is_deleted = 0
+    </select>
+
+    <!-- 알림 등록 -->
+    <insert id="insertNotification">
+        INSERT INTO notifications (
+        user_id,
+        type,
+        title,
+        message,
+        is_read,
+        related_id,
+        related_type,
+        created_at
+        )
+        VALUES (
+        #{userId},
+        #{type},
+        #{title},
+        #{message},
+        0,
+        #{relatedId},
+        #{relatedType},
+        NOW()
+        )
+    </insert>
+
+    <select id="selectNotificationLog" resultType="org.study.librarymanagement.admin.vo.notificationsVO">
+        SELECT
+        noti_id      AS noti_id,
+        user_id      AS user_id,
+        type         AS TYPE,
+        title        AS title,
+        message      AS message,
+        is_read      AS is_read,
+        related_id   AS related_id,
+        related_type AS related_type,
+        created_at   AS created_at
+        FROM notifications
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="countTodayNotification" resultType="int">
+        SELECT COUNT(*)
+        FROM notifications
+        WHERE user_id = #{userId}
+        AND type = #{type}
+        AND DATE(created_at) = CURDATE()
+    </select>
+
+</mapper>

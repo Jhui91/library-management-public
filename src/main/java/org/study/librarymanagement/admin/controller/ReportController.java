@@ -1,7 +1,6 @@
 package org.study.librarymanagement.admin.controller;
 
 import jakarta.servlet.http.HttpSession;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -12,7 +11,6 @@ import org.study.librarymanagement.admin.service.AdminReportService;
 @Slf4j
 @Controller
 @RequestMapping("/admin/reports")
-@RequiredArgsConstructor
 public class ReportController {
 
     @Autowired
@@ -31,12 +29,12 @@ public class ReportController {
                                      @RequestParam String status,
                                      @RequestParam(required = false) String note,
                                      HttpSession session) {
-         String adminUserId = "77";
+         String adminId = "89";
 
         if ("approved".equals(status)) {
-            adminReportService.approveReport(reportId, note, adminUserId);
+            adminReportService.approveReport(reportId, note, adminId);
         } else if ("rejected".equals(status)) {
-            adminReportService.rejectReport(reportId, note, adminUserId);
+            adminReportService.rejectReport(reportId, note, adminId);
         }
 
         return "ok";

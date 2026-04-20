@@ -32,13 +32,29 @@ public class AdminRecommendedServiceImpl implements AdminRecommendedService {
 
     @Override
     @Transactional
-    public void refreshNewRecommended() {
+    public void refreshNewRecommended(Long adminId) {
         adminRecommendedMapper.deleteByRecType("new");
-        adminRecommendedMapper.insertLatestBooksAsRecommended("new", null);
+        adminRecommendedMapper.insertLatestBooksAsRecommended("new", adminId);
     }
 
     @Override
     public List<RecommendedDto> searchBooks(String keyword) {
         return adminRecommendedMapper.searchBooks(keyword);
     }
+
+    @Override
+    public void saveRecommended(String recType, List<Long> bookId, Long adminId) {
+        adminRecommendedMapper.deleteByRecType(recType);
+        if (bookId == null || bookId.isEmpty()) {
+            return;
+        }
+
+        int order = 1;
+        for (Long bookIds : bookId) {
+            adminRecommendedMapper.insertRecommended(bookIds, recType, order, adminId);
+            order++;
+        }
+    }
+
+
 }
