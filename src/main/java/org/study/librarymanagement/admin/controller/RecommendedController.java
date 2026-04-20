@@ -1,13 +1,13 @@
 package org.study.librarymanagement.admin.controller;
 
 import jakarta.servlet.http.HttpSession;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.admin.dto.RecommendedDto;
+import org.study.librarymanagement.admin.dto.saveRecommendedDto;
 import org.study.librarymanagement.admin.service.AdminRecommendedService;
 
 import java.util.List;
@@ -15,7 +15,6 @@ import java.util.List;
 @Slf4j
 @Controller
 @RequestMapping("/admin/recommended")
-@RequiredArgsConstructor
 public class RecommendedController {
 
     @Autowired
@@ -35,7 +34,7 @@ public class RecommendedController {
                                     @RequestParam String recType,
                                     @RequestParam Integer displayOrder,
                                     HttpSession session) {
-        Long adminId =1L;
+        Long adminId = 89L;
         adminRecommendedService.createRecommended(bookId, recType, displayOrder, adminId);
         return "redirect:/admin/recommended";
     }
@@ -51,7 +50,8 @@ public class RecommendedController {
 
     @PostMapping("/refresh-new")
     public String refreshNew() {
-        adminRecommendedService.refreshNewRecommended();
+        Long adminId = 89L;
+        adminRecommendedService.refreshNewRecommended(adminId);
         return "redirect:/admin/recommended";
     }
 
@@ -60,5 +60,14 @@ public class RecommendedController {
     @ResponseBody
     public List<RecommendedDto> searchBooks(@RequestParam("q") String keyword) {
         return adminRecommendedService.searchBooks(keyword);
+    }
+
+    //저장
+    @PostMapping("/save")
+    @ResponseBody
+    public String saveRecommended(@RequestBody saveRecommendedDto req) {
+        Long adminId = 89L;
+        adminRecommendedService.saveRecommended(req.getRecType(), req.getBookId(), adminId);
+        return "ok";
     }
 }

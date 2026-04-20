@@ -14,7 +14,6 @@ import java.util.List;
 
 @Controller
 @RequestMapping("admin/requests")
-@RequiredArgsConstructor
 public class RequestController {
 
     @Autowired

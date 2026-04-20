@@ -60,8 +60,23 @@
       <%-- ────────────────────────────────────
            비밀번호 확인 단계 (step-verify)
            ──────────────────────────────────── --%>
-      <div id="step-verify">
-        <div style="padding:3rem 2rem;display:flex;flex-direction:column;align-items:center">
+           <c:choose>
+
+              <c:when test="${!pwVerified}">
+                <div id="step-verify">
+                  <!-- 기존 비밀번호 입력 UI 그대로 -->
+                </div>
+              </c:when>
+
+              <c:otherwise>
+                <div id="step-edit">
+                  <!-- 기존 수정폼 그대로 -->
+                </div>
+              </c:otherwise>
+
+            </c:choose>
+<%--      <div id="step-verify">--%>
+<%--        <div style="padding:3rem 2rem;display:flex;flex-direction:column;align-items:center">--%>
 
           <%-- 안내 문구 (피그마: 중앙 굵은 텍스트) --%>
           <p style="font-size:1rem;font-weight:var(--fw-semibold);color:var(--fg);margin-bottom:2rem;text-align:center">
@@ -187,7 +202,6 @@
 $(function () {
 
   /* 비밀번호 확인 */
-  /* 비밀번호 확인 */
 function doVerify() {
   var pw = $('#verifyPw').val();
   if (!pw) {
@@ -196,7 +210,7 @@ function doVerify() {
   }
   $('#verifyErr').hide();
   $.ajax({
-    url: '${ctx}/user/verify',
+    url: '${ctx}/mypage/verify',
     type: 'POST',
     contentType: 'application/json',
     data: JSON.stringify({ password: pw }),  // JSON 형태로 변환
