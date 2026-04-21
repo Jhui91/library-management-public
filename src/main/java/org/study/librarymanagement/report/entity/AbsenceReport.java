@@ -17,4 +17,7 @@ public class AbsenceReport {
     private Integer isDeleted;
     private LocalDateTime createdAt;
     private LocalDateTime processedAt;
+
+    private String bookTitle;
+    private String bookImage;
 }

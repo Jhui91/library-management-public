@@ -289,36 +289,64 @@ $(function () {
 
 <div style="margin-top:2rem; border-top:1px solid #eee; padding-top:1.5rem;">
   <h3 style="margin-bottom:.75rem;">서가 부재 신고</h3>
+  <p style="margin:0 0 1rem 0; font-size:.875rem; color:#666;">시스템상 대출 가능이지만 실제 서가에서 찾을 수 없는 경우 신고해 주세요.</p>
 
-  <button type="button" id="reportBtn" style="padding:.65rem 1rem;" class="btn btn-danger">서가 부재 신고</button>
-
-  <c:if test="${not empty latestReport}">
-    <div style="margin-top:1rem; padding:1rem; border:1px solid #ddd; border-radius:12px;">
-      <p style="margin:0 0 .5rem 0;">처리 상태: <strong>${latestReport.status}</strong></p>
-
-      <c:if test="${not empty latestReport.approveNote}">
-        <p style="margin:0 0 .5rem 0;">승인 메모: ${fn:escapeXml(latestReport.approveNote)}</p>
-      </c:if>
-
-      <c:if test="${not empty latestReport.rejectReason}">
-        <p style="margin:0;">반려 사유: ${fn:escapeXml(latestReport.rejectReason)}</p>
-      </c:if>
-    </div>
-  </c:if>
+  <%-- 이미 신고한 경우: 상태 표시 --%>
+  <c:choose>
+    <c:when test="${not empty myReport}">
+      <div style="padding:1rem; border:1px solid #ddd; border-radius:12px; margin-bottom:1rem;">
+        <div style="display:flex; align-items:center; gap:.6rem; margin-bottom:.5rem;">
+          <span style="font-weight:600;">신고 상태:</span>
+          <c:choose>
+            <c:when test="${myReport.status eq 'pending'}">
+              <span style="display:inline-block; padding:.2rem .6rem; border-radius:999px; background:#fff3cd; color:#92400e; font-size:.8125rem;">검토 중</span>
+            </c:when>
+            <c:when test="${myReport.status eq 'approved'}">
+              <span style="display:inline-block; padding:.2rem .6rem; border-radius:999px; background:#d1fae5; color:#065f46; font-size:.8125rem;">승인됨</span>
+            </c:when>
+            <c:when test="${myReport.status eq 'rejected'}">
+              <span style="display:inline-block; padding:.2rem .6rem; border-radius:999px; background:#fee2e2; color:#991b1b; font-size:.8125rem;">반려됨</span>
+            </c:when>
+            <c:when test="${myReport.status eq 'resolved'}">
+              <span style="display:inline-block; padding:.2rem .6rem; border-radius:999px; background:#e0e7ff; color:#3730a3; font-size:.8125rem;">처리완료</span>
+            </c:when>
+          </c:choose>
+        </div>
+        <c:if test="${not empty myReport.memo}">
+          <p style="margin:0 0 .3rem 0; font-size:.875rem; color:#555;">신고 내용: ${fn:escapeXml(myReport.memo)}</p>
+        </c:if>
+        <c:if test="${not empty myReport.approveNote}">
+          <p style="margin:0 0 .3rem 0; font-size:.875rem; color:#065f46;">사서 메모: ${fn:escapeXml(myReport.approveNote)}</p>
+        </c:if>
+        <c:if test="${not empty myReport.rejectReason}">
+          <p style="margin:0; font-size:.875rem; color:#991b1b;">반려 사유: ${fn:escapeXml(myReport.rejectReason)}</p>
+        </c:if>
+      </div>
+    </c:when>
+    <c:otherwise>
+      <%-- 신고 폼 --%>
+      <div id="reportForm" style="border:1px solid #ddd; border-radius:12px; padding:1rem;">
+        <textarea id="reportMemo" rows="3" placeholder="서가에서 찾을 수 없는 상황을 간단히 적어주세요."
+                  style="width:100%; padding:.65rem; border:1px solid #ccc; border-radius:8px;
+                         font-size:.9rem; resize:vertical; box-sizing:border-box; margin-bottom:.75rem;"></textarea>
+        <button type="button" id="reportBtn" class="btn btn-danger" style="padding:.6rem 1.25rem;">서가 부재 신고</button>
+      </div>
+    </c:otherwise>
+  </c:choose>
 </div>
 
 <script>
   $('#reportBtn').on('click', function () {
-    const memo = prompt('서가에서 찾지 못한 상황을 간단히 적어주세요.');
+    var memo = $('#reportMemo').val().trim();
+    if (!memo) { Toast.error('신고 내용을 입력해 주세요.'); return; }
 
     $.post('${ctx}/book/${book.bookId}/report', { memo: memo })
       .done(function (res) {
-        alert(res.message || '신고가 접수되었습니다.');
-        location.reload();
+        if (res.error) { Toast.error(res.error); return; }
+        Toast.success(res.message || '신고가 접수되었습니다.');
+        setTimeout(function () { location.reload(); }, 1000);
       })
-      .fail(function () {
-        alert('신고 접수에 실패했습니다.');
-      });
+      .fail(function () { Toast.error('신고 접수에 실패했습니다.'); });
   });
 </script>
 

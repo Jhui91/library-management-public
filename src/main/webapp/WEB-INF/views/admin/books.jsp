@@ -28,7 +28,7 @@
   <div class="table-wrap">
     <table class="data-table">
       <thead>
-        <tr><th>표지</th><th>제목</th><th>저자</th><th>발행처</th><th>상태</th><th>청구기호</th><th>관리</th></tr>
+        <tr><th>표지</th><th>제목</th><th>저자</th><th>발행처</th><th>상태</th><th>청구기호</th><th colspan="2">관리</th></tr>
       </thead>
       <tbody>
         <c:choose>
@@ -55,10 +55,22 @@
                   </c:choose>
                 </td>
                 <td><code style="font-size:.8125rem">${fn:escapeXml(b.callNumber)}</code></td>
-                <td>
-                  <div style="display:flex;gap:.375rem">
+                <td style="padding-right: 0;">
+                   <div style="display:flex;gap:.375rem;align-items:center;flex-wrap:wrap;">
+                    <select class="form-select" style="width:6.5rem;font-size:.8rem;padding:.25rem .4rem;" id="statusSel-${b.bookId}">
+                      <option value="available" ${b.status eq 'available' ? 'selected':''}>대출 가능</option>
+                      <option value="borrowed"  ${b.status eq 'borrowed'  ? 'selected':''}>대출 중</option>
+                      <option value="reserved"  ${b.status eq 'reserved'  ? 'selected':''}>예약 중</option>
+                      <option value="lost"      ${b.status eq 'lost'      ? 'selected':''}>분실</option>
+                      <option value="damaged"   ${b.status eq 'damaged'   ? 'selected':''}>파손</option>
+                    </select>
+                    <button class="btn btn-secondary btn-xs" onclick="changeStatus('${b.bookId}')">변경</button>
+                  </div>
+                </td>
+                <td style="padding-left: 0;">
+                  <div style="display:flex;gap:.375rem;align-items:center;flex-wrap:wrap;">
                     <button class="btn btn-outline btn-xs" onclick="editBook('${b.bookId}')">수정</button>
-                    <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="deleteBook('${b.bookId}')">삭제</button>
+                    <button class="btn btn-outline btn-xs" style="color:var(--destructive)" onclick="deleteBook('${b.bookId}')">삭제</button>
                   </div>
                 </td>
               </tr>
@@ -99,6 +111,12 @@ function deleteBook(id) {
     .fail(function() { Toast.error('삭제에 실패했습니다.'); });
 }
 function editBook(id) { location.href = '${ctx}/admin/books/' + id + '/edit'; }
+function changeStatus(id) {
+  var status = $('#statusSel-' + id).val();
+  $.post('${ctx}/admin/books/' + id + '/status', { status: status })
+    .done(function () { Toast.success('상태가 변경되었습니다.'); location.reload(); })
+    .fail(function () { Toast.error('상태 변경에 실패했습니다.'); });
+}
 $('#searchInput').on('keydown', function(e){ if(e.key==='Enter') applyFilter(); });
 </script>
 <%@ include file="/WEB-INF/views/admin/layout/footer.jsp" %>

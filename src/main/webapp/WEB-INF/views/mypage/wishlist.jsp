@@ -11,7 +11,7 @@
 <div class="my-content">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
     <h1>관심도서</h1>
-    <button id="deleteAllWishBtn" style="padding:.6rem 1rem;">전체 삭제</button>
+    <button id="deleteAllWishBtn" class="btn btn-primary" style="padding:.6rem 1rem;">전체 삭제</button>
   </div>
 
   <c:choose>
@@ -49,11 +49,6 @@
 
               <h3 style="margin:1rem 0 .4rem 0;">${fn:escapeXml(book.title)}</h3>
               <p style="margin:0 0 .4rem 0; color:#666;">${fn:escapeXml(book.author)}</p>
-              <p style="margin:0;">
-                <span style="display:inline-block; padding:.25rem .5rem; border-radius:999px; background:#eef;">
-                  ${book.status}
-                </span>
-              </p>
             </a>
           </div>
         </c:forEach>
