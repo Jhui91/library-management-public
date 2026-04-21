@@ -26,14 +26,15 @@ public class BookPageController {
     public String bookDetailPage(@PathVariable Long bookId, HttpSession session, Model model) {
         BookDetailResponse book = bookService.getBookDetail(bookId);
         model.addAttribute("book", book);
-        model.addAttribute("latestReport", absenceReportService.getLatestReport(bookId));
 
         UserVO uvo = (UserVO) session.getAttribute("uvo");
         if (uvo != null) {
             Long userId = Long.parseLong(uvo.getUserId());
             model.addAttribute("isInWishlist", wishBookService.isInWishlist(userId, bookId));
+            model.addAttribute("myReport", absenceReportService.getLatestReportByUser(userId, bookId));
         } else {
             model.addAttribute("isInWishlist", false);
+            model.addAttribute("myReport", null);
         }
 
         return "book/detail";

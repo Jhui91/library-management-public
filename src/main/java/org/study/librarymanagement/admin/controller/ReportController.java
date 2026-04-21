@@ -8,6 +8,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.admin.service.AdminReportService;
 
+import java.util.Map;
+
 @Slf4j
 @Controller
 @RequestMapping("/admin/reports")
@@ -25,11 +27,13 @@ public class ReportController {
 
     @PostMapping("/{id}/status")
     @ResponseBody
-    public String updateReportStatus(@PathVariable("id") String reportId,
-                                     @RequestParam String status,
-                                     @RequestParam(required = false) String note,
-                                     HttpSession session) {
-         String adminId = "89";
+    public Map<String, String> updateReportStatus(@PathVariable("id") String reportId,
+                                                  @RequestParam String status,
+                                                  @RequestParam(required = false) String note,
+                                                  HttpSession session) {
+        org.study.librarymanagement.user.vo.UserVO uvo =
+                (org.study.librarymanagement.user.vo.UserVO) session.getAttribute("uvo");
+        String adminId = uvo != null ? uvo.getUserId() : "0";
 
         if ("approved".equals(status)) {
             adminReportService.approveReport(reportId, note, adminId);
@@ -37,7 +41,6 @@ public class ReportController {
             adminReportService.rejectReport(reportId, note, adminId);
         }
 
-        return "ok";
-
+        return Map.of("message", "처리되었습니다.");
     }
 }

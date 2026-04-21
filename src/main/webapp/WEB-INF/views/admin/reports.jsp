@@ -26,7 +26,7 @@
             <c:forEach var="r" items="${reportList}">
               <tr>
                 <td>${fn:escapeXml(r.reporterName)}</td>
-                <td><a href="${ctx}/book/${r.bookId}" style="color:var(--primary)" target="_blank">${fn:escapeXml(r.bookTitle)}</a></td>
+                <td><a href="${ctx}/admin/books?q=${r.bookTitle}" style="color:var(--primary)" target="_blank">${fn:escapeXml(r.bookTitle)}</a></td>
                 <td style="max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fn:escapeXml(r.memo)}</td>
                 <td>
                   <c:choose>
@@ -45,7 +45,7 @@
                                   class="form-input"
                                   style="width:9rem;">
                       <button class="btn btn-primary btn-xs" onclick="updateReport('${r.reportId}','approved')">승인</button>
-                      <button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="updateReport('${r.reportId}','rejected')">반려</button>
+                      <button class="btn btn-outline btn-xs" style="color:var(--destructive)" onclick="updateReport('${r.reportId}','rejected')">반려</button>
                     </div>
                   </c:if>
 
