@@ -17,7 +17,7 @@
 
     <!-- 메시지 저장 -->
     <insert id="insertChat" parameterType="ChatMessageVO">
-        INSERT INTO chat_messages (use_id, conversation_id, role, content)
+        INSERT INTO chat_messages (user_id, conversation_id, role, content)
         VALUES (#{userId}, #{conversationId}, #{role}, #{content})
     </insert>
 

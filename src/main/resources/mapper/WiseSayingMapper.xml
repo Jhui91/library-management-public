@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.study.librarymanagement.home.mapper.WiseSayingMapper">
+    <select id="getRandomWiseSaying" resultType="WiseSayingVO">
+        SELECT id, english, korean, author_name AS authorName,
+            content_title AS contentTitle,
+            publication_year AS publicationYear, country
+        FROM wise_saying ORDER BY RAND() LIMIT 1
+    </select>
+</mapper>

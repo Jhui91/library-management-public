@@ -86,70 +86,58 @@
 </section>
 
 <%-- ═══════════════════════════════════════════════
-     2. 퀵 메뉴
-     피그마 QuickMenu.tsx: 8개 아이템
+     2. 고전 문학 문구
      ═══════════════════════════════════════════════ --%>
-<section aria-label="빠른 메뉴">
-  <div class="quick-menu">
+<c:if test="${not empty wiseSaying}">
+<section aria-label="오늘의 문구" style="margin-bottom:1.5rem">
+  <div style="
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 1.75rem;
+    box-shadow: var(--shadow-sm);
+  ">
+    <%-- 따옴표 장식 --%>
+    <p style="
+      font-size: 1rem;
+      font-style: italic;
+      line-height: 1.8;
+      color: var(--fg);
+      margin: 0 0 .625rem;
+      padding-left: 1rem;
+      border-left: 3px solid var(--primary);
+    ">
+      "${fn:escapeXml(wiseSaying.english)}"
+    </p>
 
-    <a href="${ctx}/digital-reservation" class="quick-menu-item">
-      <div class="quick-icon quick-icon-blue">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      </div>
-      <span class="quick-label">디지털도서관 예약</span>
-    </a>
+    <%-- 한글 번역 --%>
+    <p style="
+      font-size: .9375rem;
+      line-height: 1.75;
+      color: var(--secondary-fg);
+      margin: 0 0 1rem;
+      padding-left: 1rem;
+    ">
+      ${fn:escapeXml(wiseSaying.korean)}
+    </p>
 
-    <a href="${ctx}/search" class="quick-menu-item">
-      <div class="quick-icon quick-icon-green">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      </div>
-      <span class="quick-label">자료찾기 연계검색</span>
-    </a>
-
-    <a href="${ctx}/events-list" class="quick-menu-item">
-      <div class="quick-icon quick-icon-purple">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-      </div>
-      <span class="quick-label">온라인 전시</span>
-    </a>
-
-    <a href="${ctx}/education" class="quick-menu-item">
-      <div class="quick-icon quick-icon-amber">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </div>
-      <span class="quick-label">디지털 비디오 강좌 활용 교육</span>
-    </a>
-
-    <a href="${ctx}/restaurant" class="quick-menu-item">
-      <div class="quick-icon quick-icon-rose">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
-      </div>
-      <span class="quick-label">식당</span>
-    </a>
-
-    <a href="${ctx}/online-services" class="quick-menu-item">
-      <div class="quick-icon quick-icon-cyan">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-      </div>
-      <span class="quick-label">온라인서비스 찾아보기</span>
-    </a>
-
-    <a href="${ctx}/catalog" class="quick-menu-item">
-      <div class="quick-icon quick-icon-indigo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      </div>
-      <span class="quick-label">소장자료 목록</span>
-    </a>
-
-    <a href="${ctx}/new-books" class="quick-menu-item">
-      <div class="quick-icon quick-icon-emerald">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      </div>
-      <span class="quick-label">신착도서</span>
-    </a>
+    <%-- 출처 (오른쪽 정렬) --%>
+    <div style="
+      text-align: right;
+      font-size: .8125rem;
+      color: var(--muted-fg);
+    ">
+      <c:if test="${not empty wiseSaying.contentTitle}">
+        《 ${fn:escapeXml(wiseSaying.contentTitle)} 》
+      </c:if>
+      <c:if test="${not empty wiseSaying.authorName}">
+        - &nbsp;${fn:escapeXml(wiseSaying.authorName)}
+      </c:if>
+    </div>
 
   </div>
 </section>
+</c:if>
 
 <%-- ═══════════════════════════════════════════════
      3. 도서관 소식

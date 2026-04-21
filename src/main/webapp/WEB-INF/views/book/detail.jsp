@@ -280,7 +280,7 @@ $(function () {
 <div style="margin-top:2rem; border-top:1px solid #eee; padding-top:1.5rem;">
   <h3 style="margin-bottom:.75rem;">서가 부재 신고</h3>
 
-  <button type="button" id="reportBtn" style="padding:.65rem 1rem;">서가 부재 신고</button>
+  <button type="button" id="reportBtn" style="padding:.65rem 1rem;" class="btn btn-danger">서가 부재 신고</button>
 
   <c:if test="${not empty latestReport}">
     <div style="margin-top:1rem; padding:1rem; border:1px solid #ddd; border-radius:12px;">
