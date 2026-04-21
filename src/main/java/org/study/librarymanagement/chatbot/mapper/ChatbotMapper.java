@@ -20,6 +20,7 @@ public interface ChatbotMapper {
     /* FAQ (사용자용) */
     List<ChatbotFaqVO> getFaqList();
     ChatbotFaqVO findFaqByKeyword(@Param("keyword") String keyword);
+    List<ChatbotFaqVO> getFaqListByCategory(@Param("category") String category);
 
     /* 미응답 로그 */
     void insertUnansweredLog(@Param("question") String question,
@@ -67,4 +68,5 @@ public interface ChatbotMapper {
     List<Map<String, Object>> checkBookAvailability(@Param("keyword") String keyword);
     List<Map<String, Object>> getPopularBooksForChat();
     List<Map<String, Object>> getBooksByCategoryForChat(@Param("category") String category);
+    List<Map<String, Object>> getRecommendBooksForUser();
 }

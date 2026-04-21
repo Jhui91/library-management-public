@@ -8,6 +8,8 @@ import org.study.librarymanagement.chatbot.vo.ChatMessageVO;
 import org.study.librarymanagement.chatbot.vo.ChatbotFaqVO;
 import org.study.librarymanagement.chatbot.vo.ChatbotQuickMenuVO;
 
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Slf4j
@@ -32,15 +34,35 @@ public class ChatbotServiceImpl implements ChatbotService {
             + "  - 반드시 한국어로 답변\n"
             + "  - 도서 정보는 아래 [도서관 데이터]를 최우선으로 사용\n"
             + "  - 소장 도서 언급 시 대출 가능 여부(status)를 반드시 표시\n"
-            + "  - 도서관 외 질문에는 '도서관 관련 질문을 해주세요 😊' 로 안내\n"
+            + "  - [도서관 데이터]에 해당 도서가 없으면 반드시 '소장하고 있지 않습니다'라고 안내\n" // ★ 추가
+            + "  - [도서관 데이터] 없이 도서 소장·대출 여부를 절대 추측하지 말 것\n"
+            + "  - 도서관 외 질문에는 '도서관 관련 질문을 해주세요' 로 안내\n"
             + "  - 개인정보·기업기밀 입력은 정중히 거절\n"
             + "  - 답변은 친절하고 간결하게, 이모지 사용하지 않음\n";
 
     // -----------------------------------------------------------------
 
+    // 도서관 운영 시간 (시작시간, 종료시간)
+    private static final Map<DayOfWeek, int[]> LIBRARY_HOURS = new EnumMap<>(DayOfWeek.class);
+    private static final String[] DAY_NAMES = {"월요일","화요일","수요일","목요일","금요일","토요일","일요일"};
+    static {
+        LIBRARY_HOURS.put(DayOfWeek.MONDAY,    new int[]{9, 18});
+        LIBRARY_HOURS.put(DayOfWeek.TUESDAY,   new int[]{9, 18});
+        LIBRARY_HOURS.put(DayOfWeek.WEDNESDAY, new int[]{9, 18});
+        LIBRARY_HOURS.put(DayOfWeek.THURSDAY,  new int[]{9, 18});
+        LIBRARY_HOURS.put(DayOfWeek.FRIDAY,    new int[]{9, 18});
+        LIBRARY_HOURS.put(DayOfWeek.SATURDAY,  new int[]{9, 17});
+        // 일요일: 없음 = 휴관
+    }
+
     // 의도 분류 키워드 맵
     private static final Map<String, String[]> INTENT_KEYWORDS = new LinkedHashMap<>();
     static {
+        INTENT_KEYWORDS.put("OPERATING_HOURS", new String[]{
+                "운영시간", "영업시간", "몇 시까지", "몇시까지", "지금 열어", "지금 운영",
+                "지금 하나요", "지금 해요", "문 열", "문 닫", "오늘 열", "휴관",
+                "이용시간", "몇 시에 열", "몇시에 열", "언제 열", "언제 닫", "지금 이용",
+                "오픈", "열려있", "닫혀있", "운영 중", "영업 중"});
         INTENT_KEYWORDS.put("RECOMMEND_MOOD", new String[]{
                 "우울", "슬프", "힘들", "지쳐", "위로", "행복", "설레", "무섭", "외로",
                 "기분", "기운", "힐링", "위안", "공감", "감동", "재미", "웃기"});
@@ -100,8 +122,8 @@ public class ChatbotServiceImpl implements ChatbotService {
         // 5. GPT messages 구성
         List<Map<String, String>> messages = new ArrayList<>();
 
-        // 시스템 프롬프트 = 기본 역할 + 도서 DB 데이터 주입
-        String systemContent = BASE_SYSTEM_PROMPT;
+        // 시스템 프롬프트 = 기본 역할 + 현재 시간 + 도서 DB 데이터 주입
+        String systemContent = BASE_SYSTEM_PROMPT + buildCurrentTimeContext();
         if (!dbContext.isEmpty()) {
             systemContent += "\n\n[도서관 데이터 — 반드시 이 정보를 답변에 활용하세요]\n" + dbContext;
         }
@@ -164,6 +186,16 @@ public class ChatbotServiceImpl implements ChatbotService {
         return chatbotMapper.getQuickMenuList();
     }
 
+    @Override
+    public List<ChatbotFaqVO> getFaqListByCategory(String category) {
+        return chatbotMapper.getFaqListByCategory(category);
+    }
+
+    @Override
+    public List<Map<String, Object>> getRecommendBooks() {
+        return chatbotMapper.getRecommendBooksForUser();
+    }
+
     private boolean isOutOfScope(String answer) {
         if (answer == null || answer.isBlank()) return true;
         return answer.contains("도서관 관련 질문을 해주세요");
@@ -178,6 +210,10 @@ public class ChatbotServiceImpl implements ChatbotService {
         String intent = detectIntent(msg);
 
         switch (intent) {
+            case "OPERATING_HOURS":
+                ctx.append(buildOperatingHoursContext());
+                break;
+
             case "NEW_BOOKS":
                 ctx.append(formatBooks("신작 도서 목록",
                         chatbotMapper.getNewBooksForChat()));
@@ -198,8 +234,14 @@ public class ChatbotServiceImpl implements ChatbotService {
                 // 메시지에서 키워드 추출해서 검색
                 String keyword = extractBookKeyword(msg);
                 if (!keyword.isEmpty()) {
-                    ctx.append(formatBooks("'" + keyword + "' 검색 결과",
-                            chatbotMapper.searchBooksForChat(keyword)));
+                    List<Map<String, Object>> results = chatbotMapper.searchBooksForChat(keyword);
+                    if (!results.isEmpty()) {
+                        ctx.append(formatBooks("'" + keyword + "' 검색 결과", results));
+                    } else {
+                        // 검색 결과 없을 때 GPT에게 명시적으로 알림
+                        ctx.append("※ '" + keyword + "' 도서는 현재 소장 목록에 없습니다.\n")
+                            .append("반드시 '해당 도서는 소장하고 있지 않습니다'라고 안내하세요.\n");
+                    }
                 }
                 break;
 
@@ -244,6 +286,53 @@ public class ChatbotServiceImpl implements ChatbotService {
                 break;
         }
 
+        return ctx.toString();
+    }
+
+    // 현재 시간을 시스템 프롬프트에 항상 주입
+    private String buildCurrentTimeContext() {
+        LocalDateTime now = LocalDateTime.now();
+        String dayName = DAY_NAMES[now.getDayOfWeek().getValue() - 1];
+        return String.format(
+                "\n\n[현재 일시] %d년 %d월 %d일 (%s) %02d:%02d",
+                now.getYear(), now.getMonthValue(), now.getDayOfMonth(),
+                dayName, now.getHour(), now.getMinute());
+    }
+
+    // 운영 시간 문의 시 상세 컨텍스트 생성
+    private String buildOperatingHoursContext() {
+        LocalDateTime now = LocalDateTime.now();
+        DayOfWeek dow = now.getDayOfWeek();
+        int hour = now.getHour();
+        int minute = now.getMinute();
+        String dayName = DAY_NAMES[dow.getValue() - 1];
+
+        StringBuilder ctx = new StringBuilder();
+        ctx.append("▶ 현재 일시\n");
+        ctx.append(String.format(" - %d년 %d월 %d일 (%s) %02d:%02d\n",
+                now.getYear(), now.getMonthValue(), now.getDayOfMonth(), dayName, hour, minute));
+
+        ctx.append("\n▶ 도서관 운영 시간\n");
+        ctx.append(" - 월~금: 09:00 ~ 18:00\n");
+        ctx.append(" - 토요일: 09:00 ~ 17:00\n");
+        ctx.append(" - 일요일·공휴일: 휴관\n");
+
+        int[] todayHours = LIBRARY_HOURS.get(dow);
+        boolean isOpen = todayHours != null && hour >= todayHours[0] && hour < todayHours[1];
+
+        ctx.append("\n▶ 현재 운영 상태: ").append(isOpen ? "운영 중" : "운영 종료 / 휴관").append("\n");
+        if (todayHours != null && !isOpen) {
+            if (hour < todayHours[0]) {
+                ctx.append(String.format(" - 오늘 개관 시간: %02d:00\n", todayHours[0]));
+            } else {
+                ctx.append(" - 오늘 운영이 종료되었습니다 (폐관 시간: ")
+                        .append(todayHours[1]).append(":00)\n");
+            }
+        } else if (todayHours == null) {
+            ctx.append(" - 오늘은 휴관일입니다.\n");
+        }
+
+        ctx.append("\n※ 위 정보를 바탕으로 현재 운영 여부를 정확하게 안내하세요.\n");
         return ctx.toString();
     }
 
