@@ -88,12 +88,12 @@
     <insert id="insertAdminBook">
         INSERT INTO books (
             title, author, publisher, isbn, pubdate,
-            call_number, location, category, image, description,
+            call_number, location, category, image, link, discount, description,
             total_copies, available_copies, status,
             material_type, loan_count, is_deleted, created_at
         ) VALUES (
                      #{title}, #{author}, #{publisher}, #{isbn}, #{pubdate},
-                     #{callNumber}, #{location}, #{category}, #{image}, #{description},
+                     #{callNumber}, #{location}, #{category}, #{image}, #{link}, #{discount}, #{description},
                      1, 1, 'available',
                      'book', 0, 0, NOW()
                  )

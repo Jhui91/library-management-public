@@ -62,7 +62,11 @@
       <button class="btn btn-outline btn-full" id="wishBtn"
               data-book-id="${book.bookId}"
               data-in-wish="${not empty isInWishlist && isInWishlist}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <svg id="wishHeartSvg" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             fill="${not empty isInWishlist && isInWishlist ? '#e11d48' : 'none'}"
+             stroke="${not empty isInWishlist && isInWishlist ? '#e11d48' : 'currentColor'}">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
         <span id="wishLabel">${not empty isInWishlist && isInWishlist ? '관심도서 취소' : '관심도서 담기'}</span>
       </button>
     </div>
@@ -268,6 +272,12 @@ $(function () {
     var $btn = $(this);
     $.post('${ctx}/mypage/wishlist/${book.bookId}')
       .done(function (res) {
+        var $svg = $('#wishHeartSvg');
+        if (res.added) {
+          $svg.attr('fill', '#e11d48').attr('stroke', '#e11d48');
+        } else {
+          $svg.attr('fill', 'none').attr('stroke', 'currentColor');
+        }
         $btn.data('in-wish', res.added);
         $('#wishLabel').text(res.added ? '관심도서 취소' : '관심도서 담기');
         Toast.success(res.message);
