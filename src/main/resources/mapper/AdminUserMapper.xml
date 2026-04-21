@@ -44,4 +44,79 @@
         ) t
         ORDER BY dow
     </select>
+
+    <!-- 회원 목록 (필터·페이징) -->
+    <select id="findUsers" resultType="map">
+        SELECT user_id AS userId,
+        name,
+        email,
+        role,
+        grade,
+        status,
+        phone,
+        current_loan_count AS currentLoanCount,
+        created_at AS createdAt
+        FROM users
+        WHERE is_deleted = 0
+        <if test="q != null and q != ''">
+            AND (name LIKE CONCAT('%',#{q},'%') OR email LIKE CONCAT('%',#{q},'%'))
+        </if>
+        <if test="role != null and role != ''">
+            AND role = #{role}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY created_at DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <!-- 회원 수 (필터) -->
+    <select id="countUsers" resultType="int">
+        SELECT COUNT(*)
+        FROM users
+        WHERE is_deleted = 0
+        <if test="q != null and q != ''">
+            AND (name LIKE CONCAT('%',#{q},'%') OR email LIKE CONCAT('%',#{q},'%'))
+        </if>
+        <if test="role != null and role != ''">
+            AND role = #{role}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+    </select>
+
+    <!-- 회원 상태 변경 -->
+    <update id="updateUserStatus">
+        UPDATE users
+        SET status = #{status}
+        <if test="isDeleted == 1">, is_deleted = 1</if>
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 엑셀 내보내기용 전체 회원 -->
+    <select id="findAllUsersForExcel" resultType="map">
+        SELECT user_id AS userId,
+        name,
+        email,
+        role,
+        grade,
+        status,
+        phone,
+        current_loan_count AS currentLoanCount,
+        created_at AS createdAt
+        FROM users
+        WHERE is_deleted = 0
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 엑셀 가져오기: 등급·상태만 업데이트 -->
+    <update id="updateUserFromExcel">
+        UPDATE users
+        SET grade = #{grade},
+        status = #{status}
+        WHERE user_id = #{userId}
+        AND is_deleted = 0
+    </update>
 </mapper>

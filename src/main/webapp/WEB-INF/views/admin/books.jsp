@@ -7,18 +7,30 @@
 
 <div class="admin-table-card">
   <div class="admin-table-header">
-    <span class="admin-table-title">도서 목록</span>
-    <a href="${ctx}/admin/books/new" class="btn btn-primary btn-sm">+ 도서 등록</a>
+    <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+        <span class="admin-table-title">도서 목록</span>
+        <a href="${ctx}/admin/books/new" class="btn btn-primary btn-sm">+ 도서 등록</a>
+    </div>
+    <div style="display:flex;gap:.5rem;align-items:center;justify-content:flex-end;width:100%">
+      <a href="${ctx}/admin/excel/books" class="btn btn-secondary btn-sm">도서 엑셀 다운로드</a>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('bookImportForm').style.display=document.getElementById('bookImportForm').style.display==='none'?'flex':'none'">도서 엑셀 업로드</button>
+    </div>
+  </div>
+
+  <div id="bookImportForm" style="display:none;align-items:center;gap:.5rem;padding:.75rem 1rem;background:var(--surface-alt,#f8f9fa);border-radius:.5rem;margin:.5rem 1rem">
+    <span style="font-size:.875rem;font-weight:var(--fw-medium)">도서 엑셀 업로드</span>
+    <input type="file" id="bookFile" accept=".xlsx" class="form-input" style="max-width:260px">
+    <button class="btn btn-primary btn-sm" onclick="importExcel('books')">가져오기</button>
   </div>
 
   <div class="admin-toolbar">
     <select class="form-select" style="width:7rem" id="statusFilter" onchange="applyFilter()">
       <option value="">전체 상태</option>
-    <option value="available" ${param.status eq 'available' ? 'selected':''}>대출 가능</option>
-<option value="borrowed"  ${param.status eq 'borrowed'  ? 'selected':''}>대출 중</option>
-<option value="lost"      ${param.status eq 'lost'      ? 'selected':''}>분실</option>
-<option value="reserved"  ${param.status eq 'reserved'  ? 'selected':''}>예약 중</option>
-<option value="damaged"   ${param.status eq 'damaged'   ? 'selected':''}>파손</option>
+      <option value="available" ${param.status eq 'available' ? 'selected':''}>대출 가능</option>
+      <option value="borrowed"  ${param.status eq 'borrowed'  ? 'selected':''}>대출 중</option>
+      <option value="lost"      ${param.status eq 'lost'      ? 'selected':''}>분실</option>
+      <option value="reserved"  ${param.status eq 'reserved'  ? 'selected':''}>예약 중</option>
+      <option value="damaged"   ${param.status eq 'damaged'   ? 'selected':''}>파손</option>
     </select>
     <input type="text" class="form-input admin-search-input" id="searchInput"
            placeholder="제목·저자·ISBN 검색" value="${fn:escapeXml(param.q)}">

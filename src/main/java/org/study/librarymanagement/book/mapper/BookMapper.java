@@ -29,5 +29,9 @@ public interface BookMapper {
     int updateBookStatus(@Param("bookId") Long bookId, @Param("status") String status);
 
     void insertRequestBook(Book book);
+
+    List<Book> findAllBooksForExcel();
+
+    void updateBookFromExcel(Book book);
 }
 

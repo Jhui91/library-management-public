@@ -136,6 +136,25 @@
                  )
     </insert>
 
+    <select id="findAllBooksForExcel" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT *
+        FROM books
+        WHERE is_deleted = 0
+        ORDER BY book_id DESC
+    </select>
+
+    <update id="updateBookFromExcel">
+        UPDATE books
+        SET call_number = #{callNumber},
+            location = #{location},
+            category = #{category},
+            status = #{status},
+            total_copies = #{totalCopies},
+            available_copies = #{availableCopies}
+        WHERE book_id = #{bookId}
+          AND is_deleted = 0
+    </update>
+
     <insert id="insertRequestBook">
         INSERT INTO books (
             title, author, publisher, pubdate,
@@ -149,5 +168,7 @@
             'book', 0, 0, NOW()
         )
     </insert>
+
+
 
 </mapper>
