@@ -1,0 +1,41 @@
+package org.study.librarymanagement.admin.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.study.librarymanagement.admin.dto.AdminUserSearchRequest;
+import org.study.librarymanagement.admin.service.AdminUserService;
+
+import java.util.Map;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/admin/users")
+public class AdminUsersController {
+
+    private final AdminUserService adminUserService;
+
+    @GetMapping
+    public String list(@ModelAttribute AdminUserSearchRequest req, Model model) {
+        Map<String, Object> result = adminUserService.getUserList(req);
+        model.addAttribute("userList",    result.get("userList"));
+        model.addAttribute("totalCount",  result.get("totalCount"));
+        model.addAttribute("totalPages",  result.get("totalPages"));
+        model.addAttribute("currentPage", result.get("currentPage"));
+        model.addAttribute("req", req);
+        return "admin/users";
+    }
+
+    @PostMapping("/{id}/status")
+    @ResponseBody
+    public Map<String, String> changeStatus(@PathVariable String id,
+                                            @RequestParam String status) {
+        if ("withdrawn".equals(status)) {
+            adminUserService.withdrawUser(id);
+        } else {
+            adminUserService.changeUserStatus(id, status);
+        }
+        return Map.of("message", "변경되었습니다.");
+    }
+}

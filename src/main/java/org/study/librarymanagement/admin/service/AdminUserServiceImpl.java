@@ -2,8 +2,10 @@ package org.study.librarymanagement.admin.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.study.librarymanagement.admin.dto.AdminUserSearchRequest;
 import org.study.librarymanagement.admin.mapper.AdminUserMapper;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -26,5 +28,39 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Override
     public List<Map<String, Object>> getUserCountByDayOfWeek() {
         return adminUserMapper.getUserCountByDayOfWeek();
+    }
+
+    @Override
+    public Map<String, Object> getUserList(AdminUserSearchRequest req) {
+        List<Map<String, Object>> list = adminUserMapper.findUsers(req);
+        int total = adminUserMapper.countUsers(req);
+        int totalPages = (int) Math.ceil((double) total / req.getSize());
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("userList",    list);
+        result.put("totalCount",  total);
+        result.put("totalPages",  totalPages);
+        result.put("currentPage", req.getPage());
+        return result;
+    }
+
+    @Override
+    public void changeUserStatus(String userId, String status) {
+        adminUserMapper.updateUserStatus(userId, status, 0);
+    }
+
+    @Override
+    public void withdrawUser(String userId) {
+        adminUserMapper.updateUserStatus(userId, "withdrawn", 1);
+    }
+
+    @Override
+    public List<Map<String, Object>> getAllUsersForExcel() {
+        return adminUserMapper.findAllUsersForExcel();
+    }
+
+    @Override
+    public void updateUserFromExcel(String userId, String grade, String status) {
+        adminUserMapper.updateUserFromExcel(userId, grade, status);
     }
 }

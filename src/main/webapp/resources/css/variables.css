@@ -90,6 +90,9 @@
 
   /* ── 전환 ── */
   --transition:  150ms ease;
+
+  --danger:      #e11d48;
+  --surface-alt: #f8f9fa;
 }
 
 /* ── 반응형 컨테이너 패딩 ── */
