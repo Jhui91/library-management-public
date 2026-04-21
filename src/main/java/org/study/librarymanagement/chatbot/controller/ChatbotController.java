@@ -71,8 +71,36 @@ public class ChatbotController {
 
     // FAQ 퀵버튼 목록
     @GetMapping("/faq")
-    public ResponseEntity<List<ChatbotFaqVO>> getFaqList() {
+    public ResponseEntity<?> getFaqList(
+            @RequestParam(required = false) String category) {
+        if (category != null && !category.isEmpty()) {
+            // category 있으면 해당 FAQ 단건 answer 즉시 반환
+            List<ChatbotFaqVO> list = chatbotService.getFaqListByCategory(category);
+            if (!list.isEmpty()) {
+                return ResponseEntity.ok(Map.of("answer", list.get(0).getAnswer()));
+            }
+            return ResponseEntity.ok(Map.of("answer", "해당 항목에 대한 FAQ가 없습니다."));
+        }
+        // category 없으면 전체 목록 (퀵버튼 4개용)
         return ResponseEntity.ok(chatbotService.getFaqList());
+    }
+
+    // 도서 추천
+    @GetMapping("/recommend")
+    public ResponseEntity<List<Map<String, Object>>> getRecommendBooks() {
+        return ResponseEntity.ok(chatbotService.getRecommendBooks());
+    }
+
+    // /message(자연어 질의) 추가
+    @PostMapping("/message")
+    public ResponseEntity<Map<String, String>> sendMessageV2(
+            @RequestBody Map<String, String> body, HttpSession session) {
+        String message = body.getOrDefault("message", "").trim();
+        if (message.isEmpty())
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "메시지를 입력해 주세요."));
+        String answer = chatbotService.sendMessage(getUserId(session), CONV_ID, message);
+        return ResponseEntity.ok(Map.of("answer", answer));
     }
 
     // 퀵메뉴 목록

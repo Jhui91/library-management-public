@@ -5,6 +5,7 @@ import org.study.librarymanagement.chatbot.vo.ChatbotFaqVO;
 import org.study.librarymanagement.chatbot.vo.ChatbotQuickMenuVO;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ChatbotService {
     /* 대화 이력 조회 */
@@ -18,6 +19,12 @@ public interface ChatbotService {
 
     /* FAQ 퀵버튼 목록 */
     List<ChatbotFaqVO> getFaqList();
+
+    /* category 필터 FAQ */
+    List<ChatbotFaqVO> getFaqListByCategory(String category);
+
+    /* 도서 추천 목록 */
+    List<Map<String, Object>> getRecommendBooks();
 
     /* 퀵메뉴 목록 */
     List<ChatbotQuickMenuVO> getQuickMenuList();

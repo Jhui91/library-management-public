@@ -369,10 +369,10 @@
 
         // DB 없으면 기본값 (이미지 기준 4개)
         var items = (list && list.length) ? list : [
-          { question:'이용시간 안내',     description:'운영시간과 휴관일을 알려주세요.',                  answer:null },
-          { question:'출입 안내',         description:'도서관 방문 시 필요한 출입 절차는 무엇인가요?',    answer:null },
-          { question:'도서 추천',         description:'도서 추천 기능 사용법에 대하여 알려주세요.',        answer:null },
-          { question:'처음 방문하셨나요?',description:'클릭하시면 메뉴를 보실 수 있어요!',                answer:null, _quickmenu:true },
+          { question:'이용시간 안내',     description:'운영시간과 휴관일을 알려주세요.', category:'hours' },
+          { question:'출입 안내',         description:'도서관 방문 시 필요한 출입 절차는 무엇인가요?', category:'access' },
+          { question:'도서 추천',         description:'도서 추천 기능 사용법에 대하여 알려주세요.', _recommend:true },
+          { question:'처음 방문하셨나요?',description:'클릭하시면 메뉴를 보실 수 있어요!', _quickmenu:true },
         ];
 
         items.slice(0, 4).forEach(function(faq, idx) {
@@ -387,6 +387,54 @@
             // 4번째 버튼 "처음 방문하셨나요?" → 퀵메뉴 모달 열기
             if (faq._quickmenu) {
               openQm();
+              return;
+            }
+            if (faq._recommend) {
+              toChat();
+              appendMsg('user', '도서를 추천해 주세요.');
+              var $typing = appendTyping();
+              fetch(BASE + '/recommend')
+                      .then(function(r) { return r.json(); })
+                      .then(function(books) {
+                        $typing.remove();
+                        if (!books || !books.length) {
+                          appendMsg('assistant', '현재 추천 도서 정보가 없습니다.');
+                          return;
+                        }
+                        var text = '사서 추천 도서 목록입니다.\n\n';
+                        books.forEach(function(b, i) {
+                          var st = b.status === 'available'
+                                  ? '대출 가능(' + (b.availableCopies || 0) + '권)'
+                                  : b.status === 'borrowed' ? '대출 중' : b.status;
+                          text += (i+1) + '. ' + (b.title || '') +
+                                  '\n   저자: ' + (b.author || '') +
+                                  '\n   분류: ' + (b.category || '') +
+                                  '\n   상태: ' + st + '\n\n';
+                        });
+                        appendMsg('assistant', text.trim());
+                        scrollBot();
+                      })
+                      .catch(function() {
+                        $typing.remove();
+                        appendMsg('assistant', '추천 도서를 불러오는 중 오류가 발생했습니다.');
+                      });
+              return;
+            }
+            if (faq.category) {
+              toChat();
+              appendMsg('user', faq.question);
+              var $typing = appendTyping();
+              fetch(BASE + '/faq?category=' + encodeURIComponent(faq.category))
+                      .then(function(r) { return r.json(); })
+                      .then(function(d) {
+                        $typing.remove();
+                        appendMsg('assistant', d.answer || '해당 FAQ를 찾을 수 없습니다.');
+                        scrollBot();
+                      })
+                      .catch(function() {
+                        $typing.remove();
+                        appendMsg('assistant', '오류가 발생했습니다.');
+                      });
               return;
             }
             // FAQ 답변 있으면 바로 표시, 없으면 GPT 전송
