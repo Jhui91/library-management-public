@@ -13,4 +13,6 @@ public class RecommendedDto {
     private String title;
     private String author;
     private String isbn;
+    private String image;
+    private String status;
 }

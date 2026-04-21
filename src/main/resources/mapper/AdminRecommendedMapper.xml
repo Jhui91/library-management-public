@@ -15,57 +15,62 @@
         rb.is_active AS isActive,
         b.title AS title,
         b.author AS author,
-        b.isbn AS isbn
-    FROM recommended_books rb
-    JOIN books b ON rb.book_id =b.book_id
-    ORDER BY rb.display_order ASC, rb.rec_id DESC
+        b.isbn AS isbn,
+        b.image AS image,
+        b.status AS status
+        FROM recommended_books rb
+        JOIN books b ON rb.book_id = b.book_id
+        ORDER BY rb.rec_type, rb.display_order ASC, rb.rec_id DESC
     </select>
 
 <!--    등록-->
+    <!-- 타입별 목록 -->
+    <select id="selectByType" resultType="org.study.librarymanagement.admin.dto.RecommendedDto">
+        SELECT rb.rec_id AS recId,
+        rb.book_id AS bookId,
+        rb.rec_type AS recType,
+        rb.display_order AS displayOrder,
+        rb.is_active AS isActive,
+        b.title AS title,
+        b.author AS author,
+        b.isbn AS isbn,
+        b.image AS image,
+        b.status AS status
+        FROM recommended_books rb
+        JOIN books b ON rb.book_id = b.book_id
+        WHERE rb.rec_type = #{recType}
+        ORDER BY rb.display_order ASC, rb.rec_id DESC
+    </select>
+
     <insert id="insertRecommended">
-        INSERT INTO recommended_books (
-        book_id,
-        rec_type,
-        display_order,
-        is_active,
-        added_by
-        )
-        VALUES (
-        #{bookId},
-        #{recType},
-        #{displayOrder},
-        1,
-        #{adminId}
-        )
+        INSERT INTO recommended_books (book_id, rec_type, display_order, is_active, added_by)
+        VALUES (#{bookId}, #{recType}, #{displayOrder}, 1, #{adminId})
     </insert>
 
 <!--    순서/ 상태 수정-->
     <update id="updateRecommended">
         UPDATE recommended_books
         SET display_order = #{displayOrder},
-        is_active = #{isActive}
+            is_active = #{isActive}
         WHERE rec_id = #{recId}
     </update>
 
     <delete id="deleteByRecType">
         DELETE FROM recommended_books
+        WHERE rec_type = #{recType}
     </delete>
 
     <insert id="insertLatestBooksAsRecommended">
-        INSERT INTO recommended_books (
-        book_id,
-        rec_type,
-        display_order,
-        is_active,
-        added_by
-        )
-        VALUES (
-        #{bookId},
-        #{recType},
-        #{displayOrder},
-        #{isActive},
-        #{adminId}
-        )
+        INSERT INTO recommended_books (book_id, rec_type, display_order, is_active, added_by)
+        SELECT book_id, #{recType}, rn, 1, #{adminId}
+        FROM (
+            SELECT book_id,
+                ROW_NUMBER() OVER (ORDER BY created_at DESC) AS rn
+            FROM books
+            WHERE is_deleted = 0
+            ORDER BY created_at DESC
+            LIMIT 4
+        ) t
     </insert>
 
     <select id="searchBooks" resultType="org.study.librarymanagement.admin.dto.RecommendedDto">
@@ -74,13 +79,14 @@
         b.title AS title,
         b.author AS author,
         b.isbn AS isbn,
-        b.image AS image
+        b.image AS image,
+        b.status AS status
         FROM books b
         WHERE b.is_deleted = 0
         AND (
-        b.title LIKE CONCAT('%', #{keyword}, '%')
-        OR b.author LIKE CONCAT('%', #{keyword}, '%')
-        OR b.isbn LIKE CONCAT('%', #{keyword}, '%')
+            b.title LIKE CONCAT('%', #{keyword}, '%')
+            OR b.author LIKE CONCAT('%', #{keyword}, '%')
+            OR b.isbn LIKE CONCAT('%', #{keyword}, '%')
         )
         ORDER BY b.created_at DESC
         LIMIT 10
