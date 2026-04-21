@@ -8,7 +8,7 @@
 <div class="admin-table-card">
   <div class="admin-table-header">
     <span class="admin-table-title">도서 목록</span>
-    <button class="btn btn-primary btn-sm" data-modal-open="bookAddModal">+ 도서 등록</button>
+    <a href="${ctx}/admin/books/new" class="btn btn-primary btn-sm">+ 도서 등록</a>
   </div>
 
   <div class="admin-toolbar">
@@ -81,46 +81,6 @@
       </nav>
     </div>
   </c:if>
-</div>
-
-<%-- 도서 등록 모달 --%>
-<div class="modal-backdrop" id="bookAddModal" style="display:none">
-  <div class="modal" style="max-width:32rem">
-    <div class="modal-header"><h3 class="modal-title">도서 등록</h3><button class="modal-close" data-modal-close>✕</button></div>
-    <form action="${ctx}/admin/books" method="post">
-      <div class="modal-body" style="display:flex;flex-direction:column;gap:.875rem">
-        <div class="form-group" style="margin:0"><label class="form-label">제목 <span class="form-required">*</span></label><input type="text" name="title" class="form-input" required></div>
-        <div class="form-group" style="margin:0"><label class="form-label">저자 <span class="form-required">*</span></label><input type="text" name="author" class="form-input" required></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.625rem">
-          <div class="form-group" style="margin:0"><label class="form-label">발행처</label><input type="text" name="publisher" class="form-input"></div>
-          <div class="form-group" style="margin:0"><label class="form-label">ISBN</label><input type="text" name="isbn" class="form-input"></div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.625rem">
-          <div class="form-group" style="margin:0"><label class="form-label">발행년도</label><input type="number" name="pubdate" class="form-input" min="1900" max="2099"></div>
-          <div class="form-group" style="margin:0"><label class="form-label">청구기호</label><input type="text" name="callNumber" class="form-input"></div>
-        </div>
-          <div class="form-group" style="margin:0"><label class="form-label">표지 이미지 URL</label><input type="url" name="image" class="form-input" placeholder="https://..."></div>
-      <div class="form-group" style="margin:0">
-  <label class="form-label">소장처</label>
-  <input type="text" name="location" class="form-input">
-</div>
-
-<div class="form-group" style="margin:0">
-  <label class="form-label">카테고리</label>
-  <input type="text" name="category" class="form-input">
-</div>
-
-<div class="form-group" style="margin:0">
-  <label class="form-label">설명</label>
-  <textarea name="description" class="form-input" rows="4"></textarea>
-</div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-ghost" data-modal-close>취소</button>
-        <button type="submit" class="btn btn-primary">등록</button>
-      </div>
-      </div>
-    </form>
-  </div>
 </div>
 
 <script src="https://code.jquery.com/jquery-4.0.0.js"></script>

@@ -22,7 +22,17 @@
             <button type="button"
                     class="deleteWishBtn"
                     data-book-id="${book.bookId}"
-                    style="position:absolute; top:.75rem; right:.75rem; border:none; background:none; font-size:1.1rem; cursor:pointer;">✕</button>
+                    title="관심도서 취소"
+                    style="position:absolute; top:.6rem; right:.6rem; z-index:10;
+                           border:none; background:rgba(255,255,255,.85); border-radius:50%;
+                           width:2rem; height:2rem; display:flex; align-items:center; justify-content:center;
+                           cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.15); padding:0;">
+              <svg width="14" height="14" viewBox="0 0 24 24"
+                   fill="#e11d48" stroke="#e11d48" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </button>
 
             <a href="${ctx}/book/${book.bookId}/view" style="text-decoration:none; color:inherit;">
               <c:choose>
