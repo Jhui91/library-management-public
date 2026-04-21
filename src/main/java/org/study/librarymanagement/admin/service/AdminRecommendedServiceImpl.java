@@ -21,6 +21,11 @@ public class AdminRecommendedServiceImpl implements AdminRecommendedService {
     }
 
     @Override
+    public List<RecommendedDto> getByType(String recType) {
+        return adminRecommendedMapper.selectByType(recType);
+    }
+
+    @Override
     public void createRecommended(Long bookId, String recType, Integer displayOrder, Long adminId) {
         adminRecommendedMapper.insertRecommended(bookId, recType, displayOrder, adminId);
     }
@@ -43,16 +48,15 @@ public class AdminRecommendedServiceImpl implements AdminRecommendedService {
     }
 
     @Override
-    public void saveRecommended(String recType, List<Long> bookId, Long adminId) {
+    public void saveRecommended(String recType, List<Long> bookIds, Long adminId) {
         adminRecommendedMapper.deleteByRecType(recType);
-        if (bookId == null || bookId.isEmpty()) {
+        if (bookIds == null || bookIds.isEmpty()) {
             return;
         }
 
         int order = 1;
-        for (Long bookIds : bookId) {
-            adminRecommendedMapper.insertRecommended(bookIds, recType, order, adminId);
-            order++;
+        for (Long bookId : bookIds) {
+            adminRecommendedMapper.insertRecommended(bookId, recType, order++, adminId);
         }
     }
 

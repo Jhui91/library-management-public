@@ -1,6 +1,7 @@
 package org.study.librarymanagement.admin.controller;
 
 import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -9,50 +10,36 @@ import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.admin.dto.RecommendedDto;
 import org.study.librarymanagement.admin.dto.saveRecommendedDto;
 import org.study.librarymanagement.admin.service.AdminRecommendedService;
+import org.study.librarymanagement.user.vo.UserVO;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Controller
+@RequiredArgsConstructor
 @RequestMapping("/admin/recommended")
 public class RecommendedController {
 
-    @Autowired
-    private AdminRecommendedService adminRecommendedService;
+    private final AdminRecommendedService adminRecommendedService;
 
-    // 목록 조회
+    private Long adminId(HttpSession session) {
+        UserVO uvo = (UserVO) session.getAttribute("uvo");
+        if (uvo == null) return 0L;
+        try { return Long.parseLong(uvo.getUserId()); } catch (NumberFormatException e) { return 0L; }
+    }
+
+    // 관리 페이지
     @GetMapping
-    public String recommendedList(Model model) {
-        List<RecommendedDto> recommendedList = adminRecommendedService.getRecommendedList();
-        model.addAttribute("recommendedList", recommendedList);
+    public String recommendedPage(Model model) {
         return "admin/recommended";
     }
 
-    // 등록
-    @PostMapping
-    public String createRecommended(@RequestParam Long bookId,
-                                    @RequestParam String recType,
-                                    @RequestParam Integer displayOrder,
-                                    HttpSession session) {
-        Long adminId = 89L;
-        adminRecommendedService.createRecommended(bookId, recType, displayOrder, adminId);
-        return "redirect:/admin/recommended";
-    }
-    // 노출 순서
-    @PostMapping("/{recId}")
-    public String updateRecommended(@PathVariable Long recId,
-                                    @RequestParam Integer displayOrder,
-                                    @RequestParam Integer isActive) {
-
-        adminRecommendedService.updateRecommended(recId, displayOrder, isActive);
-        return "redirect:/admin/recommended";
-    }
-
-    @PostMapping("/refresh-new")
-    public String refreshNew() {
-        Long adminId = 89L;
-        adminRecommendedService.refreshNewRecommended(adminId);
-        return "redirect:/admin/recommended";
+    // 타입별 현재 목록 (AJAX)
+    @GetMapping("/list")
+    @ResponseBody
+    public List<RecommendedDto> listByType(@RequestParam String type) {
+        return adminRecommendedService.getByType(type);
     }
 
     // 검색
@@ -65,9 +52,17 @@ public class RecommendedController {
     //저장
     @PostMapping("/save")
     @ResponseBody
-    public String saveRecommended(@RequestBody saveRecommendedDto req) {
-        Long adminId = 89L;
-        adminRecommendedService.saveRecommended(req.getRecType(), req.getBookId(), adminId);
-        return "ok";
+    public Map<String, String> saveRecommended(@RequestBody saveRecommendedDto req,
+                                               HttpSession session) {
+        adminRecommendedService.saveRecommended(req.getRecType(), req.getBookIds(), adminId(session));
+        return Map.of("message", "저장되었습니다.");
+    }
+
+    // 신작 자동 갱신
+    @PostMapping("/refresh-new")
+    @ResponseBody
+    public Map<String, String> refreshNew(HttpSession session) {
+        adminRecommendedService.refreshNewRecommended(adminId(session));
+        return Map.of("message", "신작 도서가 갱신되었습니다.");
     }
 }

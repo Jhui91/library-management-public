@@ -7,5 +7,5 @@ import java.util.List;
 @Data
 public class saveRecommendedDto {
     private String recType;
-    private List<Long> bookId;
+    private List<Long> bookIds;
 }

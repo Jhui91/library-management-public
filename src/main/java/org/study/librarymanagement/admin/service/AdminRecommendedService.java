@@ -8,6 +8,8 @@ public interface AdminRecommendedService {
 
     List<RecommendedDto> getRecommendedList();
 
+    List<RecommendedDto> getByType(String recType);
+
     void createRecommended(Long bookId, String recType, Integer displayOrder, Long adminId);
 
     void updateRecommended(Long recId, Integer displayOrder, Integer isActive);
@@ -16,6 +18,6 @@ public interface AdminRecommendedService {
 
     List<RecommendedDto> searchBooks(String keyword);
 
-    void saveRecommended(String recType, List<Long> bookId, Long adminId);
+    void saveRecommended(String recType, List<Long> bookIds, Long adminId);
 }
 
