@@ -18,19 +18,26 @@ public class SearchPageController {
     private final SearchService searchService;
 
     @GetMapping("/search")
-    public String searchPage() {
+    public String searchPage(Model model) {
+        model.addAttribute("popularKeywords", searchService.getPopularKeywords());
         return "book/search";
     }
 
     @GetMapping("/search-results")
     public String searchResults(@ModelAttribute SearchRequest req, Model model) {
-        List<Book> list = searchService.search(req);
+        if (req.getField() == null || req.getField().isBlank()) req.setField("all");
+        if (req.getSort() == null || req.getSort().isBlank()) req.setSort("relevance");
+        if (req.getPage() < 1) req.setPage(1);
 
-        System.out.println("q = " + req.getQ());
-        System.out.println("field = " + req.getField());
-        System.out.println("bookList size = " + list.size());
+        List<Book> list = searchService.search(req);
+        int totalCount = searchService.count(req);
+        int totalPages = (int) Math.ceil((double) totalCount / req.getSize());
 
         model.addAttribute("bookList", list);
+        model.addAttribute("totalCount", totalCount);
+        model.addAttribute("totalPages", Math.max(totalPages, 1));
+        model.addAttribute("currentPage", req.getPage());
+        model.addAttribute("req", req);
         return "book/searchResults";
     }
 }

@@ -5,13 +5,8 @@
 
 <mapper namespace="org.study.librarymanagement.search.mapper.SearchMapper">
 
-    <select id="search" resultType="org.study.librarymanagement.book.entity.Book">
-
-        SELECT *
-        FROM books
-        WHERE 1=1
-
-        <!-- 🔍 검색어 -->
+    <sql id="whereClause">
+        WHERE is_deleted = 0
         <if test="q != null and q != ''">
             <choose>
                 <when test="field == 'title'">
@@ -24,7 +19,10 @@
                     AND publisher LIKE CONCAT('%', #{q}, '%')
                 </when>
                 <when test="field == 'isbn'">
-                    AND isbn = #{q}
+                    AND isbn LIKE CONCAT('%', #{q}, '%')
+                </when>
+                <when test="field == 'cheonggu'">
+                    AND call_number LIKE CONCAT('%', #{q}, '%')
                 </when>
                 <otherwise>
                     AND (
@@ -32,33 +30,52 @@
                     OR author LIKE CONCAT('%', #{q}, '%')
                     OR publisher LIKE CONCAT('%', #{q}, '%')
                     OR isbn LIKE CONCAT('%', #{q}, '%')
+                    OR call_number LIKE CONCAT('%', #{q}, '%')
                     )
                 </otherwise>
             </choose>
         </if>
 
         <!-- 📚 자료유형 -->
-        <if test="type != null and type != ''">
-            AND material_type = #{type}
+        <if test="type != null and type.size() > 0">
+            AND material_type IN
+            <foreach collection="type" item="t" open="(" separator="," close=")">#{t}</foreach>
         </if>
 
         <!-- 📅 발행년도 -->
         <if test="yearFrom != null">
-            AND pubdate &gt;= #{yearFrom}
+            AND LEFT(pubdate, 4) &gt;= #{yearFrom}
         </if>
 
         <if test="yearTo != null">
-            AND pubdate &lt;= #{yearTo}
+            AND LEFT(pubdate, 4) &lt;= #{yearTo}
         </if>
 
         <!-- 📂 카테고리 -->
-        <if test="category != null and category != ''">
-            AND category = #{category}
+        <if test="category != null and category.size() > 0">
+            AND category IN
+            <foreach collection="category" item="c" open="(" separator="," close=")">#{c}</foreach>
         </if>
+    </sql>
 
+    <select id="search" resultType="org.study.librarymanagement.book.entity.Book">
+        SELECT *
+        FROM books
+        <include refid="whereClause"/>
+        <choose>
+            <when test="sort == 'newest'"> ORDER BY created_at DESC, book_id DESC </when>
+            <when test="sort == 'title'">  ORDER BY title ASC </when>
+            <when test="sort == 'author'"> ORDER BY author ASC </when>
+            <otherwise>                    ORDER BY book_id DESC </otherwise>
+        </choose>
         <!-- 📄 페이지 -->
         LIMIT #{size} OFFSET #{offset}
+    </select>
 
+    <select id="count" resultType="int">
+        SELECT COUNT(*)
+        FROM books
+        <include refid="whereClause"/>
     </select>
 
 </mapper>

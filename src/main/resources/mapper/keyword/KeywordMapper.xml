@@ -13,7 +13,7 @@
 
     <select id="findTop10" resultType="string">
         SELECT keyword
-        FROM keyword_log
+        FROM keyword
         ORDER BY count DESC
             LIMIT 10
     </select>

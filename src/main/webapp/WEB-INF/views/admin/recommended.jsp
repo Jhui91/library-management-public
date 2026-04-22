@@ -37,9 +37,9 @@
      ══════════════════════════════════════════════════════════ --%>
 <div id="panelStaff">
 
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+  <div>
     <style>@media(max-width:900px){.rec-grid{grid-template-columns:1fr!important}}</style>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem" class="rec-grid">
+    <div class="rec-grid">
 
       <%-- ── 왼쪽: 도서 검색 박스 ── --%>
       <div class="card" style="grid-column:1/-1;padding:1.25rem 1.5rem">
@@ -49,7 +49,7 @@
         </h2>
 
         <%-- 검색 입력창 --%>
-        <div style="position:relative;max-width:480px">
+        <div style="position:relative;">
           <div class="input-group">
             <input type="text" id="staffSearchInput" class="form-input"
                    placeholder="도서 제목으로 검색 (예: 채식주의자)"
@@ -227,7 +227,7 @@
   transition: background .12s;
 }
 .search-dropdown-item:last-child { border-bottom: none; }
-.search-dropdown-item:hover { background: var(--primary-lt, #eff6ff); }
+.search-dropdown-item:hover { background: var(--primary-l, #eff6ff); }
 .search-dropdown-item img {
   width: 2rem; height: 2.75rem;
   object-fit: cover; border-radius: 2px;
