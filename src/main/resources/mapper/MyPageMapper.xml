@@ -62,25 +62,24 @@
         LIMIT 4
     </select>
     <select id="findById" resultType="org.study.librarymanagement.user.vo.UserVO">
-        SELECT
+        select
         <include refid="cols"/>
-        FROM users
-        WHERE user_id = #{userId}
+        from users
+        where user_id = #{userId}
     </select>
     <update id="updateUser">
-        UPDATE users
+        update users
         <set>
-
             name = #{name},
             phone = #{phone},
-            address = #{address}
-
+            address = #{address},
+            grade = #{grade}
             <if test="passwordHash != null and passwordHash != ''">
                 , password_hash = #{passwordHash}
             </if>
 
         </set>
-        WHERE user_id = #{userId}
+        where user_id = #{userId}
     </update>
 
 </mapper>

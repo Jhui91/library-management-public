@@ -1,4 +1,4 @@
-package org.study.librarymanagement.user.service;
+package org.study.librarymanagement.user.vo;
 
 import lombok.Getter;
 import lombok.Setter;

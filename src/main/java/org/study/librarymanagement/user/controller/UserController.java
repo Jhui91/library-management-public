@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.user.service.*;
 import org.study.librarymanagement.user.vo.KakaoUserVO;
+import org.study.librarymanagement.user.vo.NaverUserVO;
 import org.study.librarymanagement.user.vo.UserVO;
 
 import java.util.HashMap;
@@ -57,12 +58,16 @@ public class UserController {
             // 전화번호로 기존 회원 조회
             String mobile = kakaoUserVO.getKakao_account().getPhone_number();
             String phone = mobile.replaceAll("\\+82\\s?","0").trim();
+//            String address = kakaoUserVO.getKakao_account().getShipping_address();
 
             // 전화번호 기존 회원 조회
             UserVO userVO = userService.findByPhoneNumber(phone);
             if (userVO != null) {
                 // 일반 기존 회원이면 수정
                 // kakao로 로그인
+//                if (address != null && !address.isEmpty()) {
+//                    userVO.setAddress(address);
+//                }
                 userVO.setSnsProvider("kakao");
                 userVO.setSnsEmail(kakaoUserVO.getKakao_account().getEmail());
                 userService.updateSnsInfo(userVO);
@@ -73,7 +78,15 @@ public class UserController {
                 userVO.setName(kakaoUserVO.getKakao_account().getName());
                 userVO.setPhone(phone);
                 userVO.setEmail(kakaoUserVO.getKakao_account().getEmail());
+//                if (address != null && !address.isEmpty()) {
+//                    userVO.setAddress(address);
+//                }
                 userVO.setSnsProvider("kakao");
+//                if (address != null && address.contains("서울")) {
+//                    userVO.setGrade("regular");
+//                } else {
+//                    userVO.setGrade("associate");
+//                }
                 userService.getUserSnsJoinOK(userVO);
             }
             session.setAttribute("logInChk", "ok");

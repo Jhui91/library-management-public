@@ -57,6 +57,14 @@ public class MyServiceImpl implements MyPageService {
         dbUser.setPhone(form.getPhone());
         dbUser.setAddress(form.getAddress());
 
+        // 주소에 '서울' 포함 여부로 등급 결정
+        String address = form.getAddress();
+        if (address != null && address.contains("서울")) {
+            dbUser.setGrade("regular");
+        } else {
+            dbUser.setGrade("associate");
+        }
+
         //3. 비밀번호 변경 (입력된 경우만)
         String newPw = form.getNewPassword();
         String confirmPw = form.getConfirmPassword();

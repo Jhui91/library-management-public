@@ -115,6 +115,13 @@ public class MyPageController {
             loginUser.setName(form.getName());
             loginUser.setPhone(form.getPhone());
             loginUser.setAddress(form.getAddress());
+            // grade 갱신
+            String address = form.getAddress();
+            if (address != null && address.contains("서울")) {
+                loginUser.setGrade("regular");
+            } else {
+                loginUser.setGrade("associate");
+            }
             session.setAttribute("uvo", loginUser);
             session.removeAttribute("pwVerified");
             ra.addFlashAttribute("successMsg", "회원정보가 수정되었습니다.");
