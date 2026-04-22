@@ -21,6 +21,8 @@ public interface ReservationMapper {
 
     int countWaitingBefore(@Param("bookId") Long bookId, @Param("reservedAt") String reservedAt, @Param("reserveId") Long reserveId);
 
+    Reservation findFirstWaitingByBookId(Long bookId);
+
     // 관리자용
     List<Reservation> findWaitingReservationsForAdmin();
 
