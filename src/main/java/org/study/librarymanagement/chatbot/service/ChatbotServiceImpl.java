@@ -72,16 +72,16 @@ public class ChatbotServiceImpl implements ChatbotService {
                 "지금 하나요", "지금 해요", "문 열", "문 닫", "오늘 열", "휴관",
                 "이용시간", "몇 시에 열", "몇시에 열", "언제 열", "언제 닫", "지금 이용",
                 "오픈", "열려있", "닫혀있", "운영 중", "영업 중"});
+        INTENT_KEYWORDS.put("BOOK_AVAILABLE", new String[]{
+                "대출 가능", "빌릴 수", "있나요", "있어요", "있는지", "대출되나", "빌릴 수 있"});
+        INTENT_KEYWORDS.put("BOOK_SEARCH", new String[]{
+                "찾아줘", "검색", "어떤 책", "무슨 책", "책 있어", "책 있나", "저자", "작가"});
         INTENT_KEYWORDS.put("RECOMMEND_MOOD", new String[]{
                 "우울", "슬프", "힘들", "지쳐", "위로", "행복", "설레", "무섭", "외로",
                 "기분", "기운", "힐링", "위안", "공감", "감동", "재미", "웃기"});
         INTENT_KEYWORDS.put("RECOMMEND_GENRE", new String[]{
                 "소설", "에세이", "자기계발", "경제", "역사", "철학", "과학", "시집",
                 "추천", "재밌는 책", "좋은 책", "읽을 만한"});
-        INTENT_KEYWORDS.put("BOOK_AVAILABLE", new String[]{
-                "대출 가능", "빌릴 수", "있나요", "있어요", "있는지", "대출되나", "빌릴 수 있"});
-        INTENT_KEYWORDS.put("BOOK_SEARCH", new String[]{
-                "찾아줘", "검색", "어떤 책", "무슨 책", "책 있어", "책 있나", "저자", "작가"});
         INTENT_KEYWORDS.put("PLOT_SEARCH", new String[]{
                 "줄거리", "내용이", "스토리", "이런 내용", "이런 이야기", "이런 줄거리", "내용은"});
         INTENT_KEYWORDS.put("NEW_BOOKS", new String[]{
@@ -318,6 +318,7 @@ public class ChatbotServiceImpl implements ChatbotService {
                     List<Map<String, Object>> results = chatbotMapper.searchBooksForChat(keyword);
                     if (!results.isEmpty()) {
                         ctx.append(formatBooks("'" + keyword + "' 검색 결과", results));
+                        books = results;
                     } else {
                         // 검색 결과 없을 때 GPT에게 명시적으로 알림
                         ctx.append("※ '" + keyword + "' 도서는 현재 소장 목록에 없습니다.\n")
@@ -349,9 +350,23 @@ public class ChatbotServiceImpl implements ChatbotService {
                 // 장르 기반 검색
                 String genre = extractGenreKeyword(msg);
                 if (!genre.isEmpty()) {
-                    books = chatbotMapper.getBooksByCategoryForChat(genre);
-                    ctx.append(formatBooks("'" + genre + "' 카테고리 도서", books));
+                    String titleKw = extractBookKeyword(msg);
+                    if (!titleKw.isEmpty() && !titleKw.equals(genre)) {
+                        books = chatbotMapper.searchBooksForChat(titleKw);
+                        ctx.append(formatBooks("'" + titleKw + "' 검색 결과", books));
+                    } else {
+                        books = chatbotMapper.getBooksByCategoryForChat(genre);
+                        ctx.append(formatBooks("'" + genre + "' 카테고리 도서", books));
+                    }
+                } else {
+                    // 장르 키워드 없으면 제목 키워드로 검색 시도
+                    String titleKw = extractBookKeyword(msg);
+                    if (!titleKw.isEmpty()) {
+                        books = chatbotMapper.searchBooksForChat(titleKw);
+                        ctx.append(formatBooks("'" + titleKw + "' 검색 결과", books));
+                    }
                 }
+                // 추천 도서도 함께
                 List<Map<String, Object>> recBooks = chatbotMapper.getRecommendedBooksForChat();
                 ctx.append(formatBooks("사서 추천 도서", recBooks));
                 if (books == null) books = recBooks;
@@ -438,11 +453,14 @@ public class ChatbotServiceImpl implements ChatbotService {
         // 불필요한 조사·서술어 제거 후 핵심 명사 추출
         String cleaned = msg
                 .replaceAll("(있나요|있어요|있는지|대출|빌릴|수|찾아줘|검색|알려줘|알려주세요|"
-                        + "어디|있어|인가요|입니까|이에요|이야|이란|이라는|관련|책|도서)", "")
-                .replaceAll("[가-힣]{1}[은는이가을를의로에서]\\b", "")
+                        + "어디|있어|인가요|입니까|이에요|이야|이란|이라는|관련|책|도서"
+                        + "|추천|해줘|주세요|작품|나오는|소설|에세이|장르|카테고리"
+                        + "|작가|저자)", "")
+                .replaceAll("[가-힣]{1}[은는이가을를의로에서도만]\\b", "")
                 .trim();
         // 2글자 이상인 토큰 추출
         for (String token : cleaned.split("\\s+")) {
+            token = token.trim();
             if (token.length() >= 2) return token;
         }
         return "";
