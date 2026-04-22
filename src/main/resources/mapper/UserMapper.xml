@@ -58,4 +58,8 @@
     <select id="checkEmail" parameterType="String" resultType="int">
         select count(*) from users where email = #{email}
     </select>
+    <!-- userId로 등급 조회 -->
+    <select id="findGradeByUserId" resultType="string">
+        SELECT grade FROM users WHERE user_id = #{userId} AND is_deleted = 0
+    </select>
 </mapper>

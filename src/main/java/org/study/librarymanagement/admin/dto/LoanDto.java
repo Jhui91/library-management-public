@@ -12,8 +12,11 @@ public class LoanDto {
 
     private String userName;
     private String bookTitle;
+    private String author;
+    private String isbn;
 
     private LocalDateTime loanDate;
+    private LocalDateTime createdAt;
     private LocalDateTime dueDate;
     private LocalDateTime returnDate;
 

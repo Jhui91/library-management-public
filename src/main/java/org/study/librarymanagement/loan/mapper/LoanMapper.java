@@ -22,9 +22,11 @@ public interface LoanMapper {
 
     int existsActiveOrPendingLoan(@Param("userId") Long userId, @Param("bookId") Long bookId);
 
+    int countCurrentLoansByUser(Long userId);
+
     List<Loan> findPendingLoansForAdmin();
 
-    int approveLoan(@Param("loanId") Long loanId);
+    int approveLoan(@Param("loanId") Long loanId, @Param("days") int days);
 
     int rejectLoan(@Param("loanId") Long loanId);
 

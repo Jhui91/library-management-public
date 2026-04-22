@@ -71,7 +71,7 @@
           <c:when test="${not empty recentLoans}">
             <div class="book-grid">
             <c:forEach var="book" items="${recentLoans}" begin="0" end="3">
-              <a href="${ctx}/book/${book.bookId}" class="book-grid-item">
+              <a href="${ctx}/book/${book.bookId}/view" class="book-grid-item">
                 <div class="book-cover">
                   <div class="book-cover-inner">
                     <c:choose>

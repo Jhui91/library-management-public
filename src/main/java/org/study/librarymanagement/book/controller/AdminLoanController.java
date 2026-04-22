@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.study.librarymanagement.loan.service.LoanService;
 import org.study.librarymanagement.reservation.service.ReservationService;
 
 import java.util.Map;
@@ -14,30 +13,7 @@ import java.util.Map;
 @RequestMapping("/admin")
 public class AdminLoanController {
 
-    private final LoanService loanService;
     private final ReservationService reservationService;
-
-//    @GetMapping("/loans")
-//    public String loanManage(Model model) {
-//        model.addAttribute("pendingList", loanService.getPendingLoansForAdmin());
-//        model.addAttribute("loanList", loanService.getAdminLoanList());
-//        model.addAttribute("stats", loanService.getAdminLoanStatus());
-//        return "admin/loans";
-//    }
-
-    @PostMapping("/loans/{id}/approve")
-    @ResponseBody
-    public Map<String, String> approveLoan(@PathVariable Long id) {
-        loanService.approveLoan(id);
-        return Map.of("message", "대출이 승인되었습니다.");
-    }
-
-    @PostMapping("/loans/{id}/reject")
-    @ResponseBody
-    public Map<String, String> rejectLoan(@PathVariable Long id) {
-        loanService.rejectLoan(id);
-        return Map.of("message", "대출 신청이 반려되었습니다.");
-    }
 
     @GetMapping("/reservations")
     public String reservationManage(Model model) {
