@@ -45,7 +45,7 @@ public class ChatbotController {
 
     // 메시지 전송
     @PostMapping("/send")
-    public ResponseEntity<Map<String, String>> sendMessage(
+    public ResponseEntity<Map<String, Object>> sendMessage(
             @RequestBody Map<String, String> body,
             HttpSession session) {
 
@@ -56,9 +56,9 @@ public class ChatbotController {
         }
 
         String userId = getUserId(session);
-        String answer = chatbotService.sendMessage(userId, CONV_ID, message);
+        Map<String, Object> result = chatbotService.sendMessage(userId, CONV_ID, message);
 
-        return ResponseEntity.ok(Map.of("answer", answer));
+        return ResponseEntity.ok(result);
     }
 
     // 대화 초기화
@@ -93,14 +93,14 @@ public class ChatbotController {
 
     // /message(자연어 질의) 추가
     @PostMapping("/message")
-    public ResponseEntity<Map<String, String>> sendMessageV2(
+    public ResponseEntity<Map<String, Object>> sendMessageV2(
             @RequestBody Map<String, String> body, HttpSession session) {
         String message = body.getOrDefault("message", "").trim();
         if (message.isEmpty())
             return ResponseEntity.badRequest()
                     .body(Map.of("error", "메시지를 입력해 주세요."));
-        String answer = chatbotService.sendMessage(getUserId(session), CONV_ID, message);
-        return ResponseEntity.ok(Map.of("answer", answer));
+        Map<String, Object> result = chatbotService.sendMessage(getUserId(session), CONV_ID, message);
+        return ResponseEntity.ok(result);
     }
 
     // 퀵메뉴 목록

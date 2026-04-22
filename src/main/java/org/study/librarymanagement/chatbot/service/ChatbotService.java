@@ -12,7 +12,7 @@ public interface ChatbotService {
     List<ChatMessageVO> getChatList(String userId, String conversationId);
 
     /* 사용자 메시지 저장 → GPT 호출 → 답변 저장 */
-    String sendMessage(String userId, String conversationId, String userMessage);
+    Map<String, Object> sendMessage(String userId, String conversationId, String userMessage);
 
     /* 대화 초기화 */
     void clearChat(String userId, String conversationId);

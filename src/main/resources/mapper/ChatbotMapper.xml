@@ -53,14 +53,14 @@
         VALUES (#{question}, #{gptAnswer}, #{userId}, 0, 'pending')
     </insert>
 
-    <!-- 신규: 사용자 👎 피드백 -->
+    <!-- 사용자 👎 피드백 -->
     <insert id="insertFeedbackLog">
         INSERT INTO chatbot_unanswered_logs
         (question, gpt_answer, user_id, is_resolved, status)
         VALUES (#{question}, #{gptAnswer}, #{userId}, 0, 'pending')
     </insert>
 
-    <!-- 신규: 관리자 승인/거절 -->
+    <!-- 관리자 승인/거절 -->
     <update id="updateUnansweredStatus">
         UPDATE chatbot_unanswered_logs
         SET status = #{status}, is_resolved = 1
@@ -185,7 +185,8 @@
     <select id="getRecommendedBooksForChat" resultType="map">
         SELECT b.book_id, b.title, b.author, b.publisher,
             b.category, b.status, b.available_copies,
-            b.description, r.rec_type
+            b.total_copies, b.description, b.image, b.link,
+            r.rec_type
         FROM recommended_books r
         JOIN books b ON r.book_id = b.book_id
         WHERE r.is_active = 1
@@ -199,7 +200,8 @@
     <select id="getNewBooksForChat" resultType="map">
         SELECT b.book_id, b.title, b.author, b.publisher,
             b.category, b.status, b.available_copies,
-            b.pubdate, r.rec_type
+            b.total_copies, b.description, b.image, b.link,
+            r.rec_type
         FROM recommended_books r
         JOIN books b ON r.book_id = b.book_id
         WHERE r.is_active = 1
@@ -212,7 +214,8 @@
     <!-- 특정 도서 대출 가능 여부 확인 (제목으로 검색) -->
     <select id="checkBookAvailability" resultType="map">
         SELECT book_id, title, author, status,
-            available_copies, total_copies, location, call_number
+            available_copies, total_copies, location, call_number,
+            image, link
         FROM books
         WHERE is_deleted = 0
             AND title LIKE CONCAT('%', #{keyword}, '%')
@@ -223,7 +226,8 @@
     <!-- 인기 대출 도서 TOP 5 -->
     <select id="getPopularBooksForChat" resultType="map">
         SELECT book_id, title, author, category,
-            status, available_copies, loan_count
+            status, available_copies, loan_count,
+            image, link
         FROM books
         WHERE is_deleted = 0
         ORDER BY loan_count DESC
@@ -233,7 +237,8 @@
     <!-- 카테고리별 도서 추천 (기분/상황 기반) -->
     <select id="getBooksByCategoryForChat" resultType="map">
         SELECT book_id, title, author, publisher,
-            category, status, available_copies, description
+            category, status, available_copies, total_copies,
+            description, image, link
         FROM books
         WHERE is_deleted = 0
             AND category LIKE CONCAT('%', #{category}, '%')
@@ -315,10 +320,11 @@
         created_at AS createdAt
         FROM chatbot_faq
         WHERE is_active = 1
-        AND category  = #{category}
+        AND category = #{category}
         ORDER BY display_order ASC
         LIMIT 1
     </select>
+
     <select id="getRecommendBooksForUser" resultType="map">
         SELECT b.book_id AS bookId,
         b.title,
@@ -336,5 +342,54 @@
         AND b.is_deleted = 0
         ORDER BY r.rec_type DESC, r.display_order ASC
         LIMIT 6
+    </select>
+
+    <select id="getUserLoansForChat" resultType="map">
+        SELECT l.loan_id AS loanId,
+        b.book_id AS bookId,
+        b.title,
+        b.author,
+        b.image,
+        b.category,
+        b.status AS bookStatus,
+        b.available_copies AS availableCopies,
+        b.total_copies AS totalCopies,
+        l.status AS loanStatus,
+        DATE_FORMAT(l.loan_date, '%Y-%m-%d') AS loanDate,
+        DATE_FORMAT(l.due_date, '%Y-%m-%d') AS dueDate,
+        l.extended,
+        l.overdue_days AS overdueDays
+        FROM loans l
+        JOIN books b ON l.book_id = b.book_id
+        WHERE l.status IN ('active', 'overdue')
+        AND b.is_deleted = 0
+        AND #{userId} NOT LIKE 'guest_%'
+        AND l.user_id = CAST(#{userId} AS UNSIGNED)
+        ORDER BY l.due_date ASC
+        LIMIT 10
+    </select>
+
+    <!-- 사용자 예약 현황 조회 (챗봇용) -->
+    <select id="getUserReservationsForChat" resultType="map">
+        SELECT r.reserve_id AS reserveId,
+        b.book_id AS bookId,
+        b.title,
+        b.author,
+        b.image,
+        b.category,
+        b.status AS bookStatus,
+        b.available_copies AS availableCopies,
+        b.total_copies AS totalCopies,
+        r.status AS reserveStatus,
+        DATE_FORMAT(r.reserved_at, '%Y-%m-%d') AS reservedAt,
+        DATE_FORMAT(r.expired_at, '%Y-%m-%d') AS expiredAt
+        FROM reservations r
+        JOIN books b ON r.book_id = b.book_id
+        WHERE r.status IN ('waiting', 'ready')
+        AND b.is_deleted = 0
+        AND #{userId} NOT LIKE 'guest_%'
+        AND r.user_id = CAST(#{userId} AS UNSIGNED)
+        ORDER BY r.reserved_at ASC
+        LIMIT 10
     </select>
 </mapper>
