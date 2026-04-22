@@ -1,9 +1,12 @@
 package org.study.librarymanagement.book.controller;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.loan.service.LoanService;
 import org.study.librarymanagement.reservation.service.ReservationService;
+import org.study.librarymanagement.user.vo.UserVO;
 
 import java.util.Map;
 
@@ -16,16 +19,24 @@ public class BookActionController {
     private final ReservationService reservationService;
 
     @PostMapping("/{id}/borrow")
-    public Map<String, String> borrow(@PathVariable Long id) {
-        Long userId = 1L; // 임시. 나중에 로그인 사용자로 교체
+    public ResponseEntity<Map<String, String>> borrow(@PathVariable Long id, HttpSession session) {
+        UserVO user = (UserVO) session.getAttribute("uvo");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        Long userId = Long.parseLong(user.getUserId());
         loanService.requestBorrow(userId, id);
-        return Map.of("message", "대출 신청이 완료되었습니다.");
+        return ResponseEntity.ok(Map.of("message", "대출 신청이 완료되었습니다."));
     }
 
     @PostMapping("/{id}/reserve")
-    public Map<String, String> reserve(@PathVariable Long id) {
-        Long userId = 1L; // 임시
+    public ResponseEntity<Map<String, String>> reserve(@PathVariable Long id, HttpSession session) {
+        UserVO user = (UserVO) session.getAttribute("uvo");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        Long userId = Long.parseLong(user.getUserId());
         reservationService.requestReservation(userId, id);
-        return Map.of("message", "예약 신청이 완료되었습니다.");
+        return ResponseEntity.ok(Map.of("message", "예약 신청이 완료되었습니다."));
     }
 }

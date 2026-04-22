@@ -56,6 +56,13 @@
           AND status IN ('pending', 'active', 'overdue')
     </select>
 
+    <select id="countCurrentLoansByUser" resultType="int">
+        SELECT COUNT(*)
+        FROM loans
+        WHERE user_id = #{userId}
+          AND status IN ('pending', 'active', 'overdue')
+    </select>
+
     <select id="findPendingLoansForAdmin" resultType="org.study.librarymanagement.loan.entity.Loan">
         SELECT l.*, b.title, b.author, b.image, b.location, b.call_number AS callNumber
         FROM loans l
@@ -68,7 +75,7 @@
         UPDATE loans
         SET status = 'active',
             loan_date = NOW(),
-            due_date = DATE_ADD(NOW(), INTERVAL 14 DAY)
+            due_date = DATE_ADD(NOW(), INTERVAL #{days} DAY)
         WHERE loan_id = #{loanId}
           AND status = 'pending'
     </update>

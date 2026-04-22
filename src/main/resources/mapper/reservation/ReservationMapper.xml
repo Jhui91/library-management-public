@@ -62,6 +62,16 @@
             )
     </select>
 
+    <select id="findFirstWaitingByBookId" resultType="org.study.librarymanagement.reservation.entity.Reservation">
+        SELECT *
+        FROM reservations
+        WHERE book_id = #{bookId}
+          AND status = 'waiting'
+          AND is_deleted = 0
+        ORDER BY reserved_at ASC
+            LIMIT 1
+    </select>
+
     <select id="findWaitingReservationsForAdmin" resultType="org.study.librarymanagement.reservation.entity.Reservation">
         SELECT r.*, b.title, b.author, b.image
         FROM reservations r

@@ -1,9 +1,16 @@
 package org.study.librarymanagement.admin.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.study.librarymanagement.admin.dto.LoanDto;
 import org.study.librarymanagement.admin.mapper.AdminLoanMapper;
+import org.study.librarymanagement.admin.mapper.AdminNotificationMapper;
+import org.study.librarymanagement.book.mapper.BookMapper;
+import org.study.librarymanagement.reservation.entity.Reservation;
+import org.study.librarymanagement.reservation.mapper.ReservationMapper;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -11,9 +18,18 @@ import java.util.Map;
 public class AdminLoanServiceImpl implements AdminLoanService {
 
     private final AdminLoanMapper adminLoanMapper;
+    private final ReservationMapper reservationMapper;
+    private final AdminNotificationMapper notificationMapper;
+    private final BookMapper bookMapper;
 
-    public AdminLoanServiceImpl(AdminLoanMapper adminLoanMapper) {
+    public AdminLoanServiceImpl(AdminLoanMapper adminLoanMapper,
+                                ReservationMapper reservationMapper,
+                                AdminNotificationMapper notificationMapper,
+                                BookMapper bookMapper) {
         this.adminLoanMapper = adminLoanMapper;
+        this.reservationMapper = reservationMapper;
+        this.notificationMapper = notificationMapper;
+        this.bookMapper = bookMapper;
     }
 
     @Override
@@ -32,14 +48,60 @@ public class AdminLoanServiceImpl implements AdminLoanService {
     }
 
     @Override
-    public List<LoanDto> getLoanList(String type, String keyword) {
-        return adminLoanMapper.selectLoanList(type, keyword);
+    public int getPendingCount() {
+        return adminLoanMapper.countPending();
     }
 
     @Override
+    public int getTotalCount() {
+        return adminLoanMapper.countAllLoans();
+    }
+
+    @Override
+    public List<LoanDto> getLoanList(String status, String keyword) {
+        return adminLoanMapper.selectLoanList(status, keyword);
+    }
+
+    @Override
+    public List<LoanDto> getPendingLoans() {
+        return adminLoanMapper.selectPendingLoans();
+    }
+
+    @Override
+    @Transactional
     public void returnLoan(Long loanId) {
+        // 1. 대출 반납 처리
         adminLoanMapper.updateReturn(loanId);
+
+        // 2. book_id 조회 후 재고 증가
+        Long bookId = adminLoanMapper.findBookIdByLoanId(loanId);
         adminLoanMapper.increaseBookStock(loanId);
+
+        // 3. 예약 대기자 확인 (가장 먼저 신청한 1명)
+        Reservation waiting = reservationMapper.findFirstWaitingByBookId(bookId);
+
+        if (waiting != null) {
+            // 4a. 예약 상태 → ready, 수령 기한 3일
+            reservationMapper.markReady(waiting.getReserveId(), 3);
+
+            // 4b. 도서 상태 → reserved (대기자가 픽업 대기 중)
+            bookMapper.updateBookStatus(bookId, "reserved");
+
+            // 4c. 알림 생성
+            String expiredAt = LocalDate.now().plusDays(3)
+                    .format(DateTimeFormatter.ofPattern("yyyy년 M월 d일"));
+            notificationMapper.insertNotification(
+                    String.valueOf(waiting.getUserId()),
+                    "reserve_ready",
+                    "예약 도서 대출 가능 안내",
+                    "예약하신 도서가 반납되어 대출이 가능합니다. " + expiredAt + "까지 방문해 주세요.",
+                    String.valueOf(waiting.getReserveId()),
+                    "reservation"
+            );
+        } else {
+            // 4b. 대기자 없음 → 도서 상태 → available
+            bookMapper.updateBookStatus(bookId, "available");
+        }
     }
 
     @Override

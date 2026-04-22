@@ -13,9 +13,17 @@
 
     <!-- 연체  -->
     <select id="countOverdue" resultType="int">
-        SELECT COUNT(*)
-        FROM loans
-        WHERE status = 'overdue'
+        SELECT COUNT(*) FROM loans WHERE status = 'overdue'
+    </select>
+
+    <!-- 신청 대기 -->
+    <select id="countPending" resultType="int">
+        SELECT COUNT(*) FROM loans WHERE status = 'pending'
+    </select>
+
+    <!-- 전체 -->
+    <select id="countAllLoans" resultType="int">
+        SELECT COUNT(*) FROM loans
     </select>
 
     <!-- 카테고리별 대출 차트 — books.category 기준 loan_count 합산 -->
@@ -29,48 +37,53 @@
         ORDER BY value DESC
     </select>
 
-    <!-- 대출 목록 -->
+    <!-- 대출 목록 (pending 제외, 별도 섹션) -->
     <select id="selectLoanList" resultType="org.study.librarymanagement.admin.dto.LoanDto">
-        SELECT
-        l.loan_id       AS loanId,
+        SELECT l.loan_id       AS loanId,
         u.name          AS userName,
         b.book_id       AS bookId,
         b.title         AS bookTitle,
+        b.author        AS author,
+        b.isbn          AS isbn,
         l.loan_date     AS loanDate,
         l.due_date      AS dueDate,
         l.returned_date AS returnDate,
         l.status        AS status,
         l.overdue_days  AS overdueDays,
-        CASE
-        WHEN l.status = 'overdue' THEN 1
-        ELSE 0
-        END AS overdue
+        l.created_at    AS createdAt,
+        CASE WHEN l.status = 'overdue' THEN 1 ELSE 0 END AS overdue
         FROM loans l
         JOIN users u ON l.user_id = u.user_id
         JOIN books b ON l.book_id = b.book_id
         <where>
-            <if test="type != null and type != ''">
-                <choose>
-                    <when test="type == 'ACTIVE'">
-                        AND l.status = 'active'
-                    </when>
-                    <when test="type == 'OVERDUE'">
-                        AND l.status = 'overdue'
-                    </when>
-                    <when test="type == 'RETURNED'">
-                        AND l.status = 'returned'
-                    </when>
-                </choose>
+            AND l.status != 'pending'
+            <if test="status != null and status != ''">
+                AND l.status = #{status}
             </if>
-
             <if test="keyword != null and keyword != ''">
-                AND (
-                u.name LIKE CONCAT('%', #{keyword}, '%')
+                AND (u.name  LIKE CONCAT('%', #{keyword}, '%')
                 OR b.title LIKE CONCAT('%', #{keyword}, '%')
-                )
+                OR b.isbn  LIKE CONCAT('%', #{keyword}, '%'))
             </if>
         </where>
         ORDER BY l.loan_id DESC
+    </select>
+
+    <!-- 신청 대기 목록 -->
+    <select id="selectPendingLoans" resultType="org.study.librarymanagement.admin.dto.LoanDto">
+        SELECT l.loan_id    AS loanId,
+        u.name       AS userName,
+        b.book_id    AS bookId,
+        b.title      AS bookTitle,
+        b.author     AS author,
+        b.isbn       AS isbn,
+        l.created_at AS createdAt,
+        l.status     AS status
+        FROM loans l
+        JOIN users u ON l.user_id = u.user_id
+        JOIN books b ON l.book_id = b.book_id
+        WHERE l.status = 'pending'
+        ORDER BY l.created_at ASC
     </select>
 
     <!-- 반납 -->
@@ -78,17 +91,20 @@
         UPDATE loans
         SET returned_date = NOW(),
         status = 'returned'
-        WHERE loan_id = #{loan_id}
+        WHERE loan_id = #{loanId}
     </update>
+
+    <!-- loan_id로 book_id 조회 -->
+    <select id="findBookIdByLoanId" resultType="long">
+        SELECT book_id FROM loans WHERE loan_id = #{loanId}
+    </select>
 
     <!-- 재고 증가 -->
     <update id="increaseBookStock">
         UPDATE books
         SET available_copies = available_copies + 1
         WHERE book_id = (
-        SELECT book_id
-        FROM loans
-        WHERE loan_id = #{loanId}
+        SELECT book_id FROM loans WHERE loan_id = #{loanId}
         )
     </update>
 

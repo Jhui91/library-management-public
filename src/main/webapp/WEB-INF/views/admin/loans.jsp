@@ -4,6 +4,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="pageTitle" value="대출/반납 관리" scope="request"/>
 <%@ include file="/WEB-INF/views/admin/layout/header.jsp" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
 <%-- 통계 카드 4개 --%>
 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.5rem">
@@ -21,7 +22,6 @@
   <div class="admin-toolbar">
     <select class="form-select" style="width:7rem" id="statusFilter" onchange="applyFilter()">
       <option value="">전체</option>
-      <option value="pending"  ${param.status eq 'pending'  ? 'selected':''}>신청 대기</option>
       <option value="active"   ${param.status eq 'active'   ? 'selected':''}>대출 중</option>
       <option value="overdue"  ${param.status eq 'overdue'  ? 'selected':''}>연체</option>
       <option value="returned" ${param.status eq 'returned' ? 'selected':''}>반납 완료</option>
@@ -155,7 +155,7 @@ function applyFilter() {
   location.href = url;
 }
 function approveLoan(id) {
-  if (!confirm('대출 신청을 승인하시겠습니까?\n대출일: 오늘, 반납예정일: 14일 후')) return;
+  if (!confirm('대출 신청을 승인하시겠습니까?\n(반납예정일: 회원 등급에 따라 7일/14일 후)')) return;
   $.post('${ctx}/admin/loans/' + id + '/approve')
     .done(function(r){ Toast.success(r.message || '승인되었습니다.'); setTimeout(()=>location.reload(),1000); })
     .fail(function(xhr){ Toast.error(xhr.responseJSON?.message || '처리에 실패했습니다.'); });

@@ -28,6 +28,10 @@ public interface BookMapper {
 
     int updateBookStatus(@Param("bookId") Long bookId, @Param("status") String status);
 
+    void decreaseAvailableCopies(Long bookId);
+
+    void increaseAvailableCopies(Long bookId);
+
     void insertRequestBook(Book book);
 
     List<Book> findAllBooksForExcel();

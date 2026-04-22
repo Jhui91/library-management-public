@@ -11,11 +11,16 @@ import java.util.Map;
 public interface AdminLoanMapper {
     int countCurrentLoans();
     int countOverdue();
+    int countPending();
+    int countAllLoans();
     List<Map<String, Object>> selectLoanCountByCategory();
-    List<LoanDto> selectLoanList(@Param("type") String type,
+    List<LoanDto> selectLoanList(@Param("status") String status,
                                  @Param("keyword") String keyword);
+    List<LoanDto> selectPendingLoans();
 
     void updateReturn(Long loanId);
+
+    Long findBookIdByLoanId(Long loanId);
 
     void increaseBookStock(Long loanId);
 

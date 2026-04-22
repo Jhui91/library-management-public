@@ -46,6 +46,19 @@
         WHERE book_id = #{bookId}
     </update>
 
+    <update id="decreaseAvailableCopies">
+        UPDATE books
+        SET available_copies = available_copies - 1
+        WHERE book_id = #{bookId}
+          AND available_copies > 0
+    </update>
+
+    <update id="increaseAvailableCopies">
+        UPDATE books
+        SET available_copies = available_copies + 1
+        WHERE book_id = #{bookId}
+    </update>
+
     <select id="findAdminBooks" resultType="org.study.librarymanagement.book.entity.Book">
         SELECT *
         FROM books
@@ -162,11 +175,11 @@
             total_copies, available_copies, status,
             material_type, loan_count, is_deleted, created_at
         ) VALUES (
-            #{title}, #{author}, #{publisher}, #{pubdate},
-            #{isbn}, #{image}, #{link}, #{discount}, #{description},
-            1, 1, 'available',
-            'book', 0, 0, NOW()
-        )
+                     #{title}, #{author}, #{publisher}, #{pubdate},
+                     #{isbn}, #{image}, #{link}, #{discount}, #{description},
+                     1, 1, 'available',
+                     'book', 0, 0, NOW()
+                 )
     </insert>
 
 

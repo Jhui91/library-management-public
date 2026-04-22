@@ -11,4 +11,5 @@ public interface UserMapper {
     void updateSnsInfo(UserVO userVO);
     void getUserSnsJoinOK(UserVO userVO);
     int checkEmail(String email);
+    String findGradeByUserId(Long userId);
 }
