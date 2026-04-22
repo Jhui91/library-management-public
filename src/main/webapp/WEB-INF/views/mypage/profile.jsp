@@ -140,8 +140,15 @@
 
             <div class="form-group">
               <label class="form-label" for="address">주소</label>
-              <input type="text" id="address" name="address" class="form-input"
-                     value="${fn:escapeXml(user.address)}" placeholder="주소를 입력하세요">
+              <div class="input-group">
+                <input type="text" id="address" name="address" class="form-input"
+                       value="${fn:escapeXml(user.address)}"
+                       placeholder="주소 검색 버튼을 눌러주세요" readonly>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="execDaumPostcode()"
+                        style="white-space:nowrap;flex-shrink:0">주소찾기</button>
+              </div>
+              <input type="text" id="address2" name="address2" class="form-input"
+                     placeholder="상세주소 (동/호수 등)" style="margin-top:.5rem">
             </div>
 
             <div class="divider-or">비밀번호 변경</div>
@@ -181,7 +188,18 @@
 </div>
 
 <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
+<%-- 카카오 우편번호 --%>
+<script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
+  /* ── 카카오 주소찾기 ── */
+  function execDaumPostcode() {
+    new kakao.Postcode({
+      oncomplete: function (data) {
+        $('#address').val(data.address);
+        $('#address2').focus(); // 상세주소로 포커스 이동
+      }
+    }).open();
+  }
 $(function () {
 
   /* 비밀번호 확인 */
