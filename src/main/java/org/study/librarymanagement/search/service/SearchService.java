@@ -30,7 +30,11 @@ public class SearchService {
         return bookMapper.searchTop5(keyword);
     }
 
-    // 🔥 검색 핵심 로직
+    public int count(SearchRequest req) {
+        return searchMapper.count(req);
+    }
+
+    // 검색 핵심 로직
     public List<Book> search(SearchRequest req) {
 
         String keyword = req.getQ();
@@ -46,14 +50,8 @@ public class SearchService {
 
             // 3️⃣ DB 저장 (중복 방지)
             for (Book book : naverBooks) {
-
-                if (book.getIsbn() == null || book.getIsbn().isEmpty()) {
-                    continue; // ISBN 없으면 스킵
-                }
-
-                Book exist = bookMapper.findByIsbn(book.getIsbn());
-
-                if (exist == null) {
+                if (book.getIsbn() == null || book.getIsbn().isBlank()) continue;
+                if (bookMapper.findByIsbn(book.getIsbn()) == null) {
                     bookMapper.insert(book);
                 }
             }

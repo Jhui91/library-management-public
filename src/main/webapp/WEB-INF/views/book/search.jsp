@@ -30,6 +30,8 @@
     <a href="${ctx}/search-results?field=publisher&q=" style="font-size:.875rem;color:var(--muted-fg)">발행처</a>
     <span style="color:var(--border)">|</span>
     <a href="${ctx}/api/search-results?field=isbn&q="    style="font-size:.875rem;color:var(--muted-fg)">ISBN</a>
+    <span style="color:var(--border)">|</span>
+    <a href="${ctx}/search-results?field=cheonggu&q="   style="font-size:.875rem;color:var(--muted-fg)">청구기호</a>
   </div>
 </div>
 
@@ -40,14 +42,27 @@
     인기검색어
   </div>
   <div class="popular-list">
-    <c:set var="keywords" value="자기계발/자기관리술,한강,철학,소설,역사,과학,경영/경제,문학,심리학,에세이"/>
-    <c:forTokens var="kw" items="${keywords}" delims="," varStatus="st">
-      <button type="button" class="popular-item"
-              onclick="location.href='${ctx}/search-results?q='+encodeURIComponent('${fn:escapeXml(kw)}')+'&field=all'">
-        <span class="popular-rank">${st.index + 1}</span>
-        <span class="popular-keyword">${fn:escapeXml(kw)}</span>
-      </button>
-    </c:forTokens>
+    <c:choose>
+      <c:when test="${not empty popularKeywords}">
+        <c:forEach var="kw" items="${popularKeywords}" varStatus="st">
+          <button type="button" class="popular-item"
+                  onclick="location.href='${ctx}/search-results?q='+encodeURIComponent('${fn:escapeXml(kw)}')+'&field=all'">
+            <span class="popular-rank">${st.index + 1}</span>
+            <span class="popular-keyword">${fn:escapeXml(kw)}</span>
+          </button>
+        </c:forEach>
+      </c:when>
+      <c:otherwise>
+        <c:set var="defaults" value="소설,한강,자기계발,역사,철학,과학,경영,문학,심리학,에세이"/>
+        <c:forTokens var="kw" items="${defaults}" delims="," varStatus="st">
+          <button type="button" class="popular-item"
+                  onclick="location.href='${ctx}/search-results?q='+encodeURIComponent('${fn:escapeXml(kw)}')+'&field=all'">
+            <span class="popular-rank">${st.index + 1}</span>
+            <span class="popular-keyword">${fn:escapeXml(kw)}</span>
+          </button>
+        </c:forTokens>
+      </c:otherwise>
+    </c:choose>
   </div>
 </div>
 

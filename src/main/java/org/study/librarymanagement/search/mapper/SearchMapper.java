@@ -9,4 +9,5 @@ import java.util.List;
 @Mapper
 public interface SearchMapper {
     List<Book> search(SearchRequest req);
+    int count(SearchRequest req);
 }

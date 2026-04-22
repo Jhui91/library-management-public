@@ -69,6 +69,12 @@
         </svg>
         <span id="wishLabel">${not empty isInWishlist && isInWishlist ? '관심도서 취소' : '관심도서 담기'}</span>
       </button>
+      <c:if test="${not empty book.link}">
+        <a href="${fn:escapeXml(book.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-full">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          바로가기
+        </a>
+      </c:if>
     </div>
   </div>
 
@@ -120,9 +126,6 @@
         <tr><th>소장처</th><td>${fn:escapeXml(book.location)}</td></tr>
       </c:if>
       <tr><th>소장/가능</th><td>${book.totalCopies}권 / ${book.availableCopies}권</td></tr>
-      <c:if test="${not empty book.link}">
-        <tr><th>외부링크</th><td><a href="${fn:escapeXml(book.link)}" target="_blank" rel="noopener" style="color:var(--primary)">바로가기</a></td></tr>
-      </c:if>
     </table>
 
     <%-- 탭 --%>
