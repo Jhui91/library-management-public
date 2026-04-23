@@ -40,4 +40,9 @@ public class UserServiceImpl implements UserService {
     public boolean checkEmail(String email) {
         return userMapper.checkEmail(email) == 0;
     }
+
+    @Override
+    public UserVO findByNameAndPhone(String name, String phone) {
+        return userMapper.findByNameAndPhone(name, phone);
+    }
 }

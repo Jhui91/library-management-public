@@ -144,6 +144,18 @@ public class UserController {
             return "user/login";
         }
 
+        // 정지 계정 차단
+        if ("suspended".equals(uvo.getStatus())) {
+            model.addAttribute("errorMsg", "정지된 계정입니다. 관리자에게 문의해 주세요.");
+            return "user/login";
+        }
+
+        // 탈퇴 계정 차단
+        if ("withdrawn".equals(uvo.getStatus()) || "1".equals(uvo.getIsDeleted())) {
+            model.addAttribute("errorMsg", "탈퇴한 계정입니다.");
+            return "user/login";
+        }
+
         //log.info("DB password_hash: {}", uvo.getPasswordHash());
         boolean match = passwordEncoder.matches(userVO.getPasswordHash(), uvo.getPasswordHash());
         log.info("비밀번호 일치 여부: {}", match);
@@ -268,6 +280,12 @@ public class UserController {
     @PostMapping("/joinok")
     public String joinok(UserVO userVO, Model model) {
         try{
+            // 이메일 중복 체크
+            if (!userService.checkEmail(userVO.getEmail())) {
+                model.addAttribute("errorMsg", "이미 사용 중인 이메일입니다.");
+                return "user/join";
+            }
+
             userVO.setPasswordHash(passwordEncoder.encode(userVO.getPasswordHash()));
             // 주소에 '서울' 포함 여부로 등급 결정
             String address = userVO.getAddress();
@@ -308,6 +326,35 @@ public class UserController {
             return ResponseEntity.status(401)
                     .body(Map.of("message", "비밀번호가 올바르지 않습니다."));
         }
+    }
+
+    @GetMapping("/find/id")
+    public String findIdForm() {
+        return "user/find-id";
+    }
+
+    @PostMapping("/find/id")
+    public String findId(@RequestParam String name,
+                         @RequestParam String phone,
+                         Model model) {
+        // 전화번호 하이픈 제거 후 조회
+        String cleanPhone = phone.replaceAll("-", "");
+        // DB에 하이픈 포함 저장된 경우를 위해 둘 다 시도
+        UserVO user = userService.findByNameAndPhone(name, phone);
+        if (user == null) {
+            user = userService.findByNameAndPhone(name, cleanPhone);
+        }
+
+        if (user == null) {
+            model.addAttribute("errorMsg", "일치하는 회원 정보를 찾을 수 없습니다.");
+        } else {
+            // 이메일 일부 마스킹
+            model.addAttribute("userName", user.getName());
+            model.addAttribute("userEmail", user.getEmail());
+        }
+        model.addAttribute("name", name);
+        model.addAttribute("phone", phone);
+        return "user/find-id";
     }
 
 }

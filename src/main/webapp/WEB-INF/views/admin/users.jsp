@@ -48,7 +48,11 @@
           <c:when test="${not empty userList}">
             <c:forEach var="u" items="${userList}">
               <tr>
-                <td style="font-weight:var(--fw-medium)">${fn:escapeXml(u.name)}</td>
+                <td style="font-weight:var(--fw-medium)">${fn:escapeXml(u.name)}
+                <input type="hidden"
+                       id="real-name-${u.userId}"
+                       value="${u.name}">
+                </td>
                 <td style="color:var(--muted-fg)">${fn:escapeXml(u.email)}</td>
                 <td>
                   <c:choose>
@@ -91,11 +95,11 @@
                     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem">
                       <div class="form-group" style="margin:0">
                         <label class="form-label">이름</label>
-                        <input type="text" class="form-input" id="edit-name-${u.userId}" value="${u.name}">
+                        <input type="text" class="form-input" id="edit-name-${u.userId}" value="${u.realName}">
                       </div>
                       <div class="form-group" style="margin:0">
                         <label class="form-label">전화번호</label>
-                        <input type="text" class="form-input" id="edit-phone-${u.userId}" value="${u.phone}">
+                        <input type="text" class="form-input" id="edit-phone-${u.userId}" value="${u.realPhone}">
                       </div>
                       <div class="form-group" style="margin:0">
                         <label class="form-label">역할</label>

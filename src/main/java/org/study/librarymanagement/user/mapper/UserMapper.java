@@ -1,6 +1,7 @@
 package org.study.librarymanagement.user.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.study.librarymanagement.user.vo.UserVO;
 
 @Mapper
@@ -12,4 +13,5 @@ public interface UserMapper {
     void getUserSnsJoinOK(UserVO userVO);
     int checkEmail(String email);
     String findGradeByUserId(Long userId);
+    UserVO findByNameAndPhone(@Param("name") String name, @Param("phone") String phone);
 }

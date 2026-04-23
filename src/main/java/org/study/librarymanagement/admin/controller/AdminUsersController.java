@@ -26,6 +26,11 @@ public class AdminUsersController {
         List<Map<String, Object>> userList = (List<Map<String, Object>>) result.get("userList");
         if (userList != null) {
             userList.forEach(u -> {
+                // 원본 값 별도 저장
+                u.put("realName",  u.get("name"));
+                u.put("realEmail", u.get("email"));
+                u.put("realPhone", u.get("phone"));
+                // 마스킹 처리
                 u.put("name",  MaskingUtil.maskName((String) u.get("name")));
                 u.put("email", MaskingUtil.maskEmail((String) u.get("email")));
             });

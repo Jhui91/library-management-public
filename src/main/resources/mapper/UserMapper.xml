@@ -62,4 +62,12 @@
     <select id="findGradeByUserId" resultType="string">
         SELECT grade FROM users WHERE user_id = #{userId} AND is_deleted = 0
     </select>
+    <!-- 이름과 전화번호로 id(email) 조회 -->
+    <select id="findByNameAndPhone" resultType="UserVO">
+        select <include refid="cols"/>
+        from users
+        where name = #{name}
+        and phone = #{phone}
+        and is_deleted = 0
+    </select>
 </mapper>
