@@ -19,7 +19,9 @@ public interface AdminUserMapper {
                           @Param("status") String status,
                           @Param("isDeleted") int isDeleted);
     List<Map<String, Object>> findAllUsersForExcel();
-    void updateUserFromExcel(@Param("userId") String userId,
-                             @Param("grade") String grade,
-                             @Param("status") String status);
+    void updateUserFromExcel(Map<String, Object> params);
+
+    int countActiveLoans(@Param("userId") String userId);
+    void cancelReservations(@Param("userId") String userId);
+    void cancelWishlist(@Param("userId") String userId);
 }

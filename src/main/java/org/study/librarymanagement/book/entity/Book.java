@@ -30,4 +30,5 @@ public class Book {
     private String description;
 
     private Integer isDeleted;
+    private String createdAt;
 }
