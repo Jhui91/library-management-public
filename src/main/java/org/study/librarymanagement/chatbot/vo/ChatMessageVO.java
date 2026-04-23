@@ -15,5 +15,6 @@ public class ChatMessageVO {
     private String conversationId;
     private String role;
     private String content;
+    private String cardData;
     private String createdAt;
 }

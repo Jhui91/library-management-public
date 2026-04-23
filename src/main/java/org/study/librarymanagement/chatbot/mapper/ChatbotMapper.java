@@ -69,4 +69,7 @@ public interface ChatbotMapper {
     List<Map<String, Object>> getPopularBooksForChat();
     List<Map<String, Object>> getBooksByCategoryForChat(@Param("category") String category);
     List<Map<String, Object>> getRecommendBooksForUser();
+
+    List<Map<String, Object>> getUserLoansForChat(@Param("userId") String userId);
+    List<Map<String, Object>> getUserReservationsForChat(@Param("userId") String userId);
 }
