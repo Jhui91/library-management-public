@@ -100,7 +100,7 @@
         <div class="auth-links">
           <a href="${ctx}/user/join">회원가입</a>
           <span class="auth-links-sep">|</span>
-          <a href="${ctx}/find/id">아이디 찾기</a>
+          <a href="${ctx}/user/find/id">아이디 찾기</a>
           <span class="auth-links-sep">|</span>
           <a href="${ctx}/user/find/password">비밀번호 찾기</a>
         </div>
