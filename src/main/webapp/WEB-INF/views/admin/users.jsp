@@ -68,6 +68,8 @@
                 <td style="color:var(--muted-fg)">${u.createdAt}</td>
                 <td>
                   <div style="display:flex;gap:.25rem;flex-wrap:wrap">
+                    <button class="btn btn-outline btn-xs btn-edit-toggle"
+                            onclick="toggleEdit('${u.userId}', this)">수정</button>
                     <c:if test="${u.status ne 'active'}">
                       <button class="btn btn-outline btn-xs" onclick="changeStatus('${u.userId}','active')">활성화</button>
                     </c:if>
@@ -79,6 +81,50 @@
                     </c:if>
                     <button class="btn btn-outline btn-xs" style="color:var(--danger,#e11d48)"
                             onclick="withdrawUser('${u.userId}')">강제탈퇴</button>
+                  </div>
+                </td>
+              </tr>
+               <%-- 인라인 수정 행 --%>
+              <tr id="edit-${u.userId}" style="display:none">
+                <td colspan="7" style="padding:0">
+                  <div style="padding:1.25rem 1.5rem;background:var(--secondary);border-bottom:1px solid var(--border)">
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem">
+                      <div class="form-group" style="margin:0">
+                        <label class="form-label">이름</label>
+                        <input type="text" class="form-input" id="edit-name-${u.userId}" value="${u.name}">
+                      </div>
+                      <div class="form-group" style="margin:0">
+                        <label class="form-label">전화번호</label>
+                        <input type="text" class="form-input" id="edit-phone-${u.userId}" value="${u.phone}">
+                      </div>
+                      <div class="form-group" style="margin:0">
+                        <label class="form-label">역할</label>
+                        <select class="form-select" id="edit-role-${u.userId}">
+                          <option value="guest"  ${u.role eq 'guest'  ? 'selected' : ''}>guest</option>
+                          <option value="member" ${u.role eq 'member' ? 'selected' : ''}>member</option>
+                          <option value="admin"  ${u.role eq 'admin'  ? 'selected' : ''}>admin</option>
+                        </select>
+                      </div>
+                      <div class="form-group" style="margin:0">
+                        <label class="form-label">상태</label>
+                        <select class="form-select" id="edit-status-${u.userId}">
+                          <option value="active"    ${u.status eq 'active'    ? 'selected' : ''}>정상</option>
+                          <option value="dormant"   ${u.status eq 'dormant'   ? 'selected' : ''}>휴면</option>
+                          <option value="suspended" ${u.status eq 'suspended' ? 'selected' : ''}>정지</option>
+                        </select>
+                      </div>
+                      <div class="form-group" style="margin:0">
+                        <label class="form-label">등급</label>
+                        <select class="form-select" id="edit-grade-${u.userId}">
+                          <option value="associate" ${u.grade eq 'associate' ? 'selected' : ''}>준회원</option>
+                          <option value="regular"   ${u.grade eq 'regular'   ? 'selected' : ''}>정회원</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+                      <button class="btn btn-primary btn-sm" onclick="saveUser('${u.userId}')">저장</button>
+                      <button class="btn btn-ghost btn-sm" onclick="toggleEdit('${u.userId}')">취소</button>
+                    </div>
                   </div>
                 </td>
               </tr>
@@ -111,9 +157,45 @@
   </c:if>
 </div>
 
-<script src="https://code.jquery.com/jquery-4.0.0.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>
 var CTX = '${ctx}';
+
+function toggleEdit(userId, btn) {
+  var $edit = $('#edit-' + userId);
+  var isOpen = $edit.is(':visible');
+  // 전부 닫기
+  $('[id^="edit-"]').css('display', 'none');
+  $('.btn-edit-toggle').text('수정');
+  if (!isOpen) {
+    $edit.css('display', 'table-row');
+    $edit.find('input, select').css('display', '');
+    if (btn) $(btn).text('닫기');
+  }
+}
+
+function saveUser(userId) {
+  var data = {
+    name:   $('#edit-name-'   + userId).val(),
+    phone:  $('#edit-phone-'  + userId).val(),
+    role:   $('#edit-role-'   + userId).val(),
+    status: $('#edit-status-' + userId).val(),
+    grade:  $('#edit-grade-'  + userId).val()
+  };
+  $.ajax({
+    url: CTX + '/admin/users/' + userId,
+    type: 'POST',
+    contentType: 'application/json',
+    data: JSON.stringify(data)
+  })
+  .done(function () {
+    alert('수정되었습니다.');
+    location.reload();
+  })
+  .fail(function () {
+    alert('수정에 실패했습니다.');
+  });
+}
 
 function applyFilter() {
   var u = new URL(location.href);

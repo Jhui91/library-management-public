@@ -22,4 +22,6 @@ public interface AdminUserMapper {
     void updateUserFromExcel(@Param("userId") String userId,
                              @Param("grade") String grade,
                              @Param("status") String status);
+
+    void updateUser(Map<String, String> form);
 }

@@ -50,4 +50,12 @@ public class AdminUsersController {
         }
         return Map.of("message", "변경되었습니다.");
     }
+
+    @PostMapping("/{id}")
+    @ResponseBody
+    public Map<String, String> updateUser(@PathVariable String id,
+                                          @RequestBody Map<String, String> form) {
+        adminUserService.updateUser(id, form);
+        return Map.of("message", "수정되었습니다.");
+    }
 }

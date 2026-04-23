@@ -9,7 +9,7 @@ public interface AdminUserService {
     int getTotalUserCount();
     int getNewUserCountThisMonth();
     List<Map<String, Object>> getUserCountByDayOfWeek();
-
+    void updateUser(String userId, Map<String, String> form);
     Map<String, Object> getUserList(AdminUserSearchRequest req);
     void changeUserStatus(String userId, String status);
     void withdrawUser(String userId);
