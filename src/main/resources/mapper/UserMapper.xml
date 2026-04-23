@@ -51,8 +51,8 @@
     </update>
     <!--  sns신규회원  -->
     <insert id="getUserSnsJoinOK" parameterType="UserVO">
-        insert into users (name, email, sns_provider, password_hash, phone, address, grade, created_at)
-        values(#{name}, #{email}, #{snsProvider}, #{passwordHash}, #{phone}, #{address}, #{grade}, now())
+        insert into users (name, email, sns_provider, password_hash, phone, address, grade, terms_agreed, privacy_agreed, created_at)
+        values(#{name}, #{email}, #{snsProvider}, #{passwordHash}, #{phone}, #{address}, #{grade}, 1, 1, now())
     </insert>
     <!-- email 중복확인 -->
     <select id="checkEmail" parameterType="String" resultType="int">
