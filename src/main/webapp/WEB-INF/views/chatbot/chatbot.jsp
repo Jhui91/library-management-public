@@ -240,7 +240,7 @@
 
 /* [신규] 도서 카드 */
 .cb-card-wrap { width:100%;margin-top:.5rem; }
-.cb-card-grid { display:grid;grid-template-columns:1fr 1fr;gap:.5rem; }
+.cb-card-grid { display: none }
 .cb-book-card {
   background:#fff;border:1px solid #e2e8f0;border-radius:.625rem;
   overflow:hidden;display:flex;flex-direction:column;
@@ -363,6 +363,65 @@
 }
 .cb-fb-btn:hover  { border-color: #64748b; color: #475569; }
 .cb-fb-label { font-size: .6875rem; color: #94a3b8; }
+
+.cb-slider-wrap {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: .625rem;
+}
+.cb-slider-track {
+  display: flex;
+  transition: transform .3s ease;
+  will-change: transform;
+}
+.cb-slider-item {
+  flex: 0 0 100%;
+  width: 100%;
+}
+.cb-slider-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,.92);
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,.12);
+  transition: opacity .15s, background .15s;
+  z-index: 2;
+  padding: 0;
+}
+.cb-slider-btn:hover { background: #fff; }
+.cb-slider-prev { left: .375rem; }
+.cb-slider-next { right: .375rem; }
+
+/* 점 인디케이터 */
+.cb-slider-dots {
+  display: flex;
+  justify-content: center;
+  gap: .3rem;
+  margin-top: .375rem;
+}
+.cb-slider-dot {
+  width: .4rem;
+  height: .4rem;
+  border-radius: 50%;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.cb-slider-dot.active {
+  background: #2563eb;
+  transform: scale(1.2);
+}
 </style>
 
 <%-- ══════════════════════════════════════════════
@@ -373,8 +432,7 @@
   var CTX  = '${ctx}';
   var BASE = CTX + '/api/chatbot';
 
-  var LOAN_APPLY_URL    = CTX + '/loans/apply';
-  var RESERVE_APPLY_URL = CTX + '/reservations/apply';
+  var APPLY_URL    = CTX + '/book/';
 
   var $popup    = document.getElementById('chatbotPopup');
   var $fab      = document.getElementById('chatbotFab');
@@ -394,9 +452,14 @@
   /* ── 열기 / 닫기 ─────────────────────────────── */
   function open() {
     $popup.style.display = 'flex';
+    if (!isOpen) {
+      if (!faqLoaded) loadFaq();
+
+      if ($messages.children.length === 0) {
+        loadHistory();
+      }
+    }
     isOpen = true;
-    if (!faqLoaded) loadFaq();
-    loadHistory();
     setTimeout(function(){ $input.focus(); }, 200);
   }
   function close() {
@@ -508,7 +571,23 @@
         toChat();
         $messages.innerHTML = '';
         list.forEach(function(m) {
-          if (m.role !== 'system') appendMsg(m.role, m.content, null);
+          if (m.role !== 'system') {
+            var textContent = m.content;
+            var cardData = null;
+
+            // 만약 content가 '{' 로 시작한다면 JSON 형식으로 저장된 것이라고 간주
+            if (m.content && m.content.startsWith('{')) {
+              try {
+                var parsed = JSON.parse(m.content);
+                textContent = parsed.text; // 진짜 텍스트 분리
+                cardData = { cards: parsed.cards, cardType: 'book' }; // 카드 데이터 분리
+              } catch (e) {
+                // 일반 텍스트인 경우 에러 무시
+              }
+            }
+
+            appendMsg(m.role, textContent, cardData);
+          }
         });
         scrollBot();
       });
@@ -647,13 +726,12 @@
 
     var btnHtml;
     if (status === 'available' && avail > 0) {
-      btnHtml = '<a class="cb-card-btn cb-btn-loan"' +
-              ' href="' + LOAN_APPLY_URL + '?bookId=' + bookId + '"' +
-              ' onclick="return cbConfirmLoan()">대출 신청</a>';
+      // href 대신 자바스크립트 함수 호출로 변경
+      btnHtml = '<a class="cb-card-btn cb-btn-loan" href="javascript:void(0)"' +
+              ' onclick="cbRequestAction(\'' + APPLY_URL + bookId + '/borrow\', \'대출\')">대출 신청</a>';
     } else if (status === 'borrowed' || (status === 'available' && avail === 0)) {
-      btnHtml = '<a class="cb-card-btn cb-btn-reserve"' +
-              ' href="' + RESERVE_APPLY_URL + '?bookId=' + bookId + '"' +
-              ' onclick="return cbConfirmReserve()">예약 신청</a>';
+      btnHtml = '<a class="cb-card-btn cb-btn-reserve" href="javascript:void(0)"' +
+              ' onclick="cbRequestAction(\'' + APPLY_URL + bookId + '/reserve\', \'예약\')">예약 신청</a>';
     } else {
       btnHtml = '<span class="cb-card-btn cb-btn-unavail">이용 불가</span>';
     }
@@ -702,7 +780,7 @@
             '</div>' +
             '<div class="cb-card-actions">' +
             '<a class="cb-card-btn" style="background:#f1f5f9;color:#334155;text-decoration:none"' +
-            ' href="' + CTX + '/books/' + bookId + '">도서 상세</a>' +
+            ' href="' + CTX + '/book/' + bookId + '/view' + '">도서 상세</a>' +
             '</div>';
 
     return card;
@@ -730,10 +808,10 @@
             : '<div class="cb-card-img-placeholder">📚<br>' + esc(title.substring(0,10)) + '</div>';
 
     var btnHtml = isReady
-            ? '<a class="cb-card-btn cb-btn-loan" href="' + LOAN_APPLY_URL + '?bookId=' + bookId + '"' +
-            ' onclick="return cbConfirmLoan()">대출 신청</a>'
+            ? '<a class="cb-card-btn cb-btn-loan" href="javascript:void(0)"' +
+                    ' onclick="cbRequestAction(\'' + APPLY_URL + bookId + '/borrow\', \'대출\')">대출 신청</a>'
             : '<a class="cb-card-btn" style="background:#f1f5f9;color:#334155;text-decoration:none"' +
-            ' href="' + CTX + '/books/' + bookId + '">도서 상세</a>';
+            ' href="' + CTX + '/book/' + bookId + '/view' + '">도서 상세</a>';
 
     var expHtml = expiredAt
             ? '<div class="cb-card-meta">만료: <strong>' + esc(expiredAt) + '</strong></div>' : '';
@@ -761,27 +839,101 @@
     var wrap = document.createElement('div');
     wrap.className = 'cb-card-wrap';
 
-    var grid = document.createElement('div');
-    grid.className = 'cb-card-grid';
+    // 슬라이더 구조
+    var sliderWrap = document.createElement('div');
+    sliderWrap.className = 'cb-slider-wrap';
 
+    var track = document.createElement('div');
+    track.className = 'cb-slider-track';
+
+    var cardEls = [];
     cards.slice(0, 4).forEach(function(b) {
       var el;
-      if      (cardType === 'loan')        el = createLoanCard(b);
+      if (cardType === 'loan') el = createLoanCard(b);
       else if (cardType === 'reservation') el = createReserveCard(b);
-      else                                 el = createBookCard(b);
-      grid.appendChild(el);
+      else el = createBookCard(b);
+      el.classList.add('cb-slider-item');
+      track.appendChild(el);
+      cardEls.push(el);
     });
-    wrap.appendChild(grid);
+
+    var total = Math.min(cards.length, 4);
+
+    sliderWrap.appendChild(track);
+
+    if (total > 1) {
+      var btnPrev = document.createElement('button');
+      btnPrev.className = 'cb-slider-btn cb-slider-prev';
+      btnPrev.innerHTML = '&#8249;';
+
+      var btnNext = document.createElement('button');
+      btnNext.className = 'cb-slider-btn cb-slider-next';
+      btnNext.innerHTML = '&#8250;';
+
+      var current = 0;
+
+      function goTo(idx) {
+        if (idx < 0 || idx >= total) return;
+        current = idx;
+        track.style.transform = 'translateX(-' + (current * 100) + '%)';
+        btnPrev.style.opacity = current === 0 ? '0.3' : '1';
+        btnNext.style.opacity = current === total - 1 ? '0.3' : '1';
+      }
+
+      btnPrev.addEventListener('click', function() { goTo(current - 1); });
+      btnNext.addEventListener('click', function() { goTo(current + 1); });
+
+      goTo(0); // 초기 상태
+
+      sliderWrap.appendChild(btnPrev);
+      sliderWrap.appendChild(btnNext);
+
+      // 점 인디케이터
+      var dots = document.createElement('div');
+      dots.className = 'cb-slider-dots';
+      for (var i = 0; i < total; i++) {
+        (function(i) {
+          var dot = document.createElement('span');
+          dot.className = 'cb-slider-dot' + (i === 0 ? ' active' : '');
+          dot.addEventListener('click', function() {
+            goTo(i);
+            dots.querySelectorAll('.cb-slider-dot')
+                    .forEach(function(d, di) {
+                      d.classList.toggle('active', di === i);
+                    });
+          });
+          dots.appendChild(dot);
+        })(i);
+      }
+
+      // goTo 오버라이드해서 dot도 업데이트
+      var _goTo = goTo;
+      goTo = function(idx) {
+        _goTo(idx);
+        dots.querySelectorAll('.cb-slider-dot')
+                .forEach(function(d, di) {
+                  d.classList.toggle('active', di === idx);
+                });
+      };
+      btnPrev.onclick = function() { goTo(current - 1); };
+      btnNext.onclick = function() { goTo(current + 1); };
+
+      wrap.appendChild(sliderWrap);
+      wrap.appendChild(dots);
+    } else {
+      wrap.appendChild(sliderWrap);
+    }
 
     if (moreLink) {
       var more = document.createElement('a');
-      more.href      = moreLink;
+      more.href = moreLink;
       more.className = 'cb-more-link';
-      more.textContent = cardType === 'loan'        ? '전체 대출 목록 보기 →'
+      more.textContent = cardType === 'loan' ? '전체 대출 목록 보기 →'
               : cardType === 'reservation' ? '전체 예약 목록 보기 →'
                       : '더 많은 도서 보기 →';
       wrap.appendChild(more);
     }
+
     return wrap;
   }
 
@@ -800,7 +952,8 @@
               '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
               '</div>' +
               '<div style="display:flex;flex-direction:column;align-items:flex-start">' +
-              '<div class="cb-bubble">' + esc(content) + '</div>' +
+              (content ? '<div class="cb-bubble">' + esc(content) + '</div>' : '') +
+              '<div class="cb-card-slot"></div>' +
               '<div class="cb-feedback">' +
               '<span class="cb-fb-label">도움이 됐나요?</span>' +
               '<button class="cb-fb-btn" data-type="good">👍</button>' +
@@ -894,6 +1047,35 @@
     };
     return m[name] || m['book-open'];
   }
+
+  // 전역에서 접근할 수 있도록 window에 할당 (기존 cbConfirmLoan 대신 사용)
+  window.cbRequestAction = function(url, actionName) {
+    if (!confirm('이 도서를 ' + actionName + ' 신청하시겠습니까?')) {
+      return false;
+    }
+
+    // Fetch API를 이용해 POST 방식으로 서버에 요청
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+      // 필요하다면 body에 데이터를 추가할 수 있습니다.
+      // body: JSON.stringify({ userId: '...' })
+    })
+            .then(function(response) {
+              if (response.ok) {
+                alert(actionName + ' 신청이 성공적으로 완료되었습니다.');
+                // 성공 후 챗봇 화면에 메시지를 추가하거나 대출 현황을 갱신하는 로직 추가 가능
+              } else {
+                alert(actionName + ' 처리 중 오류가 발생했습니다. (상태 코드: ' + response.status + ')');
+              }
+            })
+            .catch(function(error) {
+              console.error('Error:', error);
+              alert('네트워크 오류가 발생했습니다.');
+            });
+  };
 
 })();
 </script>
