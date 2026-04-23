@@ -238,8 +238,12 @@
 .cb-typing span:nth-child(3){animation-delay:.4s}
 @keyframes cbDot{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
 
-/* [신규] 도서 카드 */
-.cb-card-wrap { width:100%;margin-top:.5rem; }
+/* 도서 카드 */
+.cb-card-wrap {
+  width:100%;
+  max-width: 280px;
+  margin-top:.5rem;
+}
 .cb-card-grid { display: none }
 .cb-book-card {
   background:#fff;border:1px solid #e2e8f0;border-radius:.625rem;
@@ -571,23 +575,12 @@
         toChat();
         $messages.innerHTML = '';
         list.forEach(function(m) {
-          if (m.role !== 'system') {
-            var textContent = m.content;
-            var cardData = null;
-
-            // 만약 content가 '{' 로 시작한다면 JSON 형식으로 저장된 것이라고 간주
-            if (m.content && m.content.startsWith('{')) {
-              try {
-                var parsed = JSON.parse(m.content);
-                textContent = parsed.text; // 진짜 텍스트 분리
-                cardData = { cards: parsed.cards, cardType: 'book' }; // 카드 데이터 분리
-              } catch (e) {
-                // 일반 텍스트인 경우 에러 무시
-              }
-            }
-
-            appendMsg(m.role, textContent, cardData);
+          if (m.role === 'system') return;
+          var cardData = null;
+          if (m.cardData) {
+            try { cardData = JSON.parse(m.cardData); } catch(e) {}
           }
+          appendMsg(m.role, m.content, cardData);
         });
         scrollBot();
       });
@@ -846,7 +839,6 @@
     var track = document.createElement('div');
     track.className = 'cb-slider-track';
 
-    var cardEls = [];
     cards.slice(0, 4).forEach(function(b) {
       var el;
       if (cardType === 'loan') el = createLoanCard(b);
@@ -854,12 +846,31 @@
       else el = createBookCard(b);
       el.classList.add('cb-slider-item');
       track.appendChild(el);
-      cardEls.push(el);
     });
 
-    var total = Math.min(cards.length, 4);
-
     sliderWrap.appendChild(track);
+
+    var total = Math.min(cards.length, 4);
+    var current = 0;
+
+    var dots = document.createElement('div');
+    dots.className = 'cb-slider-dots';
+    for (var i = 0; i < total; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'cb-slider-dot' + (i === 0 ? ' active' : '');
+      dots.appendChild(dot);
+    }
+
+    function goTo(idx) {
+      if (idx < 0 || idx >= total) return;
+      current = idx;
+      track.style.transform = 'translateX(-' + (current * 100) + '%)';
+      btnPrev.style.opacity = current === 0 ? '0.3' : '1';
+      btnNext.style.opacity = current === total - 1 ? '0.3' : '1';
+      dots.querySelectorAll('.cb-slider-dot').forEach(function(d, di) {
+        d.classList.toggle('active', di === current);
+      });
+    }
 
     if (total > 1) {
       var btnPrev = document.createElement('button');
@@ -870,63 +881,25 @@
       btnNext.className = 'cb-slider-btn cb-slider-next';
       btnNext.innerHTML = '&#8250;';
 
-      var current = 0;
-
-      function goTo(idx) {
-        if (idx < 0 || idx >= total) return;
-        current = idx;
-        track.style.transform = 'translateX(-' + (current * 100) + '%)';
-        btnPrev.style.opacity = current === 0 ? '0.3' : '1';
-        btnNext.style.opacity = current === total - 1 ? '0.3' : '1';
-      }
-
-      btnPrev.addEventListener('click', function() { goTo(current - 1); });
-      btnNext.addEventListener('click', function() { goTo(current + 1); });
-
-      goTo(0); // 초기 상태
+      btnPrev.addEventListener('click', function () {
+        goTo(current - 1);
+      });
+      btnNext.addEventListener('click', function () {
+        goTo(current + 1);
+      });
 
       sliderWrap.appendChild(btnPrev);
       sliderWrap.appendChild(btnNext);
 
-      // 점 인디케이터
-      var dots = document.createElement('div');
-      dots.className = 'cb-slider-dots';
-      for (var i = 0; i < total; i++) {
-        (function(i) {
-          var dot = document.createElement('span');
-          dot.className = 'cb-slider-dot' + (i === 0 ? ' active' : '');
-          dot.addEventListener('click', function() {
-            goTo(i);
-            dots.querySelectorAll('.cb-slider-dot')
-                    .forEach(function(d, di) {
-                      d.classList.toggle('active', di === i);
-                    });
-          });
-          dots.appendChild(dot);
-        })(i);
-      }
-
-      // goTo 오버라이드해서 dot도 업데이트
-      var _goTo = goTo;
-      goTo = function(idx) {
-        _goTo(idx);
-        dots.querySelectorAll('.cb-slider-dot')
-                .forEach(function(d, di) {
-                  d.classList.toggle('active', di === idx);
-                });
-      };
-      btnPrev.onclick = function() { goTo(current - 1); };
-      btnNext.onclick = function() { goTo(current + 1); };
-
-      wrap.appendChild(sliderWrap);
-      wrap.appendChild(dots);
-    } else {
-      wrap.appendChild(sliderWrap);
+      goTo(0);
     }
+
+    wrap.appendChild(sliderWrap);
+    if (total > 1) wrap.appendChild(dots);
 
     if (moreLink) {
       var more = document.createElement('a');
-      more.href = moreLink;
+      more.href = CTX + moreLink;
       more.className = 'cb-more-link';
       more.textContent = cardType === 'loan' ? '전체 대출 목록 보기 →'
               : cardType === 'reservation' ? '전체 예약 목록 보기 →'

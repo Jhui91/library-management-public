@@ -9,7 +9,9 @@
 
     <!-- 해당 사용자·세션의 최근 30개, 시간 오름차순 -->
     <select id="getChatList" parameterType="ChatMessageVO" resultType="ChatMessageVO">
-        SELECT * FROM chat_messages
+        SELECT chat_idx, user_id, conversation_id, role, content,
+            card_data AS cardData, created_at
+        FROM chat_messages
         WHERE user_id = #{userId} AND conversation_id = #{conversationId}
         ORDER BY created_at ASC, chat_idx ASC
         LIMIT 30
@@ -17,8 +19,8 @@
 
     <!-- 메시지 저장 -->
     <insert id="insertChat" parameterType="ChatMessageVO">
-        INSERT INTO chat_messages (user_id, conversation_id, role, content)
-        VALUES (#{userId}, #{conversationId}, #{role}, #{content})
+        INSERT INTO chat_messages (user_id, conversation_id, role, content, card_data)
+        VALUES (#{userId}, #{conversationId}, #{role}, #{content}, #{cardData})
     </insert>
 
     <!-- 대화 초기화 -->

@@ -76,6 +76,12 @@ public class ChatbotServiceImpl implements ChatbotService {
                 "대출 가능", "빌릴 수", "있나요", "있어요", "있는지", "대출되나", "빌릴 수 있"});
         INTENT_KEYWORDS.put("BOOK_SEARCH", new String[]{
                 "찾아줘", "검색", "어떤 책", "무슨 책", "책 있어", "책 있나", "저자", "작가"});
+        INTENT_KEYWORDS.put("NEW_BOOKS", new String[]{
+                "신작", "새로 나온", "최신", "신간", "새책", "새 책"});
+        INTENT_KEYWORDS.put("RECOMMENDED", new String[]{
+                "사서 추천", "추천도서", "추천 도서", "사서가 추천", "이달의 책"});
+        INTENT_KEYWORDS.put("POPULAR", new String[]{
+                "인기", "많이 빌리", "베스트", "많이 읽는", "인기 도서", "인기 책"});
         INTENT_KEYWORDS.put("RECOMMEND_MOOD", new String[]{
                 "우울", "슬프", "힘들", "지쳐", "위로", "행복", "설레", "무섭", "외로",
                 "기분", "기운", "힐링", "위안", "공감", "감동", "재미", "웃기"});
@@ -84,12 +90,6 @@ public class ChatbotServiceImpl implements ChatbotService {
                 "추천", "재밌는 책", "좋은 책", "읽을 만한"});
         INTENT_KEYWORDS.put("PLOT_SEARCH", new String[]{
                 "줄거리", "내용이", "스토리", "이런 내용", "이런 이야기", "이런 줄거리", "내용은"});
-        INTENT_KEYWORDS.put("NEW_BOOKS", new String[]{
-                "신작", "새로 나온", "최신", "신간", "새책", "새 책"});
-        INTENT_KEYWORDS.put("RECOMMENDED", new String[]{
-                "사서 추천", "추천도서", "추천 도서", "사서가 추천", "이달의 책"});
-        INTENT_KEYWORDS.put("POPULAR", new String[]{
-                "인기", "많이 빌리", "베스트", "많이 읽는", "인기 도서", "인기 책"});
     }
 
     @Override
@@ -181,42 +181,89 @@ public class ChatbotServiceImpl implements ChatbotService {
         }
 
         // 8. 답변 DB 저장
-        saveAssistantAnswer(userId, conversationId, answer);
+        if (!cardBooks.isEmpty()) {
+            // GPT 답변에 실제로 언급된 도서만 필터링
+            List<Map<String, Object>> mentionedBooks = filterMentionedBooks(answer, cardBooks);
+
+            if (!mentionedBooks.isEmpty()) {
+                String cardJson = buildCardJson("book", mentionedBooks, "/search-results");
+                saveAssistantAnswer(userId, conversationId, answer, cardJson);
+
+                Map<String, Object> result = new HashMap<>();
+                result.put("answer",   answer);
+                result.put("cardType", "book");
+                result.put("cards",    mentionedBooks);
+                result.put("moreLink", "/search-results");
+                return result;
+            }
+        }
+
+        saveAssistantAnswer(userId, conversationId, answer, null);
 
         // 9. 도서 카드가 있으면 함께 반환
         if (!cardBooks.isEmpty()) {
+            String cardJson = buildCardJson("book", cardBooks, "/search-results");
+            saveAssistantAnswer(userId, conversationId, answer, cardJson);
+
             Map<String, Object> result = new HashMap<>();
             result.put("answer",   answer);
             result.put("cardType", "book");
             result.put("cards",    cardBooks);
+            result.put("moreLink", "/search-results");
             return result;
         }
-
+        saveAssistantAnswer(userId, conversationId, answer, null);
         return resultText(answer);
+    }
+
+    private List<Map<String, Object>> filterMentionedBooks(String answer, List<Map<String, Object>> books) {
+        if (answer == null || answer.isBlank()) return books;
+        List<Map<String, Object>> filtered = new ArrayList<>();
+        for (Map<String, Object> book : books) {
+            String title = str(book.get("title"));
+            if (!title.isEmpty() && answer.contains(title)) {
+                filtered.add(book);
+            }
+        }
+        return filtered.isEmpty() ? books : filtered;
+    }
+
+    private String buildCardJson(String cardType, List<Map<String, Object>> books, String moreLink) {
+        try {
+            com.google.gson.JsonObject obj = new com.google.gson.JsonObject();
+            obj.addProperty("cardType", cardType);
+            obj.addProperty("moreLink", moreLink);
+            obj.add("cards", new com.google.gson.Gson().toJsonTree(books));
+            return obj.toString();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     // ── 내 대출 현황 처리 ────────────────────────────────────────
     private Map<String, Object> handleMyLoans(String userId, String conversationId) {
         if (userId.startsWith("guest_")) {
             String msg = "대출 현황을 확인하려면 로그인이 필요합니다.";
-            saveAssistantAnswer(userId, conversationId, msg);
+            saveAssistantAnswer(userId, conversationId, msg, null);
             return resultText(msg);
         }
         List<Map<String, Object>> loans = chatbotMapper.getUserLoansForChat(userId);
         if (loans.isEmpty()) {
             String msg = "현재 대출 중인 도서가 없습니다.";
-            saveAssistantAnswer(userId, conversationId, msg);
+            saveAssistantAnswer(userId, conversationId, msg, null);
             return resultText(msg);
         }
         String answer = "현재 대출 중인 도서 " + loans.size() + "권입니다."
                 + (loans.size() > 4 ? " (최근 4권만 표시합니다)" : "");
-        saveAssistantAnswer(userId, conversationId, answer);
+
+        String cardJson = buildCardJson("loan", loans, LOAN_LIST_URL);
+        saveAssistantAnswer(userId, conversationId, answer, cardJson);
 
         Map<String, Object> result = new HashMap<>();
         result.put("answer",   answer);
         result.put("cardType", "loan");
         result.put("cards",    loans);
-        if (loans.size() > 4) result.put("moreLink", LOAN_LIST_URL);
+        result.put("moreLink", LOAN_LIST_URL);
         return result;
     }
 
@@ -224,24 +271,26 @@ public class ChatbotServiceImpl implements ChatbotService {
     private Map<String, Object> handleMyReservations(String userId, String conversationId) {
         if (userId.startsWith("guest_")) {
             String msg = "예약 현황을 확인하려면 로그인이 필요합니다.";
-            saveAssistantAnswer(userId, conversationId, msg);
+            saveAssistantAnswer(userId, conversationId, msg, null);
             return resultText(msg);
         }
         List<Map<String, Object>> reservations = chatbotMapper.getUserReservationsForChat(userId);
         if (reservations.isEmpty()) {
             String msg = "현재 예약 중인 도서가 없습니다.";
-            saveAssistantAnswer(userId, conversationId, msg);
+            saveAssistantAnswer(userId, conversationId, msg, null);
             return resultText(msg);
         }
         String answer = "현재 예약 중인 도서 " + reservations.size() + "권입니다."
                 + (reservations.size() > 4 ? " (최근 4권만 표시합니다)" : "");
-        saveAssistantAnswer(userId, conversationId, answer);
+
+        String cardJson = buildCardJson("reservation", reservations, RESERVATION_LIST_URL);
+        saveAssistantAnswer(userId, conversationId, answer, cardJson);
 
         Map<String, Object> result = new HashMap<>();
         result.put("answer",   answer);
         result.put("cardType", "reservation");
         result.put("cards",    reservations);
-        if (reservations.size() > 4) result.put("moreLink", RESERVATION_LIST_URL);
+        result.put("moreLink", RESERVATION_LIST_URL);
         return result;
     }
 
@@ -510,13 +559,18 @@ public class ChatbotServiceImpl implements ChatbotService {
     }
 
     // private
-    private void saveAssistantAnswer(String userId, String conversationId, String content) {
+    private void saveAssistantAnswer(String userId, String conversationId, String content, String cardDataJson) {
         ChatMessageVO answerVO = new ChatMessageVO();
         answerVO.setUserId(userId);
         answerVO.setConversationId(conversationId);
         answerVO.setRole("assistant");
         answerVO.setContent(content);
+        answerVO.setCardData(cardDataJson);
         chatbotMapper.insertChat(answerVO);
+    }
+
+    private void saveAssistantAnswer(String userId, String conversationId, String content) {
+        saveAssistantAnswer(userId, conversationId, content, null);
     }
 
     private Map<String, Object> resultText(String answer) {
