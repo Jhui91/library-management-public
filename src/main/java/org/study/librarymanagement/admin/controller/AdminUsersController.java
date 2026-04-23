@@ -6,7 +6,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.admin.dto.AdminUserSearchRequest;
 import org.study.librarymanagement.admin.service.AdminUserService;
+import org.study.librarymanagement.util.MaskingUtil;
 
+import java.util.List;
 import java.util.Map;
 
 @Controller
@@ -19,7 +21,17 @@ public class AdminUsersController {
     @GetMapping
     public String list(@ModelAttribute AdminUserSearchRequest req, Model model) {
         Map<String, Object> result = adminUserService.getUserList(req);
-        model.addAttribute("userList",    result.get("userList"));
+
+        // Map으로 마스킹 처리
+        List<Map<String, Object>> userList = (List<Map<String, Object>>) result.get("userList");
+        if (userList != null) {
+            userList.forEach(u -> {
+                u.put("name",  MaskingUtil.maskName((String) u.get("name")));
+                u.put("email", MaskingUtil.maskEmail((String) u.get("email")));
+            });
+        }
+
+        model.addAttribute("userList",    userList);
         model.addAttribute("totalCount",  result.get("totalCount"));
         model.addAttribute("totalPages",  result.get("totalPages"));
         model.addAttribute("currentPage", result.get("currentPage"));
