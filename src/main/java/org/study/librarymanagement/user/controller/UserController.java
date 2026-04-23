@@ -58,36 +58,24 @@ public class UserController {
             // 전화번호로 기존 회원 조회
             String mobile = kakaoUserVO.getKakao_account().getPhone_number();
             String phone = mobile.replaceAll("\\+82\\s?","0").trim();
-//            String address = kakaoUserVO.getKakao_account().getShipping_address();
-
             // 전화번호 기존 회원 조회
             UserVO userVO = userService.findByPhoneNumber(phone);
             if (userVO != null) {
                 // 일반 기존 회원이면 수정
-                // kakao로 로그인
-//                if (address != null && !address.isEmpty()) {
-//                    userVO.setAddress(address);
-//                }
                 userVO.setSnsProvider("kakao");
                 userVO.setSnsEmail(kakaoUserVO.getKakao_account().getEmail());
                 userService.updateSnsInfo(userVO);
             }else{
-                // 신규 회원 삽입
+                // 신규 회원 → 세션에 임시 저장 후 주소 입력 페이지로
                 userVO = new UserVO();
                 userVO.setUserId(kakaoUserVO.getId());
                 userVO.setName(kakaoUserVO.getKakao_account().getName());
                 userVO.setPhone(phone);
                 userVO.setEmail(kakaoUserVO.getKakao_account().getEmail());
-//                if (address != null && !address.isEmpty()) {
-//                    userVO.setAddress(address);
-//                }
                 userVO.setSnsProvider("kakao");
-//                if (address != null && address.contains("서울")) {
-//                    userVO.setGrade("regular");
-//                } else {
-//                    userVO.setGrade("associate");
-//                }
-                userService.getUserSnsJoinOK(userVO);
+//                userService.getUserSnsJoinOK(userVO);
+                session.setAttribute("snsJoinUser", userVO);
+                return "redirect:/user/sns-join";
             }
             session.setAttribute("logInChk", "ok");
             session.setAttribute("uvo", userVO);
@@ -131,7 +119,8 @@ public class UserController {
                 userVO.setPhone(phone);
                 userVO.setEmail(naverUserVO.getResponse().getEmail());
                 userVO.setSnsProvider("naver");
-                userService.getUserSnsJoinOK(userVO);
+                session.setAttribute("snsJoinUser", userVO);
+                return "redirect:/user/sns-join";
             }
             session.setAttribute("logInChk", "ok");
             session.setAttribute("uvo", userVO);
@@ -166,6 +155,55 @@ public class UserController {
         }
         model.addAttribute("errorMsg", "이메일 또는 비밀번호가 올바르지 않습니다.");
         return "user/login";
+    }
+
+    // 주소 입력 페이지
+    @GetMapping("/sns-join")
+    public String snsJoin(HttpSession session, Model model) {
+        UserVO userVO = (UserVO) session.getAttribute("snsJoinUser");
+        if (userVO == null) {
+            return "redirect:/user/login";
+        }
+        model.addAttribute("userVO", userVO);
+        return "user/sns-join";
+    }
+
+    // 주소 입력 후 가입 처리
+    @PostMapping("/sns-joinok")
+    public String snsJoinok(@RequestParam String address,
+                            @RequestParam(required = false) String address2,
+                            @RequestParam(required = false) String passwordHash,
+                            HttpSession session) {
+        UserVO userVO = (UserVO) session.getAttribute("snsJoinUser");
+        if (userVO == null) {
+            return "redirect:/user/login";
+        }
+
+        // 주소 합치기
+        String fullAddress = address;
+        if (address2 != null && !address2.trim().isEmpty()) {
+            fullAddress = address + " " + address2;
+        }
+        userVO.setAddress(fullAddress);
+
+        // 등급 결정
+        if (fullAddress.contains("서울")) {
+            userVO.setGrade("regular");
+        } else {
+            userVO.setGrade("associate");
+        }
+        // 비밀번호 설정
+        if (passwordHash != null && !passwordHash.trim().isEmpty()) {
+            userVO.setPasswordHash(passwordEncoder.encode(passwordHash));
+        }
+
+        userService.getUserSnsJoinOK(userVO);
+
+        // 임시 세션 제거 후 로그인 처리
+        session.removeAttribute("snsJoinUser");
+        session.setAttribute("logInChk", "ok");
+        session.setAttribute("uvo", userVO);
+        return "redirect:/";
     }
 
     @RequestMapping("/logout")

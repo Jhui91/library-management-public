@@ -115,7 +115,10 @@
                      placeholder="비밀번호를 다시 입력하세요"
                      required autocomplete="new-password">
               <button type="button" class="pw-toggle-btn" data-target="confirmPassword">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+                </svg>
               </button>
             </div>
             <span class="form-hint is-error" id="pwMatchMsg" style="display:none">비밀번호가 일치하지 않습니다.</span>
@@ -171,7 +174,6 @@
 </div>
 
 <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
-<%-- 카카오 우편번호 --%>
 <script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
   /* ── 카카오 주소찾기 ── */
