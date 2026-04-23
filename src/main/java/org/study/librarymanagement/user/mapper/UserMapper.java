@@ -14,4 +14,5 @@ public interface UserMapper {
     int checkEmail(String email);
     String findGradeByUserId(Long userId);
     UserVO findByNameAndPhone(@Param("name") String name, @Param("phone") String phone);
+    int updatePassword(@Param("email") String email, @Param("passwordHash") String passwordHash);
 }

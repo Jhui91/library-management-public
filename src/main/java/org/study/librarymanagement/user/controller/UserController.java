@@ -357,4 +357,24 @@ public class UserController {
         return "user/find-id";
     }
 
+    @GetMapping("/find/password")
+    public String findPasswordForm() {
+        return "user/find-password";
+    }
+
+    @PostMapping("/find/password")
+    public String findPassword(@RequestParam String name,
+                               @RequestParam String phone,
+                               Model model) {
+        try {
+            userService.sendTempPassword(name, phone);
+            model.addAttribute("successMsg", "임시 비밀번호가 이메일로 발송되었습니다. 로그인 후 비밀번호를 변경해 주세요.");
+        } catch (Exception e) {
+            model.addAttribute("errorMsg", e.getMessage());
+        }
+        model.addAttribute("name", name);
+        model.addAttribute("phone", phone);
+        return "user/find-password";
+    }
+
 }
