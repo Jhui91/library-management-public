@@ -31,6 +31,12 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     @Override
+    public void updateUser(String userId, Map<String, String> form) {
+        form.put("userId", userId);
+        adminUserMapper.updateUser(form);
+    }
+
+    @Override
     public Map<String, Object> getUserList(AdminUserSearchRequest req) {
         List<Map<String, Object>> list = adminUserMapper.findUsers(req);
         int total = adminUserMapper.countUsers(req);
