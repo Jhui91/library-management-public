@@ -14,5 +14,5 @@ public interface AdminUserService {
     void changeUserStatus(String userId, String status);
     void withdrawUser(String userId);
     List<Map<String, Object>> getAllUsersForExcel();
-    void updateUserFromExcel(String userId, String grade, String status);
+    void updateUserFromExcel(Map<String, Object> params);
 }

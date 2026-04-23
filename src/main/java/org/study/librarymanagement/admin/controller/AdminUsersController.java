@@ -46,14 +46,18 @@ public class AdminUsersController {
 
     @PostMapping("/{id}/status")
     @ResponseBody
-    public Map<String, String> changeStatus(@PathVariable String id,
+    public Map<String, Object> changeStatus(@PathVariable String id,
                                             @RequestParam String status) {
-        if ("withdrawn".equals(status)) {
-            adminUserService.withdrawUser(id);
-        } else {
-            adminUserService.changeUserStatus(id, status);
+        try {
+            if ("withdrawn".equals(status)) {
+                adminUserService.withdrawUser(id);
+            } else {
+                adminUserService.changeUserStatus(id, status);
+            }
+            return Map.of("success", true, "message", "변경되었습니다.");
+        } catch (IllegalStateException e) {
+            return Map.of("success", false, "message", e.getMessage());
         }
-        return Map.of("message", "변경되었습니다.");
     }
 
     @PostMapping("/{id}")
