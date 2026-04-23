@@ -24,4 +24,9 @@ public interface AdminUserMapper {
     int countActiveLoans(@Param("userId") String userId);
     void cancelReservations(@Param("userId") String userId);
     void cancelWishlist(@Param("userId") String userId);
+    void updateUserFromExcel(@Param("userId") String userId,
+                             @Param("grade") String grade,
+                             @Param("status") String status);
+
+    void updateUser(Map<String, String> form);
 }

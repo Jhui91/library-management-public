@@ -26,6 +26,11 @@ public class AdminUsersController {
         List<Map<String, Object>> userList = (List<Map<String, Object>>) result.get("userList");
         if (userList != null) {
             userList.forEach(u -> {
+                // 원본 값 별도 저장
+                u.put("realName",  u.get("name"));
+                u.put("realEmail", u.get("email"));
+                u.put("realPhone", u.get("phone"));
+                // 마스킹 처리
                 u.put("name",  MaskingUtil.maskName((String) u.get("name")));
                 u.put("email", MaskingUtil.maskEmail((String) u.get("email")));
             });
@@ -53,5 +58,13 @@ public class AdminUsersController {
         } catch (IllegalStateException e) {
             return Map.of("success", false, "message", e.getMessage());
         }
+    }
+
+    @PostMapping("/{id}")
+    @ResponseBody
+    public Map<String, String> updateUser(@PathVariable String id,
+                                          @RequestBody Map<String, String> form) {
+        adminUserService.updateUser(id, form);
+        return Map.of("message", "수정되었습니다.");
     }
 }

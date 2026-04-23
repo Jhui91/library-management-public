@@ -9,4 +9,6 @@ public interface UserService {
     void updateSnsInfo(UserVO userVO);
     void getUserSnsJoinOK(UserVO userVO);
     boolean checkEmail(String email);
+    UserVO findByNameAndPhone(String name, String phone);
+    void sendTempPassword(String name, String phone);
 }

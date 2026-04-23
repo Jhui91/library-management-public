@@ -200,7 +200,15 @@
       }
     }).open();
   }
+
 $(function () {
+  /* ── 수정 성공 알림 ── */
+  <c:if test="${not empty successMsg}">
+    alert('${successMsg}');
+  </c:if>
+  <c:if test="${not empty errorMsg}">
+    alert('${errorMsg}');
+  </c:if>
 
   /* 비밀번호 확인 */
 function doVerify() {
@@ -209,6 +217,7 @@ function doVerify() {
     $('#verifyErr').text('비밀번호를 입력해 주세요.').show();
     return;
   }
+
   $('#verifyErr').hide();
   $.ajax({
     url: '${ctx}/mypage/verify',
