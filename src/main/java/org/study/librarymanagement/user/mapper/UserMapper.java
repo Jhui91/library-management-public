@@ -17,4 +17,7 @@ public interface UserMapper {
     int updatePassword(@Param("email") String email, @Param("passwordHash") String passwordHash);
 
     void updateCurrentLoanCount(@Param("userId") Long userId);
+    UserVO findDeletedByEmail(String email);
+    int reactivateUser(UserVO userVO);
+    int updateLastLoginAt(String userId);
 }

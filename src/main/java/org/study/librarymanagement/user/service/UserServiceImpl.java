@@ -94,6 +94,21 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Override
+    public UserVO findDeletedByEmail(String email) {
+        return userMapper.findDeletedByEmail(email);
+    }
+
+    @Override
+    public void reactivateUser(UserVO userVO) {
+        userMapper.reactivateUser(userVO);
+    }
+
+    @Override
+    public void updateLastLoginAt(String userId) {
+        userMapper.updateLastLoginAt(userId);
+    }
+
     // 임시 비밀번호 생성 (영문 대소문자 + 숫자 + 특수문자 10자리)
     private String generateTempPassword() {
         String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";

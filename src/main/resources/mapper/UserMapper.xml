@@ -51,12 +51,14 @@
     </update>
     <!--  sns신규회원  -->
     <insert id="getUserSnsJoinOK" parameterType="UserVO">
-        insert into users (name, email, sns_provider, password_hash, phone, address, grade, created_at)
-        values(#{name}, #{email}, #{snsProvider}, #{passwordHash}, #{phone}, #{address}, #{grade}, now())
+        insert into users (name, email, sns_provider, password_hash, phone, address,
+                           grade, terms_agreed, privacy_agreed, email_verified, created_at)
+        values(#{name}, #{email}, #{snsProvider}, #{passwordHash}, #{phone}, #{address},
+               #{grade}, 1, 1, 1, now())
     </insert>
     <!-- email 중복확인 -->
     <select id="checkEmail" parameterType="String" resultType="int">
-        select count(*) from users where email = #{email}
+        select count(*) from users where email = #{email} and is_deleted = 0
     </select>
     <!-- userId로 등급 조회 -->
     <select id="findGradeByUserId" resultType="string">
@@ -87,5 +89,33 @@
         set password_hash = #{passwordHash}
         where email = #{email}
         and is_deleted = 0
+    </update>
+    <!-- 탈퇴 계정 조회 -->
+    <select id="findDeletedByEmail" parameterType="String" resultType="UserVO">
+        SELECT <include refid="cols"/>
+        FROM users
+        WHERE email = #{email}
+        AND is_deleted = 1
+    </select>
+    <!-- 탈퇴 계정 재활성화 -->
+    <update id="reactivateUser" parameterType="UserVO">
+        UPDATE users
+        SET name          = #{name},
+        password_hash = #{passwordHash},
+        phone         = #{phone},
+        address       = #{address},
+        grade         = #{grade},
+        status        = 'active',
+        is_deleted    = 0,
+        terms_agreed  = 1,
+        privacy_agreed = 1,
+        created_at    = now()
+        WHERE user_id = #{userId}
+    </update>
+    <!-- 마지막 로그인 시간 업데이트 -->
+    <update id="updateLastLoginAt" parameterType="String">
+        UPDATE users
+        SET last_login_at = now()
+        WHERE user_id = #{userId}
     </update>
 </mapper>

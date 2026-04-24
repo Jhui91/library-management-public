@@ -130,4 +130,20 @@ public class MyPageController {
         }
         return "redirect:/mypage/profile";
     }
+    @DeleteMapping("/mypage/profile")
+    @ResponseBody
+    public ResponseEntity<?> withdraw(HttpSession session) {
+        UserVO loginUser = (UserVO) session.getAttribute("uvo");
+        if (loginUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+        try {
+            myPageService.withdraw(loginUser.getUserId());
+            session.invalidate();
+            return ResponseEntity.ok(Map.of("message", "탈퇴가 완료되었습니다."));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", e.getMessage()));
+        }
+    }
 }
