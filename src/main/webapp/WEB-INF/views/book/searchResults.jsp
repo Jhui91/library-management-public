@@ -85,7 +85,7 @@
         <svg id="icon-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
       <div class="filter-section-body" id="body-cat" style="display:none">
-        <c:set var="cats" value="소설,에세이,자기계발,경제,역사,과학,철학,컴퓨터"/>
+        <c:set var="cats" value="소설,에세이,자기계발,경제,역사,과학,철학,컴퓨터,시,예술,아동"/>
         <c:set var="selCats" value=",${fn:join(paramValues['category'], ',')}," />
         <c:forTokens var="ct" items="${cats}" delims=",">
           <label class="filter-check-item">

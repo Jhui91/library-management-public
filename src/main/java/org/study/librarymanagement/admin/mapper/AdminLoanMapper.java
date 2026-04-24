@@ -32,4 +32,6 @@ public interface AdminLoanMapper {
 
     void insertLoan(@Param("userId") Long userId,
                     @Param("bookId") Long bookId);
+
+    Long findUserIdByLoanId(@Param("loanId") Long loanId);
 }

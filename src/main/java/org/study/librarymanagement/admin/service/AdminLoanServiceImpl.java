@@ -8,6 +8,7 @@ import org.study.librarymanagement.admin.mapper.AdminNotificationMapper;
 import org.study.librarymanagement.book.mapper.BookMapper;
 import org.study.librarymanagement.reservation.entity.Reservation;
 import org.study.librarymanagement.reservation.mapper.ReservationMapper;
+import org.study.librarymanagement.user.mapper.UserMapper;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -21,15 +22,18 @@ public class AdminLoanServiceImpl implements AdminLoanService {
     private final ReservationMapper reservationMapper;
     private final AdminNotificationMapper notificationMapper;
     private final BookMapper bookMapper;
+    private final UserMapper userMapper;
 
     public AdminLoanServiceImpl(AdminLoanMapper adminLoanMapper,
                                 ReservationMapper reservationMapper,
                                 AdminNotificationMapper notificationMapper,
-                                BookMapper bookMapper) {
+                                BookMapper bookMapper,
+                                UserMapper userMapper) {
         this.adminLoanMapper = adminLoanMapper;
         this.reservationMapper = reservationMapper;
         this.notificationMapper = notificationMapper;
         this.bookMapper = bookMapper;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -70,10 +74,13 @@ public class AdminLoanServiceImpl implements AdminLoanService {
     @Override
     @Transactional
     public void returnLoan(Long loanId) {
-        // 1. 대출 반납 처리
+        // 1. user_id 조회 (current_loan_count 갱신용)
+        Long userId = adminLoanMapper.findUserIdByLoanId(loanId);
+
+        // 2. 대출 반납 처리
         adminLoanMapper.updateReturn(loanId);
 
-        // 2. book_id 조회 후 재고 증가
+        // 3. book_id 조회 후 재고 증가
         Long bookId = adminLoanMapper.findBookIdByLoanId(loanId);
         adminLoanMapper.increaseBookStock(loanId);
 
@@ -101,6 +108,11 @@ public class AdminLoanServiceImpl implements AdminLoanService {
         } else {
             // 4b. 대기자 없음 → 도서 상태 → available
             bookMapper.updateBookStatus(bookId, "available");
+        }
+
+        // 5. current_loan_count 갱신
+        if (userId != null) {
+            userMapper.updateCurrentLoanCount(userId);
         }
     }
 

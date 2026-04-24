@@ -7,12 +7,12 @@
 
     <insert id="insertPendingLoan">
         INSERT INTO loans (
-            user_id, book_id, loan_date, due_date, returned_date,
-            extended, status, created_at
+        user_id, book_id, loan_date, due_date, returned_date,
+        extended, status, created_at
         ) VALUES (
-                     #{userId}, #{bookId}, NULL, NULL, NULL,
-                     0, 'pending', NOW()
-                 )
+        #{userId}, #{bookId}, NULL, NULL, NULL,
+        0, 'pending', NOW()
+        )
     </insert>
 
     <select id="findByLoanId" resultType="org.study.librarymanagement.loan.entity.Loan">
@@ -24,49 +24,49 @@
     <select id="findMyPendingLoans" resultType="org.study.librarymanagement.loan.entity.Loan">
         SELECT l.*, b.title, b.author, b.image, b.location, b.call_number AS callNumber
         FROM loans l
-                 JOIN books b ON l.book_id = b.book_id
+        JOIN books b ON l.book_id = b.book_id
         WHERE l.user_id = #{userId}
-          AND l.status = 'pending'
+        AND l.status = 'pending'
         ORDER BY l.created_at DESC
     </select>
 
     <select id="findMyActiveAndOverdueLoans" resultType="org.study.librarymanagement.loan.entity.Loan">
         SELECT l.*, b.title, b.author, b.image, b.location, b.call_number AS callNumber
         FROM loans l
-                 JOIN books b ON l.book_id = b.book_id
+        JOIN books b ON l.book_id = b.book_id
         WHERE l.user_id = #{userId}
-          AND l.status IN ('active', 'overdue')
+        AND l.status IN ('active', 'overdue')
         ORDER BY l.due_date ASC
     </select>
 
     <update id="extendLoan">
         UPDATE loans
         SET due_date = DATE_ADD(due_date, INTERVAL 7 DAY),
-            extended = 1
+        extended = 1
         WHERE loan_id = #{loanId}
-          AND status = 'active'
-          AND extended = 0
+        AND status = 'active'
+        AND extended = 0
     </update>
 
     <select id="existsActiveOrPendingLoan" resultType="int">
         SELECT COUNT(*)
         FROM loans
         WHERE user_id = #{userId}
-          AND book_id = #{bookId}
-          AND status IN ('pending', 'active', 'overdue')
+        AND book_id = #{bookId}
+        AND status IN ('pending', 'active', 'overdue')
     </select>
 
     <select id="countCurrentLoansByUser" resultType="int">
         SELECT COUNT(*)
         FROM loans
         WHERE user_id = #{userId}
-          AND status IN ('pending', 'active', 'overdue')
+        AND status IN ('pending', 'active', 'overdue')
     </select>
 
     <select id="findPendingLoansForAdmin" resultType="org.study.librarymanagement.loan.entity.Loan">
         SELECT l.*, b.title, b.author, b.image, b.location, b.call_number AS callNumber
         FROM loans l
-                 JOIN books b ON l.book_id = b.book_id
+        JOIN books b ON l.book_id = b.book_id
         WHERE l.status = 'pending'
         ORDER BY l.created_at ASC
     </select>
@@ -74,30 +74,59 @@
     <update id="approveLoan">
         UPDATE loans
         SET status = 'active',
-            loan_date = NOW(),
-            due_date = DATE_ADD(NOW(), INTERVAL #{days} DAY)
+        loan_date = NOW(),
+        due_date = DATE_ADD(NOW(), INTERVAL #{days} DAY)
         WHERE loan_id = #{loanId}
-          AND status = 'pending'
+        AND status = 'pending'
     </update>
 
     <delete id="rejectLoan">
         DELETE FROM loans
         WHERE loan_id = #{loanId}
-          AND status = 'pending'
+        AND status = 'pending'
     </delete>
+
+    <select id="countPendingLoansByBook" resultType="int">
+        SELECT COUNT(*)
+        FROM loans
+        WHERE book_id = #{bookId}
+        AND status = 'pending'
+    </select>
+
+    <select id="findMyLoanStatusByBook" resultType="string">
+        SELECT status
+        FROM loans
+        WHERE user_id = #{userId}
+        AND book_id = #{bookId}
+        AND status IN ('pending', 'active', 'overdue')
+        ORDER BY created_at DESC
+        LIMIT 1
+    </select>
+
+    <update id="returnLoan">
+        UPDATE loans
+        SET returned_date = NOW(),
+        status = 'returned'
+        WHERE loan_id = #{loanId}
+        AND status IN ('active', 'overdue')
+    </update>
+
+    <select id="findUserIdByLoanId" resultType="long">
+        SELECT user_id FROM loans WHERE loan_id = #{loanId}
+    </select>
 
     <select id="findAdminLoanList" resultType="org.study.librarymanagement.loan.entity.Loan">
         SELECT l.*,
-               u.name AS userName,
-               b.title AS bookTitle,
-               b.author,
-               b.isbn,
-               b.image,
-               b.location,
-               b.call_number AS callNumber
+        u.name AS userName,
+        b.title AS bookTitle,
+        b.author,
+        b.isbn,
+        b.image,
+        b.location,
+        b.call_number AS callNumber
         FROM loans l
-                 JOIN users u ON l.user_id = u.user_id
-                 JOIN books b ON l.book_id = b.book_id
+        JOIN users u ON l.user_id = u.user_id
+        JOIN books b ON l.book_id = b.book_id
         ORDER BY l.created_at DESC
     </select>
 </mapper>

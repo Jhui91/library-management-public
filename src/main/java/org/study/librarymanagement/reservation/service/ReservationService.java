@@ -13,6 +13,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ReservationService {
 
+    private static final int MAX_RESERVATIONS_PER_BOOK = 3;
+
     private final ReservationMapper reservationMapper;
     private final BookMapper bookMapper;
 
@@ -22,10 +24,15 @@ public class ReservationService {
             throw new RuntimeException("도서를 찾을 수 없습니다.");
         }
         if (!"borrowed".equals(book.getStatus()) && !"reserved".equals(book.getStatus())) {
-            throw new RuntimeException("예약 가능한 도서가 아닙니다.");
+            throw new RuntimeException("예약 가능한 도서가 아닙니다. (대출 중이거나 예약 중인 도서만 예약 가능합니다.)");
         }
         if (reservationMapper.existsWaitingReservation(userId, bookId) > 0) {
             throw new RuntimeException("이미 예약 중인 도서입니다.");
+        }
+
+        int waitingCount = reservationMapper.countWaitingByBook(bookId);
+        if (waitingCount >= MAX_RESERVATIONS_PER_BOOK) {
+            throw new RuntimeException("해당 도서의 예약이 마감되었습니다. (최대 " + MAX_RESERVATIONS_PER_BOOK + "명)");
         }
 
         reservationMapper.insertWaitingReservation(userId, bookId);
@@ -60,6 +67,23 @@ public class ReservationService {
         return reservationMapper.findWaitingReservationsForAdmin();
     }
 
+    public List<Reservation> getAllActiveReservationsForAdmin() {
+        List<Reservation> list = reservationMapper.findAllActiveReservationsForAdmin();
+        for (Reservation r : list) {
+            if ("waiting".equals(r.getStatus())) {
+                int before = reservationMapper.countWaitingBefore(
+                        r.getBookId(),
+                        r.getReservedAt().toString(),
+                        r.getReserveId()
+                );
+                r.setWaitRank(before + 1);
+            } else {
+                r.setWaitRank(0);
+            }
+        }
+        return list;
+    }
+
     public void markReady(Long reserveId) {
         Reservation reservation = reservationMapper.findByReserveId(reserveId);
         if (reservation == null) {
@@ -69,7 +93,7 @@ public class ReservationService {
             throw new RuntimeException("ready 처리 가능한 상태가 아닙니다.");
         }
 
-        int updated = reservationMapper.markReady(reserveId, 3); // 3일 보관
+        int updated = reservationMapper.markReady(reserveId, 3);
         if (updated == 0) {
             throw new RuntimeException("예약 ready 처리에 실패했습니다.");
         }
@@ -82,4 +106,11 @@ public class ReservationService {
         }
     }
 
+    public String getMyReservationStatusByBook(Long userId, Long bookId) {
+        return reservationMapper.findMyReservationStatusByBook(userId, bookId);
+    }
+
+    public int getWaitingCountByBook(Long bookId) {
+        return reservationMapper.countWaitingByBook(bookId);
+    }
 }

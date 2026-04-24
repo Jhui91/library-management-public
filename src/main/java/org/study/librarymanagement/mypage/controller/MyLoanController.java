@@ -39,4 +39,16 @@ public class MyLoanController {
         loanService.extendLoan(userId, id);
         return ResponseEntity.ok(Map.of("message", "대출 연장이 완료되었습니다."));
     }
+
+    @PostMapping("/{id}/return")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> returnBook(@PathVariable Long id, HttpSession session) {
+        UserVO user = (UserVO) session.getAttribute("uvo");
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "로그인이 필요합니다."));
+        }
+        Long userId = Long.parseLong(user.getUserId());
+        loanService.returnLoan(userId, id);
+        return ResponseEntity.ok(Map.of("message", "반납 처리가 완료되었습니다."));
+    }
 }

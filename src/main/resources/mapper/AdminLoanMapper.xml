@@ -129,6 +129,11 @@
         WHERE book_id = #{bookId}
     </update>
 
+    <!-- loan_id로 user_id 조회 -->
+    <select id="findUserIdByLoanId" resultType="long">
+        SELECT user_id FROM loans WHERE loan_id = #{loanId}
+    </select>
+
     <!-- 대출 등록 -->
     <insert id="insertLoan">
         INSERT INTO loans (

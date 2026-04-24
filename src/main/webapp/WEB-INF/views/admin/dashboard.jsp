@@ -90,18 +90,18 @@
 <%-- 차트 영역 --%>
 <div class="admin-chart-grid">
 
-  <%-- 십진분류별 대출 현황 --%>
+  <%-- 카테고리별 대출 현황 --%>
   <div class="admin-chart-card">
-    <div class="admin-chart-title">십진분류별 대출 현황</div>
-    <div class="bar-chart" id="deweyChart">
+    <div class="admin-chart-title">카테고리별 대출 현황</div>
+    <div class="bar-chart" id="categoryChart">
       <%-- JS로 채움 --%>
     </div>
   </div>
 
-  <%-- 요일별 이용자 수 --%>
+  <%-- 등급별 이용자 수 --%>
   <div class="admin-chart-card">
-    <div class="admin-chart-title">요일별 이용자 수</div>
-    <div class="bar-chart" id="weeklyChart">
+    <div class="admin-chart-title">등급별 이용자 수</div>
+    <div class="bar-chart" id="gradeChart">
     </div>
   </div>
 
@@ -205,17 +205,16 @@ function renderBarChart(containerId, data, color) {
 }
 
 $(function () {
-  var dewey = [
-    {name:'총류',value:12},{name:'철학',value:8},{name:'종교',value:5},
-    {name:'사회',value:15},{name:'자연',value:18},{name:'기술',value:10},
-    {name:'예술',value:14},{name:'언어',value:7},{name:'문학',value:25},{name:'역사',value:11}
+  var category = [
+    {name:'소설',value:12},{name:'에세이',value:8},{name:'자기계발',value:5},
+    {name:'경제',value:15},{name:'역사',value:18},{name:'과학',value:10},
+    {name:'철학',value:14},{name:'컴퓨터',value:7},{name:'예술',value:25},{name:'그 외',value:11}
   ];
-  var weekly = [
-    {name:'월',value:62},{name:'화',value:58},{name:'수',value:71},
-    {name:'목',value:65},{name:'금',value:52},{name:'토',value:48},{name:'일',value:45}
+  var grade = [
+    {name:'정회원',value:62},{name:'준회원',value:58}
   ];
-  renderBarChart('deweyChart', dewey);
-  renderBarChart('weeklyChart', weekly, '#8b5cf6');
+  renderBarChart('categoryChart', category);
+  renderBarChart('gradeChart', grade, '#8b5cf6');
 });
 </script>
 
