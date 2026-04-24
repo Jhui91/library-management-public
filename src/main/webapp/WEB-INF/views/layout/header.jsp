@@ -35,9 +35,13 @@
 <body>
 <c:if test="${sessionScope.isTempPw}">
 <script>
-  alert('임시 비밀번호로 로그인하셨습니다.\n보안을 위해 마이페이지에서 비밀번호를 변경해 주세요.');
-  // 알림 후 플래그 제거
-  $.get('${pageContext.request.contextPath}/user/clear-temp-pw-flag');
+  window.onload = function() {
+    var go = confirm('임시 비밀번호로 로그인하셨습니다.\n보안을 위해 비밀번호를 변경해 주세요.\n\n지금 변경하러 가시겠습니까?');
+    fetch('${pageContext.request.contextPath}/user/clear-temp-pw-flag');
+    if (go) {
+      location.href = '${pageContext.request.contextPath}/mypage/profile';
+    }
+  };
 </script>
 </c:if>
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
