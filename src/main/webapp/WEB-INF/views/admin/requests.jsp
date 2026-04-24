@@ -24,7 +24,7 @@
   </div>
   <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>신청자</th><th>도서명</th><th>저자</th><th>출판사</th><th>신청 사유</th><th>상태</th><th>신청일</th><th>관리</th></tr></thead>
+      <thead><tr><th>신청자</th><th>도서명</th><th>저자</th><th>출판사</th><th>구분</th><th>신청 사유</th><th>상태</th><th>신청일</th><th>관리</th></tr></thead>
       <tbody>
         <c:choose>
           <c:when test="${not empty requestList}">
@@ -37,6 +37,16 @@
                 <td style="color:var(--muted-fg)">${fn:escapeXml(r.author)}</td>
                 <%-- DB: publisher 컬럼 --%>
                 <td style="color:var(--muted-fg)">${fn:escapeXml(r.publisher)}</td>
+                <td>
+                  <c:choose>
+                    <c:when test="${not empty r.existingBookId}">
+                      <span style="display:inline-block;padding:.2rem .55rem;background:#d1e7dd;color:#0f5132;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap;">수량 추가</span>
+                    </c:when>
+                    <c:otherwise>
+                      <span style="display:inline-block;padding:.2rem .55rem;background:#cfe2ff;color:#084298;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap;">신규 등록</span>
+                    </c:otherwise>
+                  </c:choose>
+                </td>
                 <td style="max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted-fg)">${fn:escapeXml(r.reason)}</td>
                 <td>
                   <c:choose>
@@ -77,7 +87,7 @@
               </tr>
             </c:forEach>
           </c:when>
-          <c:otherwise><tr><td colspan="8" style="text-align:center;padding:3rem;color:var(--muted-fg)">신청 내역이 없습니다.</td></tr></c:otherwise>
+          <c:otherwise><tr><td colspan="9" style="text-align:center;padding:3rem;color:var(--muted-fg)">신청 내역이 없습니다.</td></tr></c:otherwise>
         </c:choose>
       </tbody>
     </table>

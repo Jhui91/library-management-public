@@ -21,6 +21,7 @@ public class RequestDto {
 
     private Long processedBy;
     private Long linkedBookId;
+    private Long existingBookId;
 
     private LocalDateTime createdAt;
     private LocalDateTime processedAt;
