@@ -124,11 +124,11 @@
             <span class="form-hint is-error" id="pwMatchMsg" style="display:none">비밀번호가 일치하지 않습니다.</span>
           </div>
 
-          <%-- 전화번호 (선택) --%>
+          <%-- 전화번호 --%>
           <div class="form-group">
             <label class="form-label" for="phone">전화번호</label>
             <input type="tel" id="phone" name="phone" class="form-input"
-                   placeholder="010-0000-0000" maxlength="13"
+                   placeholder="010-0000-0000" maxlength="13" required
                    value="${fn:escapeXml(param.phone)}">
             <span class="form-hint">카카오·네이버 로그인 연동 시 기존 회원 확인에 사용됩니다.</span>
           </div>
@@ -340,6 +340,13 @@
       alert('비밀번호가 일치하지 않습니다.');
       $('#confirmPassword').focus();
       return;
+    }
+    // 전화번호 확인
+    if (!$('#phone').val()) {
+        e.preventDefault();
+        alert('전화번호를 입력해 주세요.');
+        $('#phone').focus();
+        return;
     }
     // 약관 동의
     if (!$('#agreed').is(':checked')) {

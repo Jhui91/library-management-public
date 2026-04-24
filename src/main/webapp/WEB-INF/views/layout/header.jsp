@@ -33,7 +33,13 @@
   </c:if>
 </head>
 <body>
-
+<c:if test="${sessionScope.isTempPw}">
+<script>
+  alert('임시 비밀번호로 로그인하셨습니다.\n보안을 위해 마이페이지에서 비밀번호를 변경해 주세요.');
+  // 알림 후 플래그 제거
+  $.get('${pageContext.request.contextPath}/user/clear-temp-pw-flag');
+</script>
+</c:if>
 <c:set var="ctx"  value="${pageContext.request.contextPath}"/>
 <c:set var="user" value="${sessionScope.uvo}"/>
 <c:set var="uri"  value="${pageContext.request.requestURI}"/>

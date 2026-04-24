@@ -115,6 +115,11 @@ public class MyPageController {
             loginUser.setName(form.getName());
             loginUser.setPhone(form.getPhone());
             loginUser.setAddress(form.getAddress());
+            // 비밀번호 변경 시 세션도 갱신
+            if (form.getNewPassword() != null && !form.getNewPassword().trim().isEmpty()) {
+                loginUser.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
+            }
+            session.setAttribute("uvo", loginUser);
             // grade 갱신
             String address = form.getAddress();
             if (address != null && address.contains("서울")) {
@@ -124,6 +129,7 @@ public class MyPageController {
             }
             session.setAttribute("uvo", loginUser);
             session.removeAttribute("pwVerified");
+            session.removeAttribute("isTempPw");
             ra.addFlashAttribute("successMsg", "회원정보가 수정되었습니다.");
         } catch (Exception e) {
             ra.addFlashAttribute("errorMsg", "회원정보 수정 실패");

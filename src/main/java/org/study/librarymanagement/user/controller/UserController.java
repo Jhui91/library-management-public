@@ -166,6 +166,12 @@ public class UserController {
             session.setAttribute("logInChk", "ok");
             session.setAttribute("uvo", uvo);
             userService.updateLastLoginAt(uvo.getUserId());
+            // 임시 비밀번호로 로그인한 경우 플래그 설정
+            String tempPwEmail = (String) session.getAttribute("tempPwEmail");
+            if (tempPwEmail != null && tempPwEmail.equals(uvo.getEmail())) {
+                session.setAttribute("isTempPw", true);
+                session.removeAttribute("tempPwEmail");
+            }
             return "redirect:/";
         }
         model.addAttribute("errorMsg", "이메일 또는 비밀번호가 올바르지 않습니다.");
@@ -374,16 +380,25 @@ public class UserController {
     @PostMapping("/find/password")
     public String findPassword(@RequestParam String name,
                                @RequestParam String phone,
-                               Model model) {
+                               Model model,
+                               HttpSession session) {
         try {
             userService.sendTempPassword(name, phone);
-            model.addAttribute("successMsg", "임시 비밀번호가 이메일로 발송되었습니다. 로그인 후 비밀번호를 변경해 주세요.");
+            // 임시 비밀번호 발급된 이메일 세션에 저장
+            UserVO user = userService.findByNameAndPhone(name, phone);
+            session.setAttribute("tempPwEmail", user.getEmail());
+            model.addAttribute("successMsg", "임시 비밀번호가 이메일로 발송되었습니다.");
         } catch (Exception e) {
             model.addAttribute("errorMsg", e.getMessage());
         }
         model.addAttribute("name", name);
         model.addAttribute("phone", phone);
         return "user/find-password";
+    }
+    @GetMapping("/clear-temp-pw-flag")
+    @ResponseBody
+    public void clearTempPwFlag(HttpSession session) {
+        session.removeAttribute("isTempPw");
     }
 
 }

@@ -253,6 +253,21 @@ function doVerify() {
       e.preventDefault();
       Toast.error('새 비밀번호가 일치하지 않습니다.');
     }
+    // 주소 변경 시 grade 변경 알림
+    var newAddress = $('#address').val();
+    var currentGrade = '${user.grade}';
+    if (newAddress) {
+        var newGrade = newAddress.includes('서울') ? 'regular' : 'associate';
+        if (newGrade !== currentGrade) {
+            var gradeMsg = newGrade === 'regular'
+                ? '주소가 서울로 변경되어 정회원으로 변경됩니다.\n대출 가능 권수: 5권, 대출 기간: 14일'
+                : '주소가 서울 외 지역으로 변경되어 준회원으로 변경됩니다.\n대출 가능 권수: 3권, 대출 기간: 7일';
+            if (!confirm(gradeMsg + '\n\n계속 진행하시겠습니까?')) {
+                e.preventDefault();
+                return;
+            }
+        }
+    }
   });
 
   /* 회원 탈퇴 */
