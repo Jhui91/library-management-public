@@ -70,6 +70,17 @@
         and phone = #{phone}
         and is_deleted = 0
     </select>
+    <!-- 현재 대출 권수 동기화 (active+overdue 기준) -->
+    <update id="updateCurrentLoanCount">
+        UPDATE users
+        SET current_loan_count = (
+        SELECT COUNT(*) FROM loans
+        WHERE user_id = #{userId}
+        AND status IN ('active', 'overdue')
+        )
+        WHERE user_id = #{userId}
+    </update>
+
     <!-- 비밀번호 찾기 -> 변경 -->
     <update id="updatePassword">
         update users

@@ -32,5 +32,11 @@ public interface LoanMapper {
 
     List<Loan> findAdminLoanList();
 
-    // Map<String, Integer> countAdminLoanStatus();
+    String findMyLoanStatusByBook(@Param("userId") Long userId, @Param("bookId") Long bookId);
+
+    int returnLoan(@Param("loanId") Long loanId);
+
+    Long findUserIdByLoanId(@Param("loanId") Long loanId);
+
+    int countPendingLoansByBook(@Param("bookId") Long bookId);
 }

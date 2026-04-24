@@ -21,5 +21,6 @@ public class Reservation {
     private String title;
     private String author;
     private String image;
+    private String userName;
     private Integer waitRank;
 }

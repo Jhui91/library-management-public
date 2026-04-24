@@ -43,17 +43,43 @@
         <c:when test="${empty user}">
           <a href="${ctx}/user/login" class="btn btn-primary btn-full">로그인 후 대출 신청</a>
         </c:when>
+        <%-- 내가 대출 중 / 연체 중 --%>
+        <c:when test="${myLoanStatus eq 'active' or myLoanStatus eq 'overdue'}">
+          <button class="btn btn-secondary btn-full" disabled>대출 중</button>
+        </c:when>
+        <%-- 내가 대출 신청 중 (pending) --%>
+        <c:when test="${myLoanStatus eq 'pending'}">
+          <button class="btn btn-secondary btn-full" disabled>승인 대기 중</button>
+        </c:when>
+        <%-- 내가 예약 중 (waiting) --%>
+        <c:when test="${myReservationStatus eq 'waiting'}">
+          <button class="btn btn-secondary btn-full" disabled>예약 중</button>
+        </c:when>
+        <%-- 내 예약이 ready 상태 (mypage에서 대출 신청 유도) --%>
+        <c:when test="${myReservationStatus eq 'ready'}">
+          <button class="btn btn-secondary btn-full" disabled>예약 도서 대출 가능 (마이페이지에서 신청)</button>
+        </c:when>
+        <%-- 도서 대출 가능 --%>
         <c:when test="${book.status eq 'available'}">
           <button class="btn btn-primary btn-full" id="borrowBtn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             대출 신청
           </button>
         </c:when>
-        <c:when test="${book.status eq 'borrowed' or book.status eq 'reserved'}">
+        <%-- 대출 신청 후 승인 대기 중 (다른 사람에게는 대출 중으로 표시) --%>
+        <c:when test="${book.status eq 'borrowed' and hasPendingLoan}">
+          <button class="btn btn-secondary btn-full" disabled>대출 중</button>
+        </c:when>
+        <%-- 도서 대출 중 / 예약 중 → 예약 신청 (3명 미만) --%>
+        <c:when test="${(book.status eq 'borrowed' or book.status eq 'reserved') and waitingCount lt 3}">
           <button class="btn btn-secondary btn-full" id="reserveBtn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            예약 신청
+            예약 신청 (대기 ${waitingCount}명)
           </button>
+        </c:when>
+        <%-- 예약 마감 (3명) --%>
+        <c:when test="${(book.status eq 'borrowed' or book.status eq 'reserved') and waitingCount ge 3}">
+          <button class="btn btn-secondary btn-full" disabled>예약 마감 (대기 ${waitingCount}명)</button>
         </c:when>
         <c:otherwise>
           <button class="btn btn-secondary btn-full" disabled>이용 불가</button>

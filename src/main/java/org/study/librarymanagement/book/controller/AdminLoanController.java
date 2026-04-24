@@ -17,7 +17,7 @@ public class AdminLoanController {
 
     @GetMapping("/reservations")
     public String reservationManage(Model model) {
-        model.addAttribute("waitingReservationList", reservationService.getWaitingReservationsForAdmin());
+        model.addAttribute("reservationList", reservationService.getAllActiveReservationsForAdmin());
         return "admin/reservations";
     }
 

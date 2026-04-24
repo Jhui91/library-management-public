@@ -23,8 +23,14 @@ public interface ReservationMapper {
 
     Reservation findFirstWaitingByBookId(Long bookId);
 
+    int countWaitingByBook(@Param("bookId") Long bookId);
+
+    String findMyReservationStatusByBook(@Param("userId") Long userId, @Param("bookId") Long bookId);
+
     // 관리자용
     List<Reservation> findWaitingReservationsForAdmin();
+
+    List<Reservation> findAllActiveReservationsForAdmin();
 
     int markReady(@Param("reserveId") Long reserveId, @Param("days") int days);
 

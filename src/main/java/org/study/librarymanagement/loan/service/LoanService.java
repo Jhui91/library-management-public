@@ -54,9 +54,14 @@ public class LoanService {
             throw new RuntimeException("대출 한도(" + limit + "권)를 초과하였습니다. (현재 " + current + "권)");
         }
 
-        // 재고 차감(신청 시 즉시) — 승인/거절로 확정 전까지 재고 선점
         bookMapper.decreaseAvailableCopies(bookId);
         loanMapper.insertPendingLoan(userId, bookId);
+
+        // 재고가 0이 되면 도서 상태를 borrowed로 변경 (다른 사람이 예약 신청 가능하도록)
+        Book updated = bookMapper.findById(bookId);
+        if (updated.getAvailableCopies() != null && updated.getAvailableCopies() == 0) {
+            bookMapper.updateBookStatus(bookId, "borrowed");
+        }
     }
 
     @Transactional
@@ -77,6 +82,8 @@ public class LoanService {
         }
 
         loanMapper.insertPendingLoan(userId, reservation.getBookId());
+        // 예약 → 대출 신청 전환 시 재고 차감
+        bookMapper.decreaseAvailableCopies(reservation.getBookId());
     }
 
     public void extendLoan(Long userId, Long loanId) {
@@ -95,6 +102,35 @@ public class LoanService {
         if (updated == 0) {
             throw new RuntimeException("대출 연장에 실패했습니다.");
         }
+    }
+
+    @Transactional
+    public void returnLoan(Long userId, Long loanId) {
+        Loan loan = loanMapper.findByLoanId(loanId);
+        if (loan == null || !loan.getUserId().equals(userId)) {
+            throw new RuntimeException("대출 정보를 찾을 수 없습니다.");
+        }
+        if (!"active".equals(loan.getStatus()) && !"overdue".equals(loan.getStatus())) {
+            throw new RuntimeException("반납할 수 없는 상태입니다.");
+        }
+
+        int updated = loanMapper.returnLoan(loanId);
+        if (updated == 0) {
+            throw new RuntimeException("반납 처리에 실패했습니다.");
+        }
+
+        bookMapper.increaseAvailableCopies(loan.getBookId());
+
+        // 예약 대기자 1순위 → ready 처리
+        Reservation waiting = reservationMapper.findFirstWaitingByBookId(loan.getBookId());
+        if (waiting != null) {
+            reservationMapper.markReady(waiting.getReserveId(), 3);
+            bookMapper.updateBookStatus(loan.getBookId(), "reserved");
+        } else {
+            bookMapper.updateBookStatus(loan.getBookId(), "available");
+        }
+
+        userMapper.updateCurrentLoanCount(userId);
     }
 
     public List<Loan> getMyPendingLoans(Long userId) {
@@ -128,6 +164,7 @@ public class LoanService {
         }
 
         bookMapper.updateBookStatus(loan.getBookId(), "borrowed");
+        userMapper.updateCurrentLoanCount(loan.getUserId());
     }
 
     @Transactional
@@ -146,6 +183,12 @@ public class LoanService {
         }
         // 신청 시 차감한 재고 복구
         bookMapper.increaseAvailableCopies(loan.getBookId());
+        // 재고 복구 후 도서 상태 확인
+        Book book = bookMapper.findById(loan.getBookId());
+        if (book.getAvailableCopies() != null && book.getAvailableCopies() > 0
+                && "borrowed".equals(book.getStatus())) {
+            bookMapper.updateBookStatus(loan.getBookId(), "available");
+        }
     }
 
     public List<Loan> getAdminLoanList() {
@@ -154,5 +197,13 @@ public class LoanService {
 
     public Map<String, Integer> getAdminLoanStatus() {
         return null;
+    }
+
+    public String getMyLoanStatusByBook(Long userId, Long bookId) {
+        return loanMapper.findMyLoanStatusByBook(userId, bookId);
+    }
+
+    public boolean hasPendingLoanForBook(Long bookId) {
+        return loanMapper.countPendingLoansByBook(bookId) > 0;
     }
 }

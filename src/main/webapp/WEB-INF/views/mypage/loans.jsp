@@ -110,7 +110,7 @@
                     </c:otherwise>
                   </c:choose>
 
-                  <div style="display:flex; gap:.5rem; align-items:center;">
+                  <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;">
                     <c:if test="${loan.status eq 'active' and loan.extended eq 0}">
                       <button type="button"
                               class="extend-btn"
@@ -120,13 +120,21 @@
                       </button>
                     </c:if>
 
-                    <c:if test="${loan.extended eq 1}">
+                    <c:if test="${loan.extended eq 1 and loan.status eq 'active'}">
                       <span style="font-size:.9rem; color:#888;">이미 연장한 도서입니다.</span>
                     </c:if>
 
                     <c:if test="${loan.status eq 'overdue'}">
                       <span style="font-size:.9rem; color:#c00;">연체 중인 도서는 연장할 수 없습니다.</span>
                     </c:if>
+
+                    <%-- 반납 버튼 --%>
+                    <button type="button"
+                            class="return-btn"
+                            data-loan-id="${loan.loanId}"
+                            style="padding:.55rem .9rem; border:none; border-radius:8px; background:#6c757d; color:white; cursor:pointer;">
+                      반납
+                    </button>
                   </div>
                 </div>
               </div>
@@ -149,7 +157,6 @@
   $(function () {
     $('.extend-btn').on('click', function () {
       const loanId = $(this).data('loan-id');
-
       $.post('${ctx}/mypage/loans/' + loanId + '/extend')
         .done(function (res) {
           alert(res.message || '대출 연장이 완료되었습니다.');
@@ -157,6 +164,19 @@
         })
         .fail(function (xhr) {
           alert(xhr.responseJSON?.message || '대출 연장에 실패했습니다.');
+        });
+    });
+
+    $('.return-btn').on('click', function () {
+      if (!confirm('반납 처리하시겠습니까?')) return;
+      const loanId = $(this).data('loan-id');
+      $.post('${ctx}/mypage/loans/' + loanId + '/return')
+        .done(function (res) {
+          alert(res.message || '반납 처리가 완료되었습니다.');
+          location.reload();
+        })
+        .fail(function (xhr) {
+          alert(xhr.responseJSON?.message || '반납 처리에 실패했습니다.');
         });
     });
   });
