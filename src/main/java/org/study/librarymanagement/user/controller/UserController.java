@@ -397,8 +397,9 @@ public class UserController {
     }
     @GetMapping("/clear-temp-pw-flag")
     @ResponseBody
-    public void clearTempPwFlag(HttpSession session) {
+    public ResponseEntity<Void> clearTempPwFlag(HttpSession session) {
         session.removeAttribute("isTempPw");
+        return ResponseEntity.ok().build();
     }
 
 }
