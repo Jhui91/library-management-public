@@ -79,6 +79,7 @@ public class UserController {
             }
             session.setAttribute("logInChk", "ok");
             session.setAttribute("uvo", userVO);
+            userService.updateLastLoginAt(userVO.getUserId());
             return "redirect:/";
         } catch (Exception e) {
             log.info("kakaologin error : {}", e.getMessage());
@@ -124,6 +125,7 @@ public class UserController {
             }
             session.setAttribute("logInChk", "ok");
             session.setAttribute("uvo", userVO);
+            userService.updateLastLoginAt(userVO.getUserId());
             return "redirect:/";
         }catch (Exception e){
             log.info("naverlogin error : {}", e.getMessage());
@@ -163,6 +165,7 @@ public class UserController {
         if (match) {
             session.setAttribute("logInChk", "ok");
             session.setAttribute("uvo", uvo);
+            userService.updateLastLoginAt(uvo.getUserId());
             return "redirect:/";
         }
         model.addAttribute("errorMsg", "이메일 또는 비밀번호가 올바르지 않습니다.");
@@ -215,6 +218,7 @@ public class UserController {
         session.removeAttribute("snsJoinUser");
         session.setAttribute("logInChk", "ok");
         session.setAttribute("uvo", userVO);
+        userService.updateLastLoginAt(userVO.getUserId());
         return "redirect:/";
     }
 
@@ -279,15 +283,14 @@ public class UserController {
 
     @PostMapping("/joinok")
     public String joinok(UserVO userVO, Model model) {
-        try{
-            // 이메일 중복 체크
+        try {
+            // 이메일 중복 체크 (is_deleted=0 기준)
             if (!userService.checkEmail(userVO.getEmail())) {
                 model.addAttribute("errorMsg", "이미 사용 중인 이메일입니다.");
                 return "user/join";
             }
 
             userVO.setPasswordHash(passwordEncoder.encode(userVO.getPasswordHash()));
-            // 주소에 '서울' 포함 여부로 등급 결정
             String address = userVO.getAddress();
             if (address != null && address.contains("서울")) {
                 userVO.setGrade("regular");
@@ -295,15 +298,21 @@ public class UserController {
                 userVO.setGrade("associate");
             }
 
-            int result = userService.getUserJoinOK(userVO);
-                if (result > 0) {
-                    return "redirect:/user/login";
-                }else {
-                    return "user/join";
-                }
-        }catch (Exception e){
+            // 탈퇴 계정 여부 확인 후 재활성화 or 신규 가입
+            UserVO deletedUser = userService.findDeletedByEmail(userVO.getEmail());
+            if (deletedUser != null) {
+                // 탈퇴 계정 재활성화
+                userVO.setUserId(deletedUser.getUserId());
+                userService.reactivateUser(userVO);
+            } else {
+                // 신규 가입
+                userService.getUserJoinOK(userVO);
+            }
+            return "redirect:/user/login";
+
+        } catch (Exception e) {
             log.error("회원가입 오류 : {}", e.getMessage());
-            model.addAttribute("errorMsg","회원가입 처리 중 오류가 발생했습니다.");
+            model.addAttribute("errorMsg", "회원가입 처리 중 오류가 발생했습니다.");
             return "user/join";
         }
     }

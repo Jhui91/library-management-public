@@ -11,4 +11,7 @@ public interface UserService {
     boolean checkEmail(String email);
     UserVO findByNameAndPhone(String name, String phone);
     void sendTempPassword(String name, String phone);
+    UserVO findDeletedByEmail(String email);
+    void reactivateUser(UserVO userVO);
+    void updateLastLoginAt(String userId);
 }

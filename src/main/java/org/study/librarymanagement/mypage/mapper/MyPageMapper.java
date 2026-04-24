@@ -15,4 +15,12 @@ public interface MyPageMapper {
     List<BookDto> getRecentLoans(UserVO uvo);
     UserVO findById(String userId);
     int updateUser(UserVO user);
+    // 대출 중 확인
+    int getCurrentLoanCount(String userId);
+    // 예약 취소
+    int cancelReservations(String userId);
+    // 관심도서 삭제
+    int deleteWishBooks(String userId);
+    // 회원 소프트 삭제
+    int withdrawUser(String userId);
 }

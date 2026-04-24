@@ -13,4 +13,5 @@ public interface MyPageService {
     int getCountRequest(UserVO uvo);
     List<BookDto> getRecentLoans(UserVO uvo);
     void updateProfile(String userId, UpdateProfileRequest form);
+    void withdraw(String userId);
 }

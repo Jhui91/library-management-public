@@ -15,4 +15,7 @@ public interface UserMapper {
     String findGradeByUserId(Long userId);
     UserVO findByNameAndPhone(@Param("name") String name, @Param("phone") String phone);
     int updatePassword(@Param("email") String email, @Param("passwordHash") String passwordHash);
+    UserVO findDeletedByEmail(String email);
+    int reactivateUser(UserVO userVO);
+    int updateLastLoginAt(String userId);
 }

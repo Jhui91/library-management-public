@@ -80,4 +80,19 @@ public class MyServiceImpl implements MyPageService {
         //4. DB 반영
         myPageMapper.updateUser(dbUser);
     }
+
+    @Override
+    public void withdraw(String userId) {
+        // 대출 중 확인
+        int loanCount = myPageMapper.getCurrentLoanCount(userId);
+        if (loanCount > 0) {
+            throw new RuntimeException("대출중인 도서를 반납하시고 다시 시도해주세요.");
+        }
+        // 예약 취소
+        myPageMapper.cancelReservations(userId);
+        // 관심도서 삭제
+        myPageMapper.deleteWishBooks(userId);
+        // 소프트 삭제
+        myPageMapper.withdrawUser(userId);
+    }
 }

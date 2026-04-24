@@ -94,7 +94,7 @@
 
           <%-- 비밀번호 기억 못하는 경우 링크 (피그마: 우측 정렬) --%>
           <div style="width:100%;max-width:28rem;text-align:right;padding-left:7rem;margin-top:.5rem">
-            <a href="${ctx}/find/password"
+            <a href="${ctx}/user/find/password"
                style="font-size:.8125rem;color:var(--primary);text-decoration:underline;
                       text-underline-offset:2px">
               비밀번호가 기억나지 않으시나요?
@@ -236,23 +236,6 @@ function doVerify() {
     }
   });
 }
-  <%--function doVerify() {--%>
-  <%--  var pw = $('#verifyPw').val();--%>
-  <%--  if (!pw) { $('#verifyErr').text('비밀번호를 입력해 주세요.').show(); return; }--%>
-  <%--  $('#verifyErr').hide();--%>
-  <%--  $.post('${ctx}/user/verify', { password: pw })--%>
-  <%--    .done(function () {--%>
-  <%--      $('#step-verify').slideUp(200, function () {--%>
-  <%--        $('#step-edit').slideDown(200);--%>
-  <%--      });--%>
-  <%--    })--%>
-  <%--    .fail(function (xhr) {--%>
-  <%--      $('#verifyErr').text(--%>
-  <%--        xhr.responseJSON?.message || '비밀번호가 올바르지 않습니다.'--%>
-  <%--      ).show();--%>
-  <%--    });--%>
-  <%--}--%>
-
   $('#verifyBtn').on('click', doVerify);
   $('#verifyPw').on('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); doVerify(); }
@@ -274,11 +257,18 @@ function doVerify() {
 
   /* 회원 탈퇴 */
   $('#withdrawBtn').on('click', function () {
-    if (confirm('정말로 탈퇴하시겠습니까?\n모든 데이터가 삭제되며 복구할 수 없습니다.')) {
-      $.ajax({ url: '${ctx}/mypage/profile', type: 'DELETE' })
-        .done(function () { location.href = '${ctx}/logout?withdraw=1'; })
-        .fail(function () { Toast.error('처리에 실패했습니다.'); });
-    }
+      if (confirm('정말로 탈퇴하시겠습니까?\n모든 데이터가 삭제되며 복구할 수 없습니다.')) {
+          $.ajax({ url: '${ctx}/mypage/profile', type: 'DELETE' })
+              .done(function (r) {
+                  alert(r.message);
+                  location.href = '${ctx}/';
+              })
+              .fail(function (xhr) {
+                  alert((xhr.responseJSON && xhr.responseJSON.message)
+                      ? xhr.responseJSON.message
+                      : '처리에 실패했습니다.');
+              });
+      }
   });
 
   /* 전화번호 자동 하이픈 */

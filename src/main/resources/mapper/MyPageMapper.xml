@@ -81,5 +81,30 @@
         </set>
         where user_id = #{userId}
     </update>
-
+    <!-- 대출 중 확인 -->
+    <select id="getCurrentLoanCount" parameterType="String" resultType="int">
+        SELECT IFNULL(current_loan_count, 0)
+        FROM users
+        WHERE user_id = #{userId}
+        AND is_deleted = 0
+    </select>
+    <!-- 예약 취소 -->
+    <update id="cancelReservations" parameterType="String">
+        UPDATE reservations
+        SET status = 'cancelled'
+        WHERE user_id = #{userId}
+        AND status IN ('waiting', 'ready')
+    </update>
+    <!-- 관심도서 삭제 -->
+    <delete id="deleteWishBooks" parameterType="String">
+        DELETE FROM wish_books
+        WHERE user_id = #{userId}
+    </delete>
+    <!-- 회원 소프트 삭제 -->
+    <update id="withdrawUser" parameterType="String">
+        UPDATE users
+        SET is_deleted = 1,
+        status = 'withdrawn'
+        WHERE user_id = #{userId}
+    </update>
 </mapper>
