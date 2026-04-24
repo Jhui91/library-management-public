@@ -59,6 +59,14 @@
         WHERE book_id = #{bookId}
     </update>
 
+    <update id="incrementCopies">
+        UPDATE books
+        SET total_copies = total_copies + 1,
+        available_copies = available_copies + 1
+        WHERE book_id = #{bookId}
+        AND is_deleted = 0
+    </update>
+
     <select id="findAdminBooks" resultType="org.study.librarymanagement.book.entity.Book">
         SELECT *
         FROM books

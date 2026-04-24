@@ -41,6 +41,16 @@
         AND is_deleted = 0
     </update>
 
+    <update id="cancelReadyReservation">
+        UPDATE reservations
+        SET status = 'cancelled',
+        cancelled_at = NOW()
+        WHERE reserve_id = #{reserveId}
+        AND user_id = #{userId}
+        AND status = 'ready'
+        AND is_deleted = 0
+    </update>
+
     <select id="existsWaitingReservation" resultType="int">
         SELECT COUNT(*)
         FROM reservations

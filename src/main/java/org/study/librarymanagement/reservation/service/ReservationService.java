@@ -42,7 +42,22 @@ public class ReservationService {
     public void cancelReservation(Long userId, Long reserveId) {
         int updated = reservationMapper.cancelWaitingReservation(reserveId, userId);
         if (updated == 0) {
-            throw new RuntimeException("취소 가능한 예약이 아닙니다.");
+            // 대기(waiting) 취소 실패 → 대출가능(ready) 상태 취소 시도
+            Reservation reservation = reservationMapper.findByReserveId(reserveId);
+            if (reservation == null || !reservation.getUserId().equals(userId)) {
+                throw new RuntimeException("취소 가능한 예약이 아닙니다.");
+            }
+            updated = reservationMapper.cancelReadyReservation(reserveId, userId);
+            if (updated == 0) {
+                throw new RuntimeException("취소 가능한 예약이 아닙니다.");
+            }
+            // ready 취소 후 다음 대기자 ready 처리 또는 도서 상태 복원
+            Reservation nextWaiting = reservationMapper.findFirstWaitingByBookId(reservation.getBookId());
+            if (nextWaiting != null) {
+                reservationMapper.markReady(nextWaiting.getReserveId(), 3);
+            } else {
+                bookMapper.updateBookStatus(reservation.getBookId(), "available");
+            }
         }
     }
 

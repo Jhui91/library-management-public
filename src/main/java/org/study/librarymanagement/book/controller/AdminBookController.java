@@ -1,6 +1,7 @@
 package org.study.librarymanagement.book.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -75,5 +76,31 @@ public class AdminBookController {
                                             @RequestParam String status) {
         adminBookService.updateStatus(id, status);
         return Map.of("message", "상태가 변경되었습니다.");
+    }
+
+    // 6. ISBN 중복 체크
+    @GetMapping("/isbn-check")
+    @ResponseBody
+    public ResponseEntity<?> isbnCheck(@RequestParam String isbn) {
+        Book existing = adminBookService.checkByIsbn(isbn);
+        if (existing != null) {
+            return ResponseEntity.ok(Map.of(
+                    "exists", true,
+                    "bookId", existing.getBookId(),
+                    "title", existing.getTitle() != null ? existing.getTitle() : "",
+                    "author", existing.getAuthor() != null ? existing.getAuthor() : "",
+                    "totalCopies", existing.getTotalCopies() != null ? existing.getTotalCopies() : 0,
+                    "availableCopies", existing.getAvailableCopies() != null ? existing.getAvailableCopies() : 0
+            ));
+        }
+        return ResponseEntity.ok(Map.of("exists", false));
+    }
+
+    // 7. 수량 추가
+    @PostMapping("/{id}/add-copy")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> addCopy(@PathVariable Long id) {
+        adminBookService.addCopy(id);
+        return ResponseEntity.ok(Map.of("message", "수량이 추가되었습니다."));
     }
 }

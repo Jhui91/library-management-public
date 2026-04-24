@@ -84,6 +84,8 @@ public class LoanService {
         loanMapper.insertPendingLoan(userId, reservation.getBookId());
         // 예약 → 대출 신청 전환 시 재고 차감
         bookMapper.decreaseAvailableCopies(reservation.getBookId());
+        // 중복 신청 방지: 예약 완료 처리
+        reservationMapper.completeReservation(reservation.getReserveId());
     }
 
     public void extendLoan(Long userId, Long loanId) {
@@ -153,6 +155,11 @@ public class LoanService {
         }
         if (!"pending".equals(loan.getStatus())) {
             throw new RuntimeException("승인 가능한 상태가 아닙니다.");
+        }
+
+        Book book = bookMapper.findById(loan.getBookId());
+        if (book == null || (book.getAvailableCopies() != null && book.getAvailableCopies() < 0)) {
+            throw new RuntimeException("대출 가능한 재고가 없습니다. 승인할 수 없습니다.");
         }
 
         String grade = userMapper.findGradeByUserId(loan.getUserId());

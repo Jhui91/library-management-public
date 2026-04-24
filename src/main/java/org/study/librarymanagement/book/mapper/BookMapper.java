@@ -32,6 +32,8 @@ public interface BookMapper {
 
     void increaseAvailableCopies(Long bookId);
 
+    void incrementCopies(Long bookId);
+
     void insertRequestBook(Book book);
 
     List<Book> findAllBooksForExcel();
