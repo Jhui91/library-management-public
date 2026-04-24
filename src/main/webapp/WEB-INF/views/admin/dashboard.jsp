@@ -90,9 +90,9 @@
 <%-- 차트 영역 --%>
 <div class="admin-chart-grid">
 
-  <%-- 카테고리별 대출 현황 --%>
+  <%-- 카테고리별 도서 현황 --%>
   <div class="admin-chart-card">
-    <div class="admin-chart-title">카테고리별 대출 현황</div>
+    <div class="admin-chart-title">카테고리별 도서 현황</div>
     <div class="bar-chart" id="categoryChart">
       <%-- JS로 채움 --%>
     </div>
@@ -206,12 +206,14 @@ function renderBarChart(containerId, data, color) {
 
 $(function () {
   var category = [
-    {name:'소설',value:12},{name:'에세이',value:8},{name:'자기계발',value:5},
-    {name:'경제',value:15},{name:'역사',value:18},{name:'과학',value:10},
-    {name:'철학',value:14},{name:'컴퓨터',value:7},{name:'예술',value:25},{name:'그 외',value:11}
+    <c:forEach var="item" items="${booksByCategory}" varStatus="vs">
+      {name:'${fn:escapeXml(item.name)}', value:${item.value}}<c:if test="${!vs.last}">,</c:if>
+    </c:forEach>
   ];
   var grade = [
-    {name:'정회원',value:62},{name:'준회원',value:58}
+    <c:forEach var="item" items="${usersByGrade}" varStatus="vs">
+      {name:'${fn:escapeXml(item.name)}', value:${item.value}}<c:if test="${!vs.last}">,</c:if>
+    </c:forEach>
   ];
   renderBarChart('categoryChart', category);
   renderBarChart('gradeChart', grade, '#8b5cf6');

@@ -6,6 +6,7 @@ import org.study.librarymanagement.admin.dto.BookDto;
 import org.study.librarymanagement.admin.mapper.AdminBookMapper;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class AdminBookServiceImpl implements AdminBookService {
@@ -26,5 +27,10 @@ public class AdminBookServiceImpl implements AdminBookService {
     @Override
     public List<BookDto> getRecentBooks(int limit) {
         return adminBookMapper.getRecentBooks(limit);
+    }
+
+    @Override
+    public List<Map<String, Object>> getBookCountByCategory() {
+        return adminBookMapper.getBookCountByCategory();
     }
 }
