@@ -13,20 +13,25 @@
 
     <select id="selectRequestList" resultType="org.study.librarymanagement.admin.dto.RequestDto">
         SELECT
-        br.request_id   AS requestId,
-        br.user_id      AS userId,
-        u.name          AS userName,
-        br.title        AS title,
-        br.author       AS author,
-        br.publisher    AS publisher,
-        br.isbn         AS isbn,
-        br.reason       AS reason,
-        br.status       AS status,
-        br.admin_note   AS adminNote,
+        br.request_id AS requestId,
+        br.user_id AS userId,
+        u.name AS userName,
+        br.title AS title,
+        br.author AS author,
+        br.publisher AS publisher,
+        br.isbn AS isbn,
+        br.reason AS reason,
+        br.status AS status,
+        br.admin_note AS adminNote,
         br.processed_by AS processedBy,
         br.linked_book_id AS linkedBookId,
-        br.created_at   AS createdAt,
-        br.processed_at AS processedAt
+        br.created_at AS createdAt,
+        br.processed_at AS processedAt,
+        (SELECT book_id FROM books
+         WHERE isbn = br.isbn AND is_deleted = 0
+         AND br.isbn IS NOT NULL AND br.isbn != ''
+         AND created_at &lt; br.created_at
+         LIMIT 1) AS existingBookId
         FROM book_requests br
         JOIN users u ON br.user_id = u.user_id
         <where>

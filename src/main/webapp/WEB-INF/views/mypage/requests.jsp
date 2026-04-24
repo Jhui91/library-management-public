@@ -48,6 +48,10 @@
                   display:flex; align-items:center; color:#999; font-size:.9rem;">
         검색 후 도서를 선택해 주세요.
       </div>
+      <%-- ISBN 체크 결과 알림 --%>
+      <div id="isbnCheckNotice" style="display:none; margin-top:.75rem; padding:.875rem 1rem;
+           border-radius:10px; font-size:.9375rem; line-height:1.6;">
+      </div>
     </div>
 
     <div style="margin-bottom:1.25rem;">
@@ -58,7 +62,7 @@
                        font-size:.9375rem; resize:vertical; box-sizing:border-box;"></textarea>
     </div>
 
-    <button type="submit"
+    <button type="submit" id="requestSubmitBtn"
             style="padding:.75rem 1.5rem; background:#3b5bdb; color:#fff;
                    border:none; border-radius:8px; font-size:1rem; cursor:pointer;">
       희망도서 신청
@@ -123,6 +127,9 @@ $(function () {
 
   $('#naverKeyword').on('input', function () {
     clearTimeout(searchTimer);
+    // 새 검색 시 이전 ISBN 체크 알림 초기화
+    $('#isbnCheckNotice').hide();
+    $('#requestSubmitBtn').show();
     var keyword = $(this).val().trim();
     if (!keyword) {
       $('#autocompleteDropdown').hide().empty();
@@ -186,6 +193,37 @@ $(function () {
       + '<div style="color:#888;font-size:.875rem;">' + (book.publisher || '') + (book.pubdate ? ' · ' + book.pubdate : '') + '</div>'
       + '</div></div>'
     ).css('color', '#000');
+
+    // ISBN 기존 도서 여부 확인
+    var $notice = $('#isbnCheckNotice');
+    var $submitBtn = $('#requestSubmitBtn');
+    $notice.hide();
+    $submitBtn.show();
+
+    if (book.isbn) {
+      $.get('${ctx}/mypage/requests/isbn-check', { isbn: book.isbn })
+        .done(function (res) {
+          if (!res.exists) return;
+
+          if (res.available) {
+            // 대출 가능 → 폼 숨기고 상세 페이지 이동 안내
+            $notice.html(
+              '📚 이미 도서관에 소장된 대출 가능 도서입니다.<br>'
+              + '<a href="${ctx}/book/' + res.bookId + '/view" '
+              + 'style="display:inline-block;margin-top:.5rem;padding:.55rem 1.1rem;background:#3b5bdb;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">'
+              + '도서 상세 페이지로 이동</a>'
+            ).css({ background: '#e8f5e9', color: '#1b5e20', border: '1px solid #a5d6a7' }).show();
+            $submitBtn.hide();
+          } else {
+            // 대출 불가 (대출 중 / 예약 중) → 희망도서 신청 허용하되 안내
+            $notice.html(
+              '⚠️ 이미 도서관에 소장된 도서이지만 현재 대출이 불가능합니다.<br>'
+              + '수량 추가를 위한 희망도서로 신청하시겠습니까?'
+            ).css({ background: '#fff8e1', color: '#5d4037', border: '1px solid #ffe082' }).show();
+            $submitBtn.show();
+          }
+        });
+    }
   });
 
   $(document).on('click', function (e) {

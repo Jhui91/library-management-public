@@ -46,9 +46,20 @@ public class AdminRequestServiceImpl implements AdminRequestService {
 
     @Override
     public void completeRequest(Long requestId, Long linkedBookId, Long adminUserId) {
-        // 책 등록
-        Book book = adminRequestMapper.getBookInfo(requestId);
-        bookMapper.insertRequestBook(book);
+        Book bookInfo = adminRequestMapper.getBookInfo(requestId);
+
+        if (bookInfo.getIsbn() != null && !bookInfo.getIsbn().isBlank()) {
+            Book existing = bookMapper.findByIsbn(bookInfo.getIsbn());
+            if (existing != null && (existing.getIsDeleted() == null || existing.getIsDeleted() == 0)) {
+                // 수량 추가
+                bookMapper.incrementCopies(existing.getBookId());
+                adminRequestMapper.updateCompleted(requestId, existing.getBookId(), adminUserId);
+                return;
+            }
+        }
+
+        // 신규 등록
+        bookMapper.insertRequestBook(bookInfo);
         adminRequestMapper.updateCompleted(requestId, linkedBookId, adminUserId);
     }
 }
