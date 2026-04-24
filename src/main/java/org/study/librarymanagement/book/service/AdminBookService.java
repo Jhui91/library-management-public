@@ -49,4 +49,15 @@ public class AdminBookService {
     public void updateStatus(Long bookId, String status) {
         bookMapper.updateBookStatus(bookId, status);
     }
+
+    public Book checkByIsbn(String isbn) {
+        if (isbn == null || isbn.isBlank()) return null;
+        Book book = bookMapper.findByIsbn(isbn);
+        if (book != null && book.getIsDeleted() != null && book.getIsDeleted() == 1) return null;
+        return book;
+    }
+
+    public void addCopy(Long bookId) {
+        bookMapper.incrementCopies(bookId);
+    }
 }

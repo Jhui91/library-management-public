@@ -17,6 +17,8 @@ public interface ReservationMapper {
 
     int cancelWaitingReservation(@Param("reserveId") Long reserveId, @Param("userId") Long userId);
 
+    int cancelReadyReservation(@Param("reserveId") Long reserveId, @Param("userId") Long userId);
+
     int existsWaitingReservation(@Param("userId") Long userId, @Param("bookId") Long bookId);
 
     int countWaitingBefore(@Param("bookId") Long bookId, @Param("reservedAt") String reservedAt, @Param("reserveId") Long reserveId);

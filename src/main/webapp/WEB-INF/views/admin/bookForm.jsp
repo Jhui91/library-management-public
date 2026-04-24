@@ -45,7 +45,26 @@
   </div>
   </c:if>
 
-  <form method="post"
+  <%-- ISBN 중복 확인 모달 --%>
+  <div id="isbnDupModal"
+       style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9000; align-items:center; justify-content:center;">
+    <div style="background:#fff; border-radius:12px; padding:2rem; max-width:420px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,.18);">
+      <h3 style="margin:0 0 .75rem 0; font-size:1.1rem;">보유하고 있는 도서</h3>
+      <p id="isbnDupMsg" style="margin:0 0 1.25rem 0; color:#444; line-height:1.6;"></p>
+      <div style="display:flex; gap:.625rem; justify-content:flex-end;">
+        <button type="button" id="isbnDupCancel"
+                style="padding:.55rem 1rem; border:1px solid #ccc; border-radius:8px; background:#fff; cursor:pointer;">
+          취소
+        </button>
+        <button type="button" id="isbnDupAdd"
+                style="padding:.55rem 1rem; border:none; border-radius:8px; background:#0d6efd; color:#fff; cursor:pointer;">
+          수량 추가
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <form id="bookForm" method="post"
         action="${ctx}${empty book.bookId ? '/admin/books' : '/admin/books/'.concat(book.bookId).concat('/edit')}">
     <div style="padding:1.25rem 1.5rem; display:flex; flex-direction:column; gap:1rem;">
 
@@ -194,6 +213,56 @@ $(function () {
     if (!$(e.target).closest('#naverKeyword, #autocompleteDropdown').length) {
       $('#autocompleteDropdown').hide();
     }
+  });
+
+  // ISBN 중복 체크 (등록 시에만)
+  var _dupBookId = null;
+
+  $('#bookForm').on('submit', function (e) {
+    var isbn = $('#isbn').val().trim();
+    if (!isbn) return; // ISBN 없으면 그냥 제출
+
+    e.preventDefault();
+    var $form = $(this);
+
+    $.get('${ctx}/admin/books/isbn-check', { isbn: isbn })
+      .done(function (res) {
+        if (res.exists) {
+          _dupBookId = res.bookId;
+          $('#isbnDupMsg').html(
+            '<strong>' + res.title + '</strong> (' + res.author + ')<br>' +
+            '현재 소장 수량: ' + res.totalCopies + '권 (대출 가능: ' + res.availableCopies + '권)<br><br>' +
+            '수량을 1권 추가하시겠습니까?'
+          );
+          $('#isbnDupModal').css('display', 'flex');
+        } else {
+          $form[0].submit();
+        }
+      })
+      .fail(function () {
+        $form[0].submit();
+      });
+  });
+
+  $('#isbnDupCancel').on('click', function () {
+    $('#isbnDupModal').hide();
+    _dupBookId = null;
+  });
+
+  $('#isbnDupAdd').on('click', function () {
+    if (!_dupBookId) return;
+    var $btn = $(this);
+    $btn.prop('disabled', true).text('처리 중...');
+
+    $.post('${ctx}/admin/books/' + _dupBookId + '/add-copy')
+      .done(function () {
+        alert('수량이 추가되었습니다.');
+        location.href = '${ctx}/admin/books';
+      })
+      .fail(function () {
+        alert('수량 추가에 실패했습니다.');
+        $btn.prop('disabled', false).text('수량 추가');
+      });
   });
 });
 </script>

@@ -65,12 +65,20 @@
                       만료 기한: <strong>${r.expiredAt}</strong>
                     </p>
 
-                    <button type="button"
-                            class="borrow-ready-btn"
-                            data-reserve-id="${r.reserveId}"
-                            style="padding:.55rem .9rem; border:none; border-radius:8px; background:#0d6efd; color:white; cursor:pointer;">
-                      대출 신청
-                    </button>
+                    <div style="display:flex; gap:.5rem;">
+                      <button type="button"
+                              class="borrow-ready-btn"
+                              data-reserve-id="${r.reserveId}"
+                              style="padding:.55rem .9rem; border:none; border-radius:8px; background:#0d6efd; color:white; cursor:pointer;">
+                        대출 신청
+                      </button>
+                      <button type="button"
+                              class="cancel-reserve-btn"
+                              data-reserve-id="${r.reserveId}"
+                              style="padding:.55rem .9rem; border:none; border-radius:8px; background:#dc3545; color:white; cursor:pointer;">
+                        예약 취소
+                      </button>
+                    </div>
                   </c:when>
                 </c:choose>
               </div>
@@ -92,7 +100,11 @@
 <script>
   $(function () {
     $('.cancel-reserve-btn').on('click', function () {
-      const reserveId = $(this).data('reserve-id');
+      const $btn = $(this);
+      const reserveId = $btn.data('reserve-id');
+      // ready 상태일 경우 같은 카드의 대출 신청 버튼도 함께 비활성화
+      const $card = $btn.closest('.card');
+      $card.find('.cancel-reserve-btn, .borrow-ready-btn').prop('disabled', true);
 
       $.post('${ctx}/mypage/reservations/' + reserveId)
         .done(function (res) {
@@ -100,12 +112,16 @@
           location.reload();
         })
         .fail(function (xhr) {
+          $card.find('.cancel-reserve-btn, .borrow-ready-btn').prop('disabled', false);
           alert(xhr.responseJSON?.message || '예약 취소에 실패했습니다.');
         });
     });
 
     $('.borrow-ready-btn').on('click', function () {
-      const reserveId = $(this).data('reserve-id');
+      const $btn = $(this);
+      const reserveId = $btn.data('reserve-id');
+      const $card = $btn.closest('.card');
+      $card.find('.cancel-reserve-btn, .borrow-ready-btn').prop('disabled', true);
 
       $.post('${ctx}/mypage/reservations/' + reserveId + '/borrow')
         .done(function (res) {
@@ -113,6 +129,7 @@
           location.reload();
         })
         .fail(function (xhr) {
+          $card.find('.cancel-reserve-btn, .borrow-ready-btn').prop('disabled', false);
           alert(xhr.responseJSON?.message || '대출 신청에 실패했습니다.');
         });
     });
