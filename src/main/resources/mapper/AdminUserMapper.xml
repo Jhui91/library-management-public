@@ -45,6 +45,22 @@
         ORDER BY FIELD(dow, 2,3,4,5,6,7,1)
     </select>
 
+    <!-- 등급별 이용자 수 -->
+    <select id="getUserCountByGrade" resultType="map">
+        SELECT
+        CASE grade
+        WHEN 'regular' THEN '정회원'
+        WHEN 'associate' THEN '준회원'
+        ELSE grade
+        END AS name,
+        COUNT(*) AS value
+        FROM users
+        WHERE is_deleted = 0
+        AND status != 'withdrawn'
+        GROUP BY grade
+        ORDER BY value DESC
+    </select>
+
     <!-- 회원 목록 (필터·페이징) -->
     <select id="findUsers" resultType="map">
         SELECT user_id AS userId,
@@ -110,13 +126,13 @@
     <!-- 엑셀 내보내기용 전체 회원 -->
     <select id="findAllUsersForExcel" resultType="map">
         SELECT user_id AS userId, name, email, phone, address,
-            role, status, grade,
-            current_loan_count AS currentLoanCount,
-            sns_provider AS snsProvider,
-            terms_agreed AS termsAgreed,
-            privacy_agreed AS privacyAgreed,
-            is_deleted AS isDeleted,
-            created_at AS createdAt
+        role, status, grade,
+        current_loan_count AS currentLoanCount,
+        sns_provider AS snsProvider,
+        terms_agreed AS termsAgreed,
+        privacy_agreed AS privacyAgreed,
+        is_deleted AS isDeleted,
+        created_at AS createdAt
         FROM users
         WHERE is_deleted = 0
         ORDER BY created_at DESC
@@ -126,12 +142,12 @@
     <update id="updateUserFromExcel">
         UPDATE users
         SET phone = #{phone},
-            address = #{address},
-            role = #{role},
-            status = #{status},
-            grade = #{grade},
-            terms_agreed = #{termsAgreed},
-            privacy_agreed = #{privacyAgreed}
+        address = #{address},
+        role = #{role},
+        status = #{status},
+        grade = #{grade},
+        terms_agreed = #{termsAgreed},
+        privacy_agreed = #{privacyAgreed}
         WHERE user_id = #{userId}
         AND is_deleted = 0
     </update>

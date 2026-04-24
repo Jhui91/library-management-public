@@ -29,4 +29,14 @@
         ORDER BY createdAt DESC
         LIMIT #{limit}
     </select>
+
+    <select id="getBookCountByCategory" resultType="map">
+        SELECT
+        COALESCE(category, '미분류') AS name,
+        COUNT(*) AS value
+        FROM books
+        WHERE is_deleted = 0
+        GROUP BY category
+        ORDER BY (category IS NULL) ASC, value DESC
+    </select>
 </mapper>

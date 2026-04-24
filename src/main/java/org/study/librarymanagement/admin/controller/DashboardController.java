@@ -28,7 +28,7 @@ public class DashboardController {
     public String dashboard(HttpSession session, Model model) {
         if (session.getAttribute("uvo") == null) {
             return "redirect:/admin/login";
-       }
+        }
         model.addAttribute("totalBooks",adminBookService.getTotalBookCount());
         model.addAttribute("newBooksThisMonth",adminBookService.getNewBookCountThisMonth());
         model.addAttribute("currentLoans",adminLoanService.getCurrentLoanCount());
@@ -38,11 +38,11 @@ public class DashboardController {
         model.addAttribute("pendingCount",adminRequestService.getPendingTotalCount());
 
 
-        //카테고리별 대출 차트
-        model.addAttribute("loansByCategory", adminLoanService.getLoanCountByCategory());
+        //카테고리별 도서 현황 차트
+        model.addAttribute("booksByCategory", adminBookService.getBookCountByCategory());
 
-        //요일별 이용자 수 차트
-        model.addAttribute("usersByDayOfWeek",  adminUserService.getUserCountByDayOfWeek());
+        //등급별 이용자 수 차트
+        model.addAttribute("usersByGrade", adminUserService.getUserCountByGrade());
 
         //최근 신규 도서목록
         model.addAttribute("recentBooks",   adminBookService.getRecentBooks(4));

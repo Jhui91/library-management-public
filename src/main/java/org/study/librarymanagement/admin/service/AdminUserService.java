@@ -9,6 +9,8 @@ public interface AdminUserService {
     int getTotalUserCount();
     int getNewUserCountThisMonth();
     List<Map<String, Object>> getUserCountByDayOfWeek();
+
+    List<Map<String, Object>> getUserCountByGrade();
     void updateUser(String userId, Map<String, String> form);
     Map<String, Object> getUserList(AdminUserSearchRequest req);
     void changeUserStatus(String userId, String status);

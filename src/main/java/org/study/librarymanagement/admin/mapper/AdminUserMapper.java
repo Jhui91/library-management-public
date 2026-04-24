@@ -13,6 +13,8 @@ public interface AdminUserMapper {
     int countNewThisMonth();
     List<Map<String, Object>> getUserCountByDayOfWeek();
 
+    List<Map<String, Object>> getUserCountByGrade();
+
     List<Map<String, Object>> findUsers(AdminUserSearchRequest req);
     int countUsers(AdminUserSearchRequest req);
     void updateUserStatus(@Param("userId") String userId,

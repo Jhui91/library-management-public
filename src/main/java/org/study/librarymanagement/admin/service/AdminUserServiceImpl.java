@@ -33,6 +33,11 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     @Override
+    public List<Map<String, Object>> getUserCountByGrade() {
+        return adminUserMapper.getUserCountByGrade();
+    }
+
+    @Override
     public void updateUser(String userId, Map<String, String> form) {
         form.put("userId", userId);
         adminUserMapper.updateUser(form);
