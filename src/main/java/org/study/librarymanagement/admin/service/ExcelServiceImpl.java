@@ -131,7 +131,7 @@ public class ExcelServiceImpl implements ExcelService {
             c.setCellStyle(hStyle);
         }
 
-        String[] categories = {"소설", "에세이", "자기계발", "경제", "역사", "철학", "과학", "시", "컴퓨터", "예술", "건강", "아동", "청소년"};
+        String[] categories = {"소설", "에세이", "자기계발", "경제", "역사", "철학", "과학", "시", "컴퓨터", "예술", "아동"};
         setupValidation(sheet, 6, categories, false);
 
         setupValidation(sheet, 12, new String[]{"book", "ebook", "magazine", "av", "etc"}, true);
