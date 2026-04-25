@@ -33,9 +33,7 @@
     <select id="findMyActiveAndOverdueLoans" resultType="org.study.librarymanagement.loan.entity.Loan">
         SELECT l.*, b.title, b.author, b.image, b.location, b.call_number AS callNumber,
             DATEDIFF(DATE(l.due_date), CURDATE()) AS remainingDays,
-            CASE WHEN l.status = 'overdue'
-                THEN GREATEST(0, DATEDIFF(CURDATE(), DATE(l.due_date)))
-                ELSE 0 END AS overdueDays
+            l.overdue_days AS overdueDays
         FROM loans l
         JOIN books b ON l.book_id = b.book_id
         WHERE l.user_id = #{userId}
@@ -110,7 +108,8 @@
     <update id="returnLoan">
         UPDATE loans
         SET returned_date = NOW(),
-        status = 'returned'
+            status = 'returned',
+            overdue_days = GREATEST(0, DATEDIFF(CURDATE(), DATE(due_date)))
         WHERE loan_id = #{loanId}
         AND status IN ('active', 'overdue')
     </update>
@@ -119,11 +118,12 @@
         SELECT user_id FROM loans WHERE loan_id = #{loanId}
     </select>
 
-    <!-- 연체 상태 동기화: active→overdue 전환만 (overdue_days는 generated column) -->
+    <!-- 연체 상태 동기화: active→overdue 전환 + 기존 overdue 포함 overdue_days 갱신 -->
     <update id="syncOverdueStatus">
         UPDATE loans
-        SET status = 'overdue'
-        WHERE status = 'active' AND due_date &lt; NOW()
+        SET status = CASE WHEN status = 'active' THEN 'overdue' ELSE status END,
+            overdue_days = GREATEST(0, DATEDIFF(CURDATE(), DATE(due_date)))
+        WHERE status IN ('active', 'overdue') AND due_date &lt; NOW()
     </update>
 
     <select id="findAdminLoanList" resultType="org.study.librarymanagement.loan.entity.Loan">

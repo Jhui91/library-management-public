@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.study.librarymanagement.admin.dto.BookDto;
+import org.study.librarymanagement.admin.service.AdminNotificationService;
 import org.study.librarymanagement.mypage.mapper.MyPageMapper;
 import org.study.librarymanagement.user.dto.UpdateProfileRequest;
 import org.study.librarymanagement.user.vo.UserVO;
@@ -17,6 +18,8 @@ public class MyServiceImpl implements MyPageService {
     private MyPageMapper myPageMapper;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private AdminNotificationService adminNotificationService;
 
     @Override
     public int getCountLoan(UserVO uvo) {
@@ -52,6 +55,8 @@ public class MyServiceImpl implements MyPageService {
             throw new RuntimeException("사용자를 찾을 수 없습니다.");
         }
 
+        String oldGrade = dbUser.getGrade();
+
         //2. 기본 정보 업데이트
         dbUser.setName(form.getName());
         dbUser.setPhone(form.getPhone());
@@ -59,11 +64,13 @@ public class MyServiceImpl implements MyPageService {
 
         // 주소에 '서울' 포함 여부로 등급 결정
         String address = form.getAddress();
+        String newGrade;
         if (address != null && address.contains("서울")) {
-            dbUser.setGrade("regular");
+            newGrade = "regular";
         } else {
-            dbUser.setGrade("associate");
+            newGrade = "associate";
         }
+        dbUser.setGrade(newGrade);
 
         //3. 비밀번호 변경 (입력된 경우만)
         String newPw = form.getNewPassword();
@@ -79,6 +86,14 @@ public class MyServiceImpl implements MyPageService {
         }
         //4. DB 반영
         myPageMapper.updateUser(dbUser);
+
+        if (!newGrade.equals(oldGrade)) {
+            try {
+                adminNotificationService.sendGradeChangeNotification(userId, oldGrade, newGrade);
+            } catch (Exception e) {
+                // 알림 실패는 프로필 업데이트에 영향 없음
+            }
+        }
     }
 
     @Override
