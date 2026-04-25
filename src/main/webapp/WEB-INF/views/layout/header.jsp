@@ -173,6 +173,16 @@
       </a>
 
       <c:if test="${not empty user}">
+        <%-- 알림 아이콘 --%>
+        <a href="${ctx}/mypage/notifications" class="header-icon-btn" title="알림" aria-label="알림" id="notiIconBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="header-badge" id="notiCount" style="display:none"></span>
+        </a>
+
         <%-- 관심도서 (장바구니) --%>
         <a href="${ctx}/mypage/wishlist" class="header-icon-btn" title="관심도서" aria-label="관심도서">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -192,6 +202,21 @@
         <%-- 로그아웃 --%>
         <a href="${ctx}/user/logout" class="btn btn-ghost btn-sm" id="logoutBtn">로그아웃</a>
       </c:if>
+      <script>
+      (function(){
+        var ctx = '${ctx}';
+        fetch(ctx + '/mypage/notifications/api', {credentials:'include'})
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(data){
+            if (!data) return;
+            var cnt = data.unreadCount;
+            if (cnt > 0) {
+              var badge = document.getElementById('notiCount');
+              if (badge) { badge.textContent = cnt > 99 ? '99+' : cnt; badge.style.display = ''; }
+            }
+          }).catch(function(){});
+      })();
+      </script>
 
       <c:if test="${empty user}">
         <a href="${ctx}/user/login" class="btn btn-ghost btn-sm">로그인</a>

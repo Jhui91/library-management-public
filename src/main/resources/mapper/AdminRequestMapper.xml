@@ -92,4 +92,8 @@
         FROM book_requests
         WHERE request_id = #{requestId}
     </select>
+
+    <select id="findUserIdByRequestId" resultType="long">
+        SELECT user_id FROM book_requests WHERE request_id = #{requestId}
+    </select>
 </mapper>

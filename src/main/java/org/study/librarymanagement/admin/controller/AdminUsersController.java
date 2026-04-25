@@ -5,7 +5,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.study.librarymanagement.admin.dto.AdminUserSearchRequest;
+import org.study.librarymanagement.admin.service.AdminNotificationService;
 import org.study.librarymanagement.admin.service.AdminUserService;
+import org.study.librarymanagement.user.mapper.UserMapper;
 import org.study.librarymanagement.util.MaskingUtil;
 
 import java.util.List;
@@ -17,6 +19,8 @@ import java.util.Map;
 public class AdminUsersController {
 
     private final AdminUserService adminUserService;
+    private final AdminNotificationService adminNotificationService;
+    private final UserMapper userMapper;
 
     @GetMapping
     public String list(@ModelAttribute AdminUserSearchRequest req, Model model) {
@@ -64,7 +68,20 @@ public class AdminUsersController {
     @ResponseBody
     public Map<String, String> updateUser(@PathVariable String id,
                                           @RequestBody Map<String, String> form) {
+        String newGrade = form.get("grade");
+        String oldGrade = null;
+        if (newGrade != null) {
+            oldGrade = userMapper.findGradeByUserId(Long.parseLong(id));
+        }
+
         adminUserService.updateUser(id, form);
+
+        if (newGrade != null && oldGrade != null && !newGrade.equals(oldGrade)) {
+            try {
+                adminNotificationService.sendGradeChangeNotification(id, oldGrade, newGrade);
+            } catch (Exception ignored) {}
+        }
+
         return Map.of("message", "수정되었습니다.");
     }
 }

@@ -1,7 +1,9 @@
 package org.study.librarymanagement.reservation.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.study.librarymanagement.admin.service.AdminNotificationService;
 import org.study.librarymanagement.book.entity.Book;
 import org.study.librarymanagement.book.mapper.BookMapper;
 import org.study.librarymanagement.reservation.entity.Reservation;
@@ -9,6 +11,7 @@ import org.study.librarymanagement.reservation.mapper.ReservationMapper;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ReservationService {
@@ -17,6 +20,7 @@ public class ReservationService {
 
     private final ReservationMapper reservationMapper;
     private final BookMapper bookMapper;
+    private final AdminNotificationService adminNotificationService;
 
     public void requestReservation(Long userId, Long bookId) {
         Book book = bookMapper.findById(bookId);
@@ -55,6 +59,17 @@ public class ReservationService {
             Reservation nextWaiting = reservationMapper.findFirstWaitingByBookId(reservation.getBookId());
             if (nextWaiting != null) {
                 reservationMapper.markReady(nextWaiting.getReserveId(), 3);
+                try {
+                    Book book = bookMapper.findById(reservation.getBookId());
+                    String bookTitle = book != null ? book.getTitle() : "예약 도서";
+                    adminNotificationService.sendEventNotification(
+                            nextWaiting.getUserId().toString(), "reserve_ready",
+                            "예약 도서 대출 신청 가능",
+                            "'" + bookTitle + "' 도서의 대출 신청이 가능합니다. 3일 내로 신청해 주세요.",
+                            nextWaiting.getReserveId().toString(), "reservation");
+                } catch (Exception e) {
+                    log.warn("예약 준비 알림 발송 실패: {}", e.getMessage());
+                }
             } else {
                 bookMapper.updateBookStatus(reservation.getBookId(), "available");
             }

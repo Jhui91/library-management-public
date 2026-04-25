@@ -1,8 +1,10 @@
 package org.study.librarymanagement.loan.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.study.librarymanagement.admin.service.AdminNotificationService;
 import org.study.librarymanagement.book.entity.Book;
 import org.study.librarymanagement.book.mapper.BookMapper;
 import org.study.librarymanagement.loan.entity.Loan;
@@ -14,6 +16,7 @@ import org.study.librarymanagement.user.mapper.UserMapper;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class LoanService {
@@ -22,6 +25,7 @@ public class LoanService {
     private final BookMapper bookMapper;
     private final ReservationMapper reservationMapper;
     private final UserMapper userMapper;
+    private final AdminNotificationService adminNotificationService;
 
     private int getLoanLimit(String grade) {
         return "associate".equals(grade) ? 3 : 5;
@@ -121,6 +125,7 @@ public class LoanService {
             throw new RuntimeException("반납 처리에 실패했습니다.");
         }
 
+        Book returnedBook = bookMapper.findById(loan.getBookId());
         bookMapper.increaseAvailableCopies(loan.getBookId());
 
         // 예약 대기자 1순위 → ready 처리
@@ -128,6 +133,16 @@ public class LoanService {
         if (waiting != null) {
             reservationMapper.markReady(waiting.getReserveId(), 3);
             bookMapper.updateBookStatus(loan.getBookId(), "reserved");
+            try {
+                String bookTitle = returnedBook != null ? returnedBook.getTitle() : "예약 도서";
+                adminNotificationService.sendEventNotification(
+                        waiting.getUserId().toString(), "reserve_ready",
+                        "예약 도서 대출 신청 가능",
+                        "'" + bookTitle + "' 도서가 반납되어 대출 신청이 가능합니다. 3일 내로 신청해 주세요.",
+                        waiting.getReserveId().toString(), "reservation");
+            } catch (Exception e) {
+                log.warn("예약 준비 알림 발송 실패: {}", e.getMessage());
+            }
         } else {
             bookMapper.updateBookStatus(loan.getBookId(), "available");
         }
