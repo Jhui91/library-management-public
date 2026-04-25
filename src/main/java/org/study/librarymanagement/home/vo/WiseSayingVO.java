@@ -10,7 +10,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class WiseSayingVO {
-    private int id;
+    private Integer id;
     private String english;
     private String korean;
     private String authorName;

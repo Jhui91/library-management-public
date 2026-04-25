@@ -30,6 +30,8 @@
 }
 .slide-bg-1 { background: linear-gradient(135deg, #312e81, #4c1d95, #831843); }
 .slide-bg-2 { background: linear-gradient(135deg, #1e3a8a, #1e40af, #164e63); }
+.slide-bg-3 { background: linear-gradient(135deg, #065f46, #047857, #0f766e); }
+.slide-bg-4 { background: linear-gradient(135deg, #78350f, #92400e, #7c3aed); }
 
 /* 배경 이미지 (mix-blend) */
 .slide-img {
