@@ -57,4 +57,20 @@ public class AdminNoticeController {
         noticeService.deleteNotice(noticeId);
         return ResponseEntity.ok().build();
     }
+
+    // 고정 지정/삭제
+    @PostMapping("/{id}/toggle-feature")
+    @ResponseBody
+    public ResponseEntity<?> toggleFeature(@PathVariable Long id, @RequestParam Integer isFeatured) {
+        // 1. 해당 id의 공지사항 조회
+        NoticeVO noticeVO = noticeService.getNoticeById(id);
+        log.info("noticeVO: {}", noticeVO.getTitle());
+        log.info("noticeVO.getIsFeatured(): {}", noticeVO.getIsFeatured());
+        // 2. notice.setIsFeatured(isFeatured) 수정
+        noticeVO.setIsFeatured(isFeatured);
+        log.info("noticeVO.getIsFeatured(): {}", noticeVO.getIsFeatured());
+        // 3. DB Update 수행 (MyBatis update 쿼리 실행)
+        noticeService.updateNotice(noticeVO);
+        return ResponseEntity.ok().build();
+    }
 }

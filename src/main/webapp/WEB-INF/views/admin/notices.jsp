@@ -5,6 +5,36 @@
 <c:set var="pageTitle" value="공지 관리" scope="request"/>
 <%@ include file="/WEB-INF/views/admin/layout/header.jsp" %>
 
+<style>
+  /* 고정 아이콘 공통 스타일 */
+  .pin-icon {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+  }
+
+  /* 고정 해제 상태 (기울어짐, 회색) */
+  .pin-icon.unfixed {
+    transform: rotate(45deg);
+    color: var(--muted-fg, #adb5bd);
+  }
+
+  /* 고정 상태 (똑바로 섬, 파란색) */
+  .pin-icon.fixed {
+    transform: rotate(0deg);
+    color: #3b5bdb;
+  }
+
+  /* 호버 시 시각적 효과 */
+  .pin-icon:hover {
+    transform: scale(1.2) rotate(0deg);
+    color: #3b5bdb;
+  }
+</style>
+
 <div class="admin-table-card">
   <div class="admin-table-header">
     <span class="admin-table-title">공지 목록</span>
@@ -25,9 +55,19 @@
           <c:when test="${not empty noticeList}">
             <c:forEach var="no" items="${noticeList}">
               <tr>
-                <td><a href="${ctx}/notices/${no.noticeId}" style="color:var(--primary)">
-                    ${fn:escapeXml(no.title)}
-                </a></td>
+                <td>
+                  <div style="display:inline-flex; align-items:center; gap:.3rem;">
+                    <span class="pin-icon ${no.isFeatured == 1 ? 'fixed' : 'unfixed'}" onclick="toggleFeature('${no.noticeId}', ${no.isFeatured})" title="${no.isFeatured == 1 ? '고정 해제' : '상단 고정'}">
+                      <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+                        <path d="M4.146.146A.5.5 0 0 1 4.5 0h7a.5.5 0 0 1 .5.5c0 .68-.342 1.174-.646 1.479-.126.125-.25.224-.354.298v4.431l.078.048c.203.127.476.314.751.555C12.36 7.775 13 8.527 13 9.5a.5.5 0 0 1-.5.5h-4v4.5c0 .276-.224 1.5-.5 1.5s-.5-1.224-.5-1.5V10h-4a.5.5 0 0 1-.5-.5c0-.973.64-1.725 1.17-2.189A5.921 5.921 0 0 1 5 6.708V2.277a2.77 2.77 0 0 1-.354-.298C4.342 1.674 4 1.179 4 .5a.5.5 0 0 1 .146-.354z"/>
+                      </svg>
+                    </span>
+
+                    <a href="${ctx}/notices/${no.noticeId}" style="color:var(--primary);display:inline-flex;align-items:center;gap:.3rem;">
+                      ${fn:escapeXml(no.title)}
+                    </a>
+                  </div>
+                </td>
                 <td>
                 <c:choose>
                   <c:when test="${no.category eq 'notice'}">      <span class="badge badge-outline">공지사항</span></c:when>
@@ -62,13 +102,12 @@
         <div class="form-group" style="margin:0"><label class="form-label">공지명 <span class="form-required">*</span></label><input type="text" name="title" class="form-input" required></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:.625rem">
           <div class="form-group" style="margin:0"><label class="form-label">카테고리</label><select name="category" class="form-select"><option value="notice">공지</option><option value="announcement">공고</option></select></div>
-          <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
-            <div style="display: flex; align-items: center; ">
-              <label class="form-label" style="width: 80px; margin: 0;">상단 고정</label>
-              <input type="hidden" name="isFeatured" value="0">
-              <input type="checkbox" name="isFeatured" value="1" style="width: fit-content; margin: 0;">
-            </div>
-            <span class="form-hint" style="font-size: 0.85em; color: #666;">(체크 시 목록 최상단에 노출됩니다)</span>
+          <div class="form-group">
+            <label class="form-label">메인 노출</label>
+            <select name="isFeatured" class="form-select">
+                <option value="0">미노출</option>
+                <option value="1">노출</option>
+            </select>
           </div>
         </div>
         <div class="form-group" style="margin:0"><label class="form-label">내용</label><textarea name="description" class="form-textarea" rows="3"></textarea></div>
@@ -96,6 +135,24 @@ function deleteNotice(id){
   $.ajax({
     url:'${ctx}/admin/notices/'+id,type:'DELETE'}).done(function(){Toast.success('삭제되었습니다.');
     location.reload();}).fail(function(){Toast.error('실패했습니다.');
+  });
+}
+function toggleFeature(id, currentStatus) {
+  // 현재 1이면 0으로, 0이면 1로 변경
+  const newStatus = (currentStatus === 1) ? 0 : 1;
+  const msg = newStatus === 1 ? '상단에 고정하시겠습니까?' : '고정을 해제하시겠습니까?';
+
+  if (!confirm(msg)) return;
+
+  $.ajax({
+    url: '${ctx}/admin/notices/' + id + '/toggle-feature',
+    type: 'POST',
+    data: { isFeatured: newStatus }
+  }).done(function() {
+    Toast.success('상태가 변경되었습니다.');
+    location.reload(); // 화면 갱신
+  }).fail(function() {
+    Toast.error('상태 변경에 실패했습니다.');
   });
 }
 $('#searchInput').on('keydown',function(e){if(e.key==='Enter')applyFilter();});

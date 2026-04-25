@@ -208,7 +208,7 @@ $(function () {
           if (res.available) {
             // 대출 가능 → 폼 숨기고 상세 페이지 이동 안내
             $notice.html(
-              '📚 이미 도서관에 소장된 대출 가능 도서입니다.<br>'
+              '이미 도서관에 소장된 대출 가능 도서입니다.<br>'
               + '<a href="${ctx}/book/' + res.bookId + '/view" '
               + 'style="display:inline-block;margin-top:.5rem;padding:.55rem 1.1rem;background:#3b5bdb;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">'
               + '도서 상세 페이지로 이동</a>'
