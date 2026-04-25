@@ -50,6 +50,14 @@
     <a href="${ctx}/admin/events"   class="admin-nav-link ${fn:contains(uri,'/admin/events')     ? 'active':''}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>행사 관리</a>
 
+    <div class="admin-nav-divider"></div>
+    <div class="admin-nav-section">홈 콘텐츠</div>
+    <a href="${ctx}/admin/slides" class="admin-nav-link ${fn:contains(uri,'/admin/slides') ? 'active':''}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3l-4 4-4-4"/></svg>슬라이드 관리</a>
+    <a href="${ctx}/admin/wise-sayings" class="admin-nav-link ${fn:contains(uri,'/admin/wise-sayings') ? 'active':''}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>문구 관리</a>
+
+    <div class="admin-nav-divider"></div>
     <div class="admin-nav-section">챗봇 관리</div>
     <a href="${ctx}/admin/chatbot/faq" class="admin-nav-link ${fn:contains(uri,'/chatbot/faq') ? 'active':''}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQ 관리</a>

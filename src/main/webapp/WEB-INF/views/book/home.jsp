@@ -16,50 +16,65 @@
 <div class="home-sections">
 
 <%-- ═══════════════════════════════════════════════
-     1. HERO SLIDER
-     피그마: h-[220px] md:h-[400px] · 5초 자동전환
-             색상 그라디언트 + 배경이미지 mix-blend
+     1. HERO SLIDER (DB 동적 렌더링)
      ═══════════════════════════════════════════════ --%>
+<%-- 테마별 decoration 색상 정의 --%>
+<c:set var="dc1" value="#facc15,#60a5fa,#c084fc,#fb7185"/>
+<c:set var="dc2" value="#34d399,#38bdf8,#818cf8,#fbbf24"/>
+<c:set var="dc3" value="#fde68a,#6ee7b7,#a5f3fc,#d9f99d"/>
+<c:set var="dc4" value="#fca5a5,#fcd34d,#86efac,#93c5fd"/>
+
 <section aria-label="메인 배너">
   <div class="hero-slider" id="heroSlider">
 
-    <%-- 슬라이드 1 --%>
-    <div class="slide active" data-idx="0">
-      <div class="slide-overlay slide-bg-1"></div>
-      <div class="slide-img" style="background-image:url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&h=500&fit=crop')"></div>
-      <div class="slide-content">
-        <div>
-          <div class="slide-subtitle">해설이 있는 K-컬처</div>
-          <h2 class="slide-title">서울작은도서관<br>삼삼 체험관</h2>
-          <p class="slide-desc">신기술이 융합된 도서관만의 특별 콘텐츠를 전시 체험과 공개 출판보물소</p>
+    <c:choose>
+      <c:when test="${not empty slides}">
+        <c:forEach var="s" items="${slides}" varStatus="st">
+          <c:set var="decorColors" value="${s.bgIndex eq 1 ? dc1 : s.bgIndex eq 2 ? dc2 : s.bgIndex eq 3 ? dc3 : dc4}"/>
+          <div class="slide ${st.first ? 'active' : ''}" data-idx="${st.index}">
+            <div class="slide-overlay slide-bg-${s.bgIndex}"></div>
+            <c:if test="${not empty s.imageUrl}">
+              <div class="slide-img" style="background-image:url('${fn:escapeXml(s.imageUrl)}')"></div>
+            </c:if>
+            <div class="slide-content">
+              <div>
+                <c:if test="${not empty s.subtitle}">
+                  <div class="slide-subtitle">${fn:escapeXml(s.subtitle)}</div>
+                </c:if>
+                <h2 class="slide-title" style="white-space:pre-line">${fn:escapeXml(s.title)}</h2>
+                <c:if test="${not empty s.description}">
+                  <p class="slide-desc">${fn:escapeXml(s.description)}</p>
+                </c:if>
+              </div>
+              <div class="slide-decor" aria-hidden="true">
+                <c:forTokens var="color" items="${decorColors}" delims=",">
+                  <div class="slide-decor-circle" style="background:${color}"></div>
+                </c:forTokens>
+              </div>
+            </div>
+          </div>
+        </c:forEach>
+      </c:when>
+      <c:otherwise>
+        <%-- DB 슬라이드 없을 때 기본 슬라이드 --%>
+        <div class="slide active" data-idx="0">
+          <div class="slide-overlay slide-bg-1"></div>
+          <div class="slide-img" style="background-image:url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&h=500&fit=crop')"></div>
+          <div class="slide-content">
+            <div>
+              <div class="slide-subtitle">서울작은도서관</div>
+              <h2 class="slide-title">도서관 서비스</h2>
+            </div>
+            <div class="slide-decor" aria-hidden="true">
+              <div class="slide-decor-circle" style="background:#facc15"></div>
+              <div class="slide-decor-circle" style="background:#60a5fa"></div>
+              <div class="slide-decor-circle" style="background:#c084fc"></div>
+              <div class="slide-decor-circle" style="background:#fb7185"></div>
+            </div>
+          </div>
         </div>
-        <div class="slide-decor" aria-hidden="true">
-          <div class="slide-decor-circle" style="background:#facc15"></div>
-          <div class="slide-decor-circle" style="background:#60a5fa"></div>
-          <div class="slide-decor-circle" style="background:#c084fc"></div>
-          <div class="slide-decor-circle" style="background:#fb7185"></div>
-        </div>
-      </div>
-    </div>
-
-    <%-- 슬라이드 2 --%>
-    <div class="slide" data-idx="1">
-      <div class="slide-overlay slide-bg-2"></div>
-      <div class="slide-img" style="background-image:url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1200&h=500&fit=crop')"></div>
-      <div class="slide-content">
-        <div>
-          <div class="slide-subtitle">언제 어디서나 편리하게</div>
-          <h2 class="slide-title">디지털 도서관<br>서비스</h2>
-          <p class="slide-desc">다양한 전자책과 오디오북을 온라인으로 이용하세요</p>
-        </div>
-        <div class="slide-decor" aria-hidden="true">
-          <div class="slide-decor-circle" style="background:#34d399"></div>
-          <div class="slide-decor-circle" style="background:#38bdf8"></div>
-          <div class="slide-decor-circle" style="background:#818cf8"></div>
-          <div class="slide-decor-circle" style="background:#fbbf24"></div>
-        </div>
-      </div>
-    </div>
+      </c:otherwise>
+    </c:choose>
 
     <%-- 좌우 화살표 --%>
     <button class="slider-arrow slider-prev" id="sliderPrev" aria-label="이전 슬라이드">
@@ -75,11 +90,9 @@
       </svg>
     </button>
 
-    <%-- 하단 인디케이터 --%>
-    <div class="slider-indicators" role="group" aria-label="슬라이드 이동">
-      <button class="slider-dot active" data-target="0" aria-label="슬라이드 1"></button>
-      <button class="slider-dot"        data-target="1" aria-label="슬라이드 2"></button>
-      <span class="slider-count" id="sliderCount">1 / 2</span>
+    <%-- 하단 인디케이터 (JS로 생성) --%>
+    <div class="slider-indicators" role="group" aria-label="슬라이드 이동" id="sliderDots">
+      <span class="slider-count" id="sliderCount"></span>
     </div>
 
   </div>
@@ -422,32 +435,41 @@
 $(function () {
 
   /* ── 히어로 슬라이더 ── */
-  var slides   = document.querySelectorAll('#heroSlider .slide');
-  var dots     = document.querySelectorAll('#heroSlider .slider-dot');
-  var count   = $('#sliderCount');
+  var slideEls = document.querySelectorAll('#heroSlider .slide');
   var cur      = 0;
-  var total    = slides.length;
+  var total    = slideEls.length;
   var timer;
 
+  // 인디케이터 dot 동적 생성
+  var $dotWrap = $('#sliderDots');
+  var $count   = $('#sliderCount');
+  for (var i = 0; i < total; i++) {
+    $dotWrap.prepend('<button class="slider-dot' + (i === 0 ? ' active' : '') +
+      '" data-target="' + i + '" aria-label="슬라이드 ' + (i+1) + '"></button>');
+  }
+
   function goSlide(idx) {
-    slides[cur].classList.remove('active');
-    dots[cur].classList.remove('active');
+    slideEls[cur].classList.remove('active');
+    $('.slider-dot').eq(cur).removeClass('active');
     cur = ((idx % total) + total) % total;
-    slides[cur].classList.add('active');
-    dots[cur].classList.add('active');
-    count.text((cur + 1) + ' / ' + total);
+    slideEls[cur].classList.add('active');
+    $('.slider-dot').eq(cur).addClass('active');
+    $count.text((cur + 1) + ' / ' + total);
   }
   function startAutoPlay() {
     timer = setInterval(function () { goSlide(cur + 1); }, 5000);
   }
   function resetTimer() { clearInterval(timer); startAutoPlay(); }
 
+  // 초기 카운트 표시
+  if (total > 0) $count.text('1 / ' + total);
+
   $('#sliderPrev').on('click', function () { goSlide(cur - 1); resetTimer(); });
   $('#sliderNext').on('click', function () { goSlide(cur + 1); resetTimer(); });
   $(document).on('click', '.slider-dot', function () {
     goSlide(parseInt($(this).data('target'))); resetTimer();
   });
-  startAutoPlay();
+  if (total > 1) startAutoPlay();
 
   /* ── 소식 탭 ── */
   $(document).on('click', '[data-news-tab]', function () {

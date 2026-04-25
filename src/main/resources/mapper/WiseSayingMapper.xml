@@ -4,10 +4,48 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="org.study.librarymanagement.home.mapper.WiseSayingMapper">
-    <select id="getRandomWiseSaying" resultType="WiseSayingVO">
-        SELECT id, english, korean, author_name AS authorName,
-            content_title AS contentTitle,
-            publication_year AS publicationYear, country
+    <resultMap id="wsRM" type="org.study.librarymanagement.home.vo.WiseSayingVO">
+        <id property="id" column="id"/>
+        <result property="english" column="english"/>
+        <result property="korean" column="korean"/>
+        <result property="authorName" column="author_name"/>
+        <result property="contentTitle" column="content_title"/>
+        <result property="publicationYear" column="publication_year"/>
+        <result property="country" column="country"/>
+    </resultMap>
+
+    <select id="getRandomWiseSaying" resultMap="wsRM">
+        SELECT id, english, korean, author_name, content_title, publication_year, country
         FROM wise_saying ORDER BY RAND() LIMIT 1
     </select>
+
+    <select id="getAllWiseSayings" resultMap="wsRM">
+        SELECT id, english, korean, author_name, content_title, publication_year, country
+        FROM wise_saying ORDER BY id DESC
+    </select>
+
+    <select id="getWiseSayingById" resultMap="wsRM">
+        SELECT id, english, korean, author_name, content_title, publication_year, country
+        FROM wise_saying WHERE id = #{id}
+    </select>
+
+    <insert id="insertWiseSaying" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO wise_saying (english, korean, author_name, content_title, publication_year, country)
+        VALUES (#{english}, #{korean}, #{authorName}, #{contentTitle}, #{publicationYear}, #{country})
+    </insert>
+
+    <update id="updateWiseSaying">
+        UPDATE wise_saying
+        SET english = #{english},
+            korean = #{korean},
+            author_name = #{authorName},
+            content_title = #{contentTitle},
+            publication_year = #{publicationYear},
+            country = #{country}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteWiseSaying">
+        DELETE FROM wise_saying WHERE id = #{id}
+    </delete>
 </mapper>
