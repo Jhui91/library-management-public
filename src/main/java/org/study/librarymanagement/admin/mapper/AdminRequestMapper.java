@@ -31,4 +31,6 @@ public interface AdminRequestMapper {
                          @Param("adminUserId") Long adminUserId);
 
     Book getBookInfo(@Param("requestId") Long requestId);
+
+    Long findUserIdByRequestId(@Param("requestId") Long requestId);
 }

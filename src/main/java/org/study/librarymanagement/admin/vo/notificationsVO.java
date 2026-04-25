@@ -10,14 +10,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class notificationsVO {
-    private String noti_id,
-    user_id,
-    TYPE,
-    title,
-    message,
-    is_read,
-    related_id,
-    related_type,
-    created_at,
-    fk_noti_user;
+    private String notiId, userId, TYPE, title, message,
+            isRead, relatedId, relatedType, createdAt;
 }

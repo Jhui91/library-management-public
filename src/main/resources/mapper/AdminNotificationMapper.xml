@@ -12,6 +12,20 @@
         WHERE l.status = 'overdue'
     </select>
 
+    <!-- 연체 회원 상세 목록 (관리자 선택용) -->
+    <select id="selectOverdueUserDetails" resultType="map">
+        SELECT DISTINCT
+            u.user_id AS userId,
+            u.name AS name,
+            u.email AS email,
+            COUNT(l.loan_id) AS overdueCount
+        FROM loans l
+        JOIN users u ON l.user_id = u.user_id
+        WHERE l.status = 'overdue'
+        GROUP BY u.user_id, u.name, u.email
+        ORDER BY overdueCount DESC
+    </select>
+
     <!-- 전체 활성 회원 조회 -->
     <select id="selectAllActiveUserIds" resultType="string">
         SELECT u.user_id
@@ -22,48 +36,125 @@
     <!-- 알림 등록 -->
     <insert id="insertNotification">
         INSERT INTO notifications (
-        user_id,
-        type,
-        title,
-        message,
-        is_read,
-        related_id,
-        related_type,
-        created_at
+            user_id,
+            type,
+            title,
+            message,
+            is_read,
+            related_id,
+            related_type,
+            created_at
         )
         VALUES (
-        #{userId},
-        #{type},
-        #{title},
-        #{message},
-        0,
-        #{relatedId},
-        #{relatedType},
-        NOW()
+            #{userId},
+            #{type},
+            #{title},
+            #{message},
+            0,
+            #{relatedId},
+            #{relatedType},
+            NOW()
         )
     </insert>
 
+    <!-- 전체 알림 로그 (관리자용) -->
     <select id="selectNotificationLog" resultType="org.study.librarymanagement.admin.vo.notificationsVO">
         SELECT
-        noti_id      AS noti_id,
-        user_id      AS user_id,
-        type         AS TYPE,
-        title        AS title,
-        message      AS message,
-        is_read      AS is_read,
-        related_id   AS related_id,
-        related_type AS related_type,
-        created_at   AS created_at
+            noti_id AS notiId,
+            user_id AS userId,
+            type AS TYPE,
+            title AS title,
+            message AS message,
+            is_read AS isRead,
+            related_id AS relatedId,
+            related_type AS relatedType,
+            created_at AS createdAt
         FROM notifications
         ORDER BY created_at DESC
     </select>
 
+    <!-- 당일 중복 알림 확인 -->
     <select id="countTodayNotification" resultType="int">
         SELECT COUNT(*)
         FROM notifications
         WHERE user_id = #{userId}
         AND type = #{type}
         AND DATE(created_at) = CURDATE()
+    </select>
+
+    <!-- 사용자 알림 목록 -->
+    <select id="selectUserNotifications" resultType="org.study.librarymanagement.admin.vo.notificationsVO">
+        SELECT
+            noti_id AS notiId,
+            user_id AS userId,
+            type AS TYPE,
+            title AS title,
+            message AS message,
+            is_read AS isRead,
+            related_id AS relatedId,
+            related_type AS relatedType,
+            created_at AS createdAt
+        FROM notifications
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC
+        LIMIT 100
+    </select>
+
+    <!-- 읽지 않은 알림 수 -->
+    <select id="countUnreadNotifications" resultType="int">
+        SELECT COUNT(*)
+        FROM notifications
+        WHERE user_id = #{userId}
+            AND is_read = 0
+    </select>
+
+    <!-- 알림 읽음 처리 -->
+    <update id="markNotificationAsRead">
+        UPDATE notifications
+        SET is_read = 1
+        WHERE noti_id = #{notiId}
+            AND user_id = #{userId}
+    </update>
+
+    <!-- 알림 상세 -->
+    <select id="selectNotificationDetail" resultType="org.study.librarymanagement.admin.vo.notificationsVO">
+        SELECT
+            noti_id AS notiId,
+            user_id AS userId,
+            type AS TYPE,
+            title AS title,
+            message AS message,
+            is_read AS isRead,
+            related_id AS relatedId,
+            related_type AS relatedType,
+            created_at AS createdAt
+        FROM notifications
+        WHERE noti_id = #{notiId}
+            AND user_id = #{userId}
+    </select>
+
+    <!-- 반납임박 대출 목록 (D-3 이내, 스케줄러용) -->
+    <select id="selectDueSoonLoans" resultType="map">
+        SELECT
+            l.loan_id AS loanId,
+            CAST(l.user_id AS CHAR) AS userId,
+            b.title AS title,
+            DATE_FORMAT(l.due_date, '%Y-%m-%d') AS dueDate,
+            DATEDIFF(DATE(l.due_date), CURDATE()) AS remainingDays
+        FROM loans l
+        JOIN books b ON l.book_id = b.book_id
+        WHERE l.status = 'active'
+            AND DATEDIFF(DATE(l.due_date), CURDATE()) BETWEEN 0 AND 3
+    </select>
+
+    <!-- 반납임박 당일 중복 알림 확인 (loan_id 기준) -->
+    <select id="countTodayDueSoonNotification" resultType="int">
+        SELECT COUNT(*)
+        FROM notifications
+        WHERE user_id = #{userId}
+            AND type = 'loan_due'
+            AND related_id = #{loanId}
+            AND DATE(created_at) = CURDATE()
     </select>
 
 </mapper>

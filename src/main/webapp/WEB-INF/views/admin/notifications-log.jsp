@@ -8,9 +8,7 @@
 
 <div style="margin-bottom:1.5rem">
   <h1 style="font-size:1.375rem;font-weight:var(--fw-bold);margin-bottom:.25rem">알림 발송 로그</h1>
-  <p style="font-size:.875rem;color:var(--muted-fg)">
-    관리자 화면에서 발송된 알림 기록을 확인할 수 있습니다.
-  </p>
+  <p style="font-size:.875rem;color:var(--muted-fg)">전체 알림 발송 내역을 확인할 수 있습니다.</p>
 </div>
 
 <div class="admin-table-card">
@@ -29,7 +27,7 @@
           <th>제목</th>
           <th>내용</th>
           <th>읽음 여부</th>
-          <th>생성일</th>
+          <th>발송일시</th>
         </tr>
       </thead>
       <tbody>
@@ -37,15 +35,27 @@
           <c:when test="${not empty notificationList}">
             <c:forEach var="n" items="${notificationList}">
               <tr>
-                <td>${n.noti_id}</td>
-                <td>${n.user_id}</td>
+                <td style="color:var(--muted-fg)">${n.notiId}</td>
+                <td>${n.userId}</td>
                 <td>
                   <c:choose>
                     <c:when test="${n.TYPE eq 'loan_overdue'}">
                       <span class="badge badge-rejected">연체 알림</span>
                     </c:when>
+                    <c:when test="${n.TYPE eq 'loan_due'}">
+                      <span class="badge" style="background:#fef9c3;color:#92400e">반납 임박</span>
+                    </c:when>
+                    <c:when test="${n.TYPE eq 'reserve_ready'}">
+                      <span class="badge badge-available">예약 준비</span>
+                    </c:when>
+                    <c:when test="${n.TYPE eq 'book_request'}">
+                      <span class="badge" style="background:#ede9fe;color:#5b21b6">희망도서</span>
+                    </c:when>
+                    <c:when test="${n.TYPE eq 'grade_change'}">
+                      <span class="badge" style="background:#fce7f3;color:#9d174d">등급 변경</span>
+                    </c:when>
                     <c:when test="${n.TYPE eq 'system'}">
-                      <span class="badge badge-approved">시스템 알림</span>
+                      <span class="badge badge-approved">시스템</span>
                     </c:when>
                     <c:otherwise>
                       <span class="badge badge-outline">${n.TYPE}</span>
@@ -53,12 +63,12 @@
                   </c:choose>
                 </td>
                 <td>${fn:escapeXml(n.title)}</td>
-                <td style="max-width:24rem;white-space:normal;word-break:break-all;">
+                <td style="max-width:20rem;white-space:normal;word-break:break-all;font-size:.8125rem;color:var(--muted-fg)">
                   ${fn:escapeXml(n.message)}
                 </td>
                 <td>
                   <c:choose>
-                    <c:when test="${n.is_read eq '1'}">
+                    <c:when test="${n.isRead eq '1'}">
                       <span style="color:#16a34a;font-weight:600;">읽음</span>
                     </c:when>
                     <c:otherwise>
@@ -66,7 +76,7 @@
                     </c:otherwise>
                   </c:choose>
                 </td>
-                <td>${n.created_at}</td>
+                <td style="white-space:nowrap;color:var(--muted-fg);font-size:.8rem">${n.createdAt}</td>
               </tr>
             </c:forEach>
           </c:when>
