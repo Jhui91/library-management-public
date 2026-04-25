@@ -1,6 +1,7 @@
 package org.study.librarymanagement.admin.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -8,17 +9,21 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.study.librarymanagement.book.entity.Book;
 import org.study.librarymanagement.book.mapper.BookMapper;
+import org.study.librarymanagement.user.mapper.UserMapper;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ExcelServiceImpl implements ExcelService {
 
     private final AdminUserService adminUserService;
     private final BookMapper bookMapper;
+    private final UserMapper userMapper;
+    private final AdminNotificationService adminNotificationService;
 
     // ── 회원 내보내기 ─────────────────────────────────────────────────────────
     @Override
@@ -206,8 +211,23 @@ public class ExcelServiceImpl implements ExcelService {
                 params.put("termsAgreed", toBooleanInt(cellStr(row.getCell(10))));
                 params.put("privacyAgreed", toBooleanInt(cellStr(row.getCell(11))));
 
+                String oldGrade = null;
+                try {
+                    oldGrade = userMapper.findGradeByUserId(Long.parseLong(userId));
+                } catch (Exception e) {
+                    log.warn("엑셀 등급 조회 실패 userId={}: {}", userId, e.getMessage());
+                }
+
                 adminUserService.updateUserFromExcel(params);
                 updated++;
+
+                if (oldGrade != null && !oldGrade.equals(grade)) {
+                    try {
+                        adminNotificationService.sendGradeChangeNotification(userId, oldGrade, grade);
+                    } catch (Exception e) {
+                        log.warn("엑셀 등급 변경 알림 실패 userId={}: {}", userId, e.getMessage());
+                    }
+                }
             }
         }
         return updated;

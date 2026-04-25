@@ -20,4 +20,6 @@ public interface AdminReportMapper {
                         @Param("adminUserId") String adminUserId);
 
     void updateBookLost(@Param("reportId") String reportId);
+
+    Long findUserIdByReportId(@Param("reportId") String reportId);
 }

@@ -39,20 +39,18 @@
 
     <!-- 대출 목록 (pending 제외, 별도 섹션) -->
     <select id="selectLoanList" resultType="org.study.librarymanagement.admin.dto.LoanDto">
-        SELECT l.loan_id       AS loanId,
-        u.name          AS userName,
-        b.book_id       AS bookId,
-        b.title         AS bookTitle,
-        b.author        AS author,
-        b.isbn          AS isbn,
-        l.loan_date     AS loanDate,
-        l.due_date      AS dueDate,
+        SELECT l.loan_id AS loanId,
+        u.name AS userName,
+        b.book_id AS bookId,
+        b.title AS bookTitle,
+        b.author AS author,
+        b.isbn AS isbn,
+        l.loan_date AS loanDate,
+        l.due_date AS dueDate,
         l.returned_date AS returnDate,
-        l.status        AS status,
-        CASE WHEN l.status = 'overdue'
-            THEN GREATEST(0, DATEDIFF(CURDATE(), DATE(l.due_date)))
-            ELSE l.overdue_days END AS overdueDays,
-        l.created_at    AS createdAt,
+        l.status AS status,
+        l.overdue_days AS overdueDays,
+        l.created_at AS createdAt,
         CASE WHEN l.status = 'overdue' THEN 1 ELSE 0 END AS overdue,
         DATEDIFF(DATE(l.due_date), CURDATE()) AS remainingDays
         FROM loans l
@@ -77,14 +75,14 @@
 
     <!-- 신청 대기 목록 -->
     <select id="selectPendingLoans" resultType="org.study.librarymanagement.admin.dto.LoanDto">
-        SELECT l.loan_id    AS loanId,
-        u.name       AS userName,
-        b.book_id    AS bookId,
-        b.title      AS bookTitle,
-        b.author     AS author,
-        b.isbn       AS isbn,
+        SELECT l.loan_id AS loanId,
+        u.name AS userName,
+        b.book_id AS bookId,
+        b.title AS bookTitle,
+        b.author AS author,
+        b.isbn AS isbn,
         l.created_at AS createdAt,
-        l.status     AS status
+        l.status AS status
         FROM loans l
         JOIN users u ON l.user_id = u.user_id
         JOIN books b ON l.book_id = b.book_id

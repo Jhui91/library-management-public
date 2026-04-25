@@ -52,6 +52,11 @@
         WHERE report_id = #{reportId}
     </update>
 
+    <!-- 신고 ID로 신청자 user_id 조회 -->
+    <select id="findUserIdByReportId" resultType="java.lang.Long">
+        SELECT user_id FROM absence_reports WHERE report_id = #{reportId}
+    </select>
+
     <!-- 승인 시 도서 상태 분실 처리 -->
     <update id="updateBookLost">
         UPDATE books

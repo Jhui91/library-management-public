@@ -187,6 +187,17 @@ public class LoanService {
 
         bookMapper.updateBookStatus(loan.getBookId(), "borrowed");
         userMapper.updateCurrentLoanCount(loan.getUserId());
+
+        try {
+            String bookTitle = book.getTitle() != null ? book.getTitle() : "신청 도서";
+            adminNotificationService.sendEventNotification(
+                    loan.getUserId().toString(), "loan_approved",
+                    "대출 신청 승인",
+                    "'" + bookTitle + "' 도서 대출이 승인되었습니다. 반납 예정일을 확인해 주세요.",
+                    loanId.toString(), "loan");
+        } catch (Exception e) {
+            log.warn("대출 승인 알림 실패: {}", e.getMessage());
+        }
     }
 
     @Transactional
@@ -210,6 +221,17 @@ public class LoanService {
         if (book.getAvailableCopies() != null && book.getAvailableCopies() > 0
                 && "borrowed".equals(book.getStatus())) {
             bookMapper.updateBookStatus(loan.getBookId(), "available");
+        }
+
+        try {
+            String bookTitle = book.getTitle() != null ? book.getTitle() : "신청 도서";
+            adminNotificationService.sendEventNotification(
+                    loan.getUserId().toString(), "loan_rejected",
+                    "대출 신청 반려",
+                    "'" + bookTitle + "' 도서 대출 신청이 반려되었습니다.",
+                    loanId.toString(), "loan");
+        } catch (Exception e) {
+            log.warn("대출 반려 알림 실패: {}", e.getMessage());
         }
     }
 
