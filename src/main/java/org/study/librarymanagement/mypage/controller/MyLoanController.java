@@ -23,6 +23,7 @@ public class MyLoanController {
         UserVO user = (UserVO) session.getAttribute("uvo");
         if (user == null) return "redirect:/user/login";
         Long userId = Long.parseLong(user.getUserId());
+        loanService.syncOverdueStatus();
         model.addAttribute("pendingLoans", loanService.getMyPendingLoans(userId));
         model.addAttribute("borrowingLoans", loanService.getMyBorrowingLoans(userId));
         return "mypage/loans";

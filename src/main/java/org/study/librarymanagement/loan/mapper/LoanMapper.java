@@ -39,4 +39,6 @@ public interface LoanMapper {
     Long findUserIdByLoanId(@Param("loanId") Long loanId);
 
     int countPendingLoansByBook(@Param("bookId") Long bookId);
+
+    void syncOverdueStatus();
 }

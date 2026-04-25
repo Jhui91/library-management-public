@@ -128,7 +128,10 @@ public class AdminLoanServiceImpl implements AdminLoanService {
             throw new IllegalArgumentException("존재하지 않는 ISBN입니다.");
         }
 
+        String grade = userMapper.findGradeByUserId(userId);
+        int days = "associate".equals(grade) ? 7 : 14;
+
         adminLoanMapper.decreaseBookStock(bookId);
-        adminLoanMapper.insertLoan(userId, bookId);
+        adminLoanMapper.insertLoan(userId, bookId, days);
     }
 }

@@ -23,4 +23,5 @@ public class LoanDto {
     private String status;
     private boolean overdue;
     private Integer overdueDays;
+    private Integer remainingDays;
 }

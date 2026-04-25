@@ -27,6 +27,7 @@ public class LoanController {
             @RequestParam(required = false, name = "q") String keyword,
             Model model) {
 
+        loanService.syncOverdueStatus();
         List<LoanDto> pendingList = adminLoanService.getPendingLoans();
         List<LoanDto> loanList    = adminLoanService.getLoanList(status, keyword);
 

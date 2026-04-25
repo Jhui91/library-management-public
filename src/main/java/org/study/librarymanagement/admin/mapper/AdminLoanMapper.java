@@ -31,7 +31,8 @@ public interface AdminLoanMapper {
     void decreaseBookStock(Long bookId);
 
     void insertLoan(@Param("userId") Long userId,
-                    @Param("bookId") Long bookId);
+                    @Param("bookId") Long bookId,
+                    @Param("days") int days);
 
     Long findUserIdByLoanId(@Param("loanId") Long loanId);
 }

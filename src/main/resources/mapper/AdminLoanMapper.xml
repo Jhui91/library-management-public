@@ -49,9 +49,12 @@
         l.due_date      AS dueDate,
         l.returned_date AS returnDate,
         l.status        AS status,
-        l.overdue_days  AS overdueDays,
+        CASE WHEN l.status = 'overdue'
+            THEN GREATEST(0, DATEDIFF(CURDATE(), DATE(l.due_date)))
+            ELSE l.overdue_days END AS overdueDays,
         l.created_at    AS createdAt,
-        CASE WHEN l.status = 'overdue' THEN 1 ELSE 0 END AS overdue
+        CASE WHEN l.status = 'overdue' THEN 1 ELSE 0 END AS overdue,
+        DATEDIFF(DATE(l.due_date), CURDATE()) AS remainingDays
         FROM loans l
         JOIN users u ON l.user_id = u.user_id
         JOIN books b ON l.book_id = b.book_id
@@ -66,7 +69,10 @@
                 OR b.isbn  LIKE CONCAT('%', #{keyword}, '%'))
             </if>
         </where>
-        ORDER BY l.loan_id DESC
+        ORDER BY
+            CASE l.status WHEN 'overdue' THEN 0 WHEN 'active' THEN 1 ELSE 2 END ASC,
+            CASE WHEN l.status IN ('overdue','active') THEN l.due_date END ASC,
+            l.returned_date DESC
     </select>
 
     <!-- 신청 대기 목록 -->
@@ -147,7 +153,7 @@
         #{userId},
         #{bookId},
         NOW(),
-        DATE_ADD(NOW(), INTERVAL 14 DAY),
+        TIMESTAMP(DATE(DATE_ADD(NOW(), INTERVAL ${days} DAY)), '23:59:59'),
         'active'
         )
     </insert>

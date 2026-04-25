@@ -213,4 +213,8 @@ public class LoanService {
     public boolean hasPendingLoanForBook(Long bookId) {
         return loanMapper.countPendingLoansByBook(bookId) > 0;
     }
+
+    public void syncOverdueStatus() {
+        loanMapper.syncOverdueStatus();
+    }
 }
