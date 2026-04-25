@@ -18,7 +18,6 @@
     <input type="hidden" name="noticeId" value="${notice.noticeId}">
     <input type="hidden" name="isActive"  value="${notice.isActive}">  <%-- 추가 --%>
     <input type="hidden" name="viewCount" value="${notice.viewCount}"> <%-- 추가 --%>
-    <input type="hidden" name="isFeatured" value="0" />
 
     <div class="form-group">
         <label class="form-label">공지명 <span class="form-required">*</span></label>

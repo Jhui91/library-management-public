@@ -5,10 +5,11 @@
 
 <mapper namespace="org.study.librarymanagement.admin.mapper.AdminNoticeMapper">
     <select id="selectRecentNotices" resultMap="org.study.librarymanagement.notice.mapper.NoticeMapper.noticeResultMap">
-        SELECT notice_id, title, category, created_at, view_count
+        SELECT notice_id, title, category, description,
+            is_featured, is_active, view_count, created_by, created_at
         FROM notices
         WHERE is_active = 1
-        ORDER BY created_at DESC
+        ORDER BY is_featured DESC, created_at DESC
         LIMIT #{limit}
     </select>
 
