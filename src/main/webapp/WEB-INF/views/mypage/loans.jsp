@@ -89,26 +89,44 @@
                   <h3 style="margin:0 0 .5rem 0;">${fn:escapeXml(loan.title)}</h3>
                   <p style="margin:0 0 .5rem 0; color:#666;">${fn:escapeXml(loan.author)}</p>
 
-                  <p style="margin:0 0 .35rem 0;">
-                    <strong>반납예정일:</strong> ${loan.dueDate}
+                  <%-- 반납예정일 + 상태 배지 --%>
+                  <p style="margin:0 0 .4rem 0;">
+                    <strong>반납예정일:</strong>
+                    <c:choose>
+                      <c:when test="${loan.status eq 'overdue'}">
+                        <span style="color:#842029; font-weight:600;">${loan.dueDate}</span>
+                      </c:when>
+                      <c:when test="${loan.remainingDays le 3}">
+                        <span style="color:#c05300; font-weight:600;">${loan.dueDate}</span>
+                      </c:when>
+                      <c:otherwise>${loan.dueDate}</c:otherwise>
+                    </c:choose>
                   </p>
 
-                  <c:choose>
-                    <c:when test="${loan.status eq 'overdue'}">
-                      <p style="margin:0 0 .5rem 0;">
-                        <span style="display:inline-block; padding:.25rem .5rem; background:#f8d7da; color:#842029; border-radius:999px; font-size:.875rem;">
+                  <p style="margin:0 0 .5rem 0;">
+                    <c:choose>
+                      <c:when test="${loan.status eq 'overdue'}">
+                        <span style="display:inline-block; padding:.25rem .6rem; background:#f8d7da; color:#842029; border-radius:999px; font-size:.875rem; font-weight:600;">
                           연체 ${loan.overdueDays}일
                         </span>
-                      </p>
-                    </c:when>
-                    <c:otherwise>
-                      <p style="margin:0 0 .5rem 0;">
-                        <span style="display:inline-block; padding:.25rem .5rem; background:#d1e7dd; color:#0f5132; border-radius:999px; font-size:.875rem;">
-                          대출 중
+                      </c:when>
+                      <c:when test="${loan.remainingDays eq 0}">
+                        <span style="display:inline-block; padding:.25rem .6rem; background:#fff3cd; color:#856404; border-radius:999px; font-size:.875rem; font-weight:600;">
+                          오늘 반납 마감
                         </span>
-                      </p>
-                    </c:otherwise>
-                  </c:choose>
+                      </c:when>
+                      <c:when test="${loan.remainingDays le 3}">
+                        <span style="display:inline-block; padding:.25rem .6rem; background:#fff3cd; color:#856404; border-radius:999px; font-size:.875rem; font-weight:600;">
+                          반납 임박 (D-${loan.remainingDays})
+                        </span>
+                      </c:when>
+                      <c:otherwise>
+                        <span style="display:inline-block; padding:.25rem .6rem; background:#d1e7dd; color:#0f5132; border-radius:999px; font-size:.875rem;">
+                          대출 중 (D-${loan.remainingDays})
+                        </span>
+                      </c:otherwise>
+                    </c:choose>
+                  </p>
 
                   <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;">
                     <c:if test="${loan.status eq 'active' and loan.extended eq 0}">
@@ -125,7 +143,7 @@
                     </c:if>
 
                     <c:if test="${loan.status eq 'overdue'}">
-                      <span style="font-size:.9rem; color:#c00;">연체 중인 도서는 연장할 수 없습니다.</span>
+                      <span style="font-size:.9rem; color:#c00; font-weight:600;">⚠ 연체 중 — 반납만 가능합니다.</span>
                     </c:if>
 
                     <%-- 반납 버튼 --%>

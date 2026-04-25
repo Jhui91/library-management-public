@@ -31,7 +31,11 @@
     </select>
 
     <select id="findMyActiveAndOverdueLoans" resultType="org.study.librarymanagement.loan.entity.Loan">
-        SELECT l.*, b.title, b.author, b.image, b.location, b.call_number AS callNumber
+        SELECT l.*, b.title, b.author, b.image, b.location, b.call_number AS callNumber,
+            DATEDIFF(DATE(l.due_date), CURDATE()) AS remainingDays,
+            CASE WHEN l.status = 'overdue'
+                THEN GREATEST(0, DATEDIFF(CURDATE(), DATE(l.due_date)))
+                ELSE 0 END AS overdueDays
         FROM loans l
         JOIN books b ON l.book_id = b.book_id
         WHERE l.user_id = #{userId}
@@ -75,7 +79,7 @@
         UPDATE loans
         SET status = 'active',
         loan_date = NOW(),
-        due_date = DATE_ADD(NOW(), INTERVAL #{days} DAY)
+        due_date = TIMESTAMP(DATE(DATE_ADD(NOW(), INTERVAL #{days} DAY)), '23:59:59')
         WHERE loan_id = #{loanId}
         AND status = 'pending'
     </update>
@@ -114,6 +118,13 @@
     <select id="findUserIdByLoanId" resultType="long">
         SELECT user_id FROM loans WHERE loan_id = #{loanId}
     </select>
+
+    <!-- 연체 상태 동기화: active→overdue 전환만 (overdue_days는 generated column) -->
+    <update id="syncOverdueStatus">
+        UPDATE loans
+        SET status = 'overdue'
+        WHERE status = 'active' AND due_date &lt; NOW()
+    </update>
 
     <select id="findAdminLoanList" resultType="org.study.librarymanagement.loan.entity.Loan">
         SELECT l.*,

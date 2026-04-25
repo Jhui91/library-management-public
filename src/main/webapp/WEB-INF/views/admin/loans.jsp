@@ -83,26 +83,62 @@
   </div>
   <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>회원</th><th>도서명</th><th>대출일</th><th>반납예정일</th><th>연체일수</th><th>상태</th><th>관리</th></tr></thead>
+      <thead><tr>
+        <th>회원</th><th>도서명</th><th>대출일</th>
+        <th>반납(예정)일</th>
+        <th>기한정보</th><th>상태</th><th>관리</th>
+      </tr></thead>
       <tbody>
         <c:choose>
           <c:when test="${not empty loanList}">
             <c:forEach var="loan" items="${loanList}">
-              <tr>
+              <tr style="${loan.status eq 'overdue' ? 'background:#fff5f5' : ''}">
                 <td>${fn:escapeXml(loan.userName)}</td>
                 <td><a href="${ctx}/book/${loan.bookId}/view" style="color:var(--primary)" target="_blank">${fn:escapeXml(loan.bookTitle)}</a></td>
                 <td style="color:var(--muted-fg)">${loan.loanDate}</td>
-                <td><span style="${loan.status eq 'overdue' ? 'color:var(--destructive);font-weight:var(--fw-semibold)' : ''}">${loan.dueDate}</span></td>
                 <td>
                   <c:choose>
-                    <c:when test="${loan.overdueDays gt 0}"><span style="color:var(--destructive);font-weight:var(--fw-semibold)">${loan.overdueDays}일</span></c:when>
-                    <c:otherwise>—</c:otherwise>
+                    <c:when test="${loan.status eq 'overdue'}">
+                      <span style="color:var(--destructive);font-weight:var(--fw-semibold)">${loan.dueDate}</span><br>
+                    </c:when>
+                    <c:when test="${loan.status eq 'active' and loan.remainingDays eq 0}">
+                      <span>${loan.dueDate}</span><br>
+                    </c:when>
+                    <c:when test="${loan.status eq 'active' and loan.remainingDays le 3}">
+                      <span>${loan.dueDate}</span><br>
+                    </c:when>
+                    <c:when test="${loan.status eq 'active'}">
+                      <span>${loan.dueDate}</span><br>
+                    </c:when>
+                    <c:when test="${loan.status eq 'returned'}">
+                      <span style="color:var(--success);font-weight:var(--fw-semibold)">${loan.returnDate}</span><br>
+                    </c:when>
+                    <c:otherwise>${loan.dueDate}</c:otherwise>
                   </c:choose>
                 </td>
                 <td>
                   <c:choose>
-                    <c:when test="${loan.status eq 'active'}">  <span class="badge badge-available">대출 중</span></c:when>
-                    <c:when test="${loan.status eq 'overdue'}"> <span class="badge badge-danger">연체</span></c:when>
+                    <c:when test="${loan.status eq 'overdue'}">
+                      <span  class="badge badge-red" style="font-size:.8rem;color:var(--destructive)">연체 ${loan.overdueDays}일</span>
+                    </c:when>
+                    <c:when test="${loan.status eq 'active' and loan.remainingDays eq 0}">
+                      <span class="badge badge-red" style="font-size:.8rem;color:#c05300;font-weight:600">오늘 마감</span>
+                    </c:when>
+                    <c:when test="${loan.status eq 'active' and loan.remainingDays le 3}">
+                      <span class="badge badge-red" style="font-size:.8rem;color:#c05300;font-weight:600">D-${loan.remainingDays}</span>
+                    </c:when>
+                    <c:when test="${loan.status eq 'active'}">
+                      <span class="badge badge-gray" style="font-size:.8rem;color:var(--muted-fg)">D-${loan.remainingDays}</span>
+                    </c:when>
+                  </c:choose>
+                </td>
+                <td>
+                  <c:choose>
+                    <c:when test="${loan.status eq 'active' and loan.remainingDays le 3 and loan.remainingDays ge 0}">
+                      <span class="badge badge-available" style="background:#fff3cd;color:#856404">반납 임박</span>
+                    </c:when>
+                    <c:when test="${loan.status eq 'active'}"><span class="badge badge-available">대출 중</span></c:when>
+                    <c:when test="${loan.status eq 'overdue'}"><span class="badge badge-red">연체</span></c:when>
                     <c:when test="${loan.status eq 'returned'}"><span class="badge badge-secondary">반납</span></c:when>
                   </c:choose>
                 </td>

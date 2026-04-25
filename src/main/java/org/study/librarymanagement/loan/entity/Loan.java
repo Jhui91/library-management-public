@@ -16,6 +16,7 @@ public class Loan {
 
     private Integer extended;
     private Integer overdueDays;
+    private Integer remainingDays;
     private String status;
     private LocalDateTime createdAt;
 
