@@ -17,6 +17,8 @@ import org.study.librarymanagement.user.vo.UserVO;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.study.librarymanagement.util.MaskingUtil.maskEmail;
+
 @Slf4j
 @Controller
 @RequestMapping("/user")
@@ -365,7 +367,7 @@ public class UserController {
         } else {
             // 이메일 일부 마스킹
             model.addAttribute("userName", user.getName());
-            model.addAttribute("userEmail", user.getEmail());
+            model.addAttribute("userEmail", maskEmail(user.getEmail()));
         }
         model.addAttribute("name", name);
         model.addAttribute("phone", phone);
