@@ -382,10 +382,11 @@ public class UserController {
     @PostMapping("/find/password")
     public String findPassword(@RequestParam String name,
                                @RequestParam String phone,
+                               @RequestParam String email,
                                Model model,
                                HttpSession session) {
         try {
-            userService.sendTempPassword(name, phone);
+            userService.sendTempPassword(name, phone, email);
             // 임시 비밀번호 발급된 이메일 세션에 저장
             UserVO user = userService.findByNameAndPhone(name, phone);
             session.setAttribute("tempPwEmail", user.getEmail());
@@ -395,6 +396,7 @@ public class UserController {
         }
         model.addAttribute("name", name);
         model.addAttribute("phone", phone);
+        model.addAttribute("email", email);
         return "user/find-password";
     }
     @GetMapping("/clear-temp-pw-flag")

@@ -55,13 +55,16 @@ public class UserServiceImpl implements UserService {
         return userMapper.findByNameAndPhone(name, phone);
     }
     @Override
-    public void sendTempPassword(String name, String phone) {
+    public void sendTempPassword(String name, String phone, String email) {
         // 1. 이름+전화번호로 회원 조회
         UserVO user = userMapper.findByNameAndPhone(name, phone);
         if (user == null) {
             throw new RuntimeException("일치하는 회원 정보를 찾을 수 없습니다.");
         }
-
+        // 이메일 검증 추가
+        if (!user.getEmail().equals(email)) {
+            throw new RuntimeException("일치하는 회원 정보를 찾을 수 없습니다.");
+        }
         // 2. 임시 비밀번호 생성 (영문+숫자+특수문자 10자리)
         String tempPw = generateTempPassword();
 

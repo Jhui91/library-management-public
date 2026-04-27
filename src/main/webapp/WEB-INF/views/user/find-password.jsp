@@ -68,6 +68,13 @@
           </div>
 
           <div class="form-group">
+            <label class="form-label" for="email">이메일 <span class="form-required">*</span></label>
+            <input type="email" id="email" name="email" class="form-input"
+                   placeholder="가입 시 등록한 이메일" required
+                   value="${fn:escapeXml(param.email)}">
+          </div>
+
+          <div class="form-group">
             <label class="form-label" for="phone">전화번호 <span class="form-required">*</span></label>
             <input type="tel" id="phone" name="phone" class="form-input"
                    placeholder="010-0000-0000" maxlength="13" required
