@@ -14,7 +14,8 @@ import java.net.URL;
 public class KakaologinUtil {
     private static final String CLIENT_ID = "00d9a4ab97ebe62c42d6cfc7e8c78a4a";
     private static final String CLIENT_SECRET = "QBEDRB75IDDsYk5e0NzMLl63XWuWEBzv";
-    private static final String REDIRECT_URI = "http://localhost:8080/library-management/user/kakaologin";
+    //private static final String REDIRECT_URI = "http://localhost:8080/library-management/user/kakaologin";
+    private static final String REDIRECT_URI = "http://140.245.68.229:8080/library-management/user/kakaologin";
 
     // 인가코드 보내서 Access Token받기
     public static String getAccessToken(String code) {
