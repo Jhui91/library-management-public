@@ -31,6 +31,7 @@
   <c:if test="${not empty pageCss}">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/${pageCss}">
   </c:if>
+  <script>var CTX = '${pageContext.request.contextPath}';</script>
 </head>
 <body>
 <c:if test="${sessionScope.isTempPw}">

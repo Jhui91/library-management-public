@@ -252,15 +252,21 @@ $(function () {
   });
 
   // 로그아웃
+  // $('#logoutBtn').on('click', function (e) {
+  //   e.preventDefault();
+  //   console.log(`/user/logout`);
+  //   if (confirm('로그아웃 하시겠습니까?')) {
+  //     $('<form>')
+  //         .attr('method', 'POST')
+  //         .attr('action', '/${ctx}/user/logout')
+  //         .appendTo('body')
+  //         .submit();
+  //   }
+  // });
   $('#logoutBtn').on('click', function (e) {
     e.preventDefault();
-    console.log(`/user/logout`);
     if (confirm('로그아웃 하시겠습니까?')) {
-      $('<form>')
-          .attr('method', 'POST')
-          .attr('action', '/library-management/user/logout')
-          .appendTo('body')
-          .submit();
+      location.href = CTX + '/user/logout';
     }
   });
 });
