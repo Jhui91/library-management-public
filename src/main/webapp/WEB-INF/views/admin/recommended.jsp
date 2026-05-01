@@ -49,8 +49,8 @@
         </h2>
 
         <%-- 검색 입력창 --%>
-        <div style="position:relative;">
-          <div class="input-group">
+        <div style="position:relative; overflow:visible;">
+          <div class="input-group" style="overflow:visible;">
             <input type="text" id="staffSearchInput" class="form-input"
                    placeholder="도서 제목으로 검색 (예: 채식주의자)"
                    autocomplete="off"
@@ -372,6 +372,7 @@
   transition: transform .2s;
 }
 .toggle-track.on .toggle-thumb { transform: translateX(1.125rem); }
+.card { overflow: visible !important; }
 </style>
 
 <%-- ══════════════════════════════════════════════════════════
