@@ -11,6 +11,7 @@ import org.study.librarymanagement.reservation.mapper.ReservationMapper;
 import org.study.librarymanagement.user.mapper.UserMapper;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +96,7 @@ public class AdminLoanServiceImpl implements AdminLoanService {
             bookMapper.updateBookStatus(bookId, "reserved");
 
             // 4c. 알림 생성
-            String expiredAt = LocalDate.now().plusDays(3)
+            String expiredAt = LocalDate.now(ZoneId.of("Asia/Seoul")).plusDays(3)
                     .format(DateTimeFormatter.ofPattern("yyyy년 M월 d일"));
             notificationMapper.insertNotification(
                     String.valueOf(waiting.getUserId()),

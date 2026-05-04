@@ -45,17 +45,26 @@
                     <c:when test="${n.TYPE eq 'loan_due'}">
                       <span class="badge" style="background:#fef9c3;color:#92400e">반납 임박</span>
                     </c:when>
+                    <c:when test="${n.TYPE eq 'loan_approved'}">
+                      <span class="badge badge-available">대출 승인</span>
+                    </c:when>
+                    <c:when test="${n.TYPE eq 'loan_rejected'}">
+                      <span class="badge badge-rejected">대출 반려</span>
+                    </c:when>
                     <c:when test="${n.TYPE eq 'reserve_ready'}">
-                      <span class="badge badge-available">예약 준비</span>
+                      <span class="badge badge-approved">예약 준비</span>
                     </c:when>
                     <c:when test="${n.TYPE eq 'book_request'}">
-                      <span class="badge" style="background:#ede9fe;color:#5b21b6">희망도서</span>
+                      <span class="badge badge-purple">희망도서</span>
+                    </c:when>
+                    <c:when test="${n.TYPE eq 'report_result'}">
+                      <span class="badge" style="background:#fff7ed;color:#c2410c">서가부재</span>
                     </c:when>
                     <c:when test="${n.TYPE eq 'grade_change'}">
                       <span class="badge" style="background:#fce7f3;color:#9d174d">등급 변경</span>
                     </c:when>
                     <c:when test="${n.TYPE eq 'system'}">
-                      <span class="badge badge-approved">시스템</span>
+                      <span class="badge badge-blue">시스템</span>
                     </c:when>
                     <c:otherwise>
                       <span class="badge badge-outline">${n.TYPE}</span>
