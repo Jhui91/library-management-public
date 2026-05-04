@@ -11,6 +11,7 @@ import org.study.librarymanagement.user.vo.EmailVerificationVO;
 
 import jakarta.mail.internet.MimeMessage;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Random;
 
@@ -35,7 +36,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         String code = String.format("%06d", new Random().nextInt(1000000));
 
         // 2. 만료시간 계산 (현재 + 5분)
-        String expiresAt = LocalDateTime.now()
+        String expiresAt = LocalDateTime.now(ZoneId.of("Asia/Seoul"))
                 .plusMinutes(EXPIRE_MINUTES)
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 

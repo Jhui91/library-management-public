@@ -16,7 +16,7 @@ public class NotificationScheduler {
     private final LoanService loanService;
 
     /* 매일 오전 8시: 연체 동기화 → 연체 알림 → 반납임박 알림 */
-    @Scheduled(cron = "0 0 8 * * *")
+    @Scheduled(cron = "0 0 8 * * *", zone = "Asia/Seoul")
     public void sendDailyNotifications() {
         log.info("[Scheduler] 일일 알림 발송 시작");
         loanService.syncOverdueStatus();

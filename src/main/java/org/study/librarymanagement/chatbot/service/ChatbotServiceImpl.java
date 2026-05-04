@@ -10,6 +10,7 @@ import org.study.librarymanagement.chatbot.vo.ChatbotQuickMenuVO;
 
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 
 @Slf4j
@@ -440,7 +441,7 @@ public class ChatbotServiceImpl implements ChatbotService {
 
     // 현재 시간을 시스템 프롬프트에 항상 주입
     private String buildCurrentTimeContext() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
         String dayName = DAY_NAMES[now.getDayOfWeek().getValue() - 1];
         return String.format(
                 "\n\n[현재 일시] %d년 %d월 %d일 (%s) %02d:%02d",
@@ -450,7 +451,7 @@ public class ChatbotServiceImpl implements ChatbotService {
 
     // 운영 시간 문의 시 상세 컨텍스트 생성
     private String buildOperatingHoursContext() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
         DayOfWeek dow = now.getDayOfWeek();
         int hour = now.getHour();
         int minute = now.getMinute();
